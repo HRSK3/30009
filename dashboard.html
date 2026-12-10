@@ -1,0 +1,1272 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="obsidian-emerald">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Dashboard — SNIPER A+ Institutional Terminal</title>
+<style>
+  :root {
+    --bg-image: none;
+    --bg-overlay: radial-gradient(circle at 18% 12%, rgba(16, 185, 129, 0.08), transparent 42%),
+                  radial-gradient(circle at 85% 20%, rgba(6, 182, 212, 0.07), transparent 45%),
+                  rgba(7, 11, 18, 0.93);
+    --bg-base: #070b12;
+    --bg-sidebar: rgba(11, 17, 28, 0.88);
+    --bg-surface: rgba(15, 23, 36, 0.76);
+    --bg-surface-solid: #0d1421;
+    --bg-elevated: rgba(24, 35, 54, 0.72);
+    --border-color: rgba(148, 163, 184, 0.14);
+    --border-glow: rgba(16, 185, 129, 0.38);
+    --text-primary: #f8fafc;
+    --text-secondary: #94a3b8;
+    --text-muted: #64748b;
+    --accent: #10b981;
+    --accent-2: #06b6d4;
+    --accent-soft: rgba(16, 185, 129, 0.15);
+    --accent-text: #03261d;
+    --bull: #10b981;
+    --bull-soft: rgba(16, 185, 129, 0.14);
+    --bear: #ef4444;
+    --bear-soft: rgba(239, 68, 68, 0.14);
+    --warn: #f59e0b;
+    --warn-soft: rgba(245, 158, 11, 0.15);
+    --shadow: 0 14px 36px rgba(0, 0, 0, 0.42);
+    --radius: 16px;
+  }
+
+  /* 12 CLASSY INSTITUTIONAL THEMES */
+  [data-theme="obsidian-emerald"] {
+    --bg-overlay: radial-gradient(circle at 20% 10%, rgba(16, 185, 129, 0.10), transparent 45%), rgba(7, 11, 18, 0.93);
+    --bg-base: #070b12;
+    --bg-sidebar: rgba(11, 17, 28, 0.90);
+    --bg-surface: rgba(15, 23, 36, 0.78);
+    --bg-surface-solid: #0d1421;
+    --bg-elevated: rgba(24, 35, 54, 0.74);
+    --border-color: rgba(148, 163, 184, 0.14);
+    --border-glow: rgba(16, 185, 129, 0.42);
+    --text-primary: #f8fafc;
+    --text-secondary: #94a3b8;
+    --text-muted: #64748b;
+    --accent: #10b981;
+    --accent-2: #06b6d4;
+    --accent-soft: rgba(16, 185, 129, 0.16);
+    --accent-text: #022c22;
+  }
+  [data-theme="midnight-sapphire"] {
+    --bg-overlay: radial-gradient(circle at 20% 10%, rgba(59, 130, 246, 0.13), transparent 45%), rgba(6, 10, 22, 0.93);
+    --bg-base: #060a16;
+    --bg-sidebar: rgba(10, 16, 34, 0.90);
+    --bg-surface: rgba(15, 23, 42, 0.80);
+    --bg-surface-solid: #0f172a;
+    --bg-elevated: rgba(30, 41, 59, 0.75);
+    --border-color: rgba(96, 165, 250, 0.18);
+    --border-glow: rgba(59, 130, 246, 0.45);
+    --text-primary: #f1f5f9;
+    --text-secondary: #93c5fd;
+    --text-muted: #64748b;
+    --accent: #3b82f6;
+    --accent-2: #38bdf8;
+    --accent-soft: rgba(59, 130, 246, 0.18);
+    --accent-text: #eff6ff;
+  }
+  [data-theme="cyber-neon"] {
+    --bg-overlay: radial-gradient(circle at 20% 10%, rgba(6, 182, 212, 0.13), transparent 45%), rgba(4, 6, 14, 0.94);
+    --bg-base: #04060e;
+    --bg-sidebar: rgba(9, 12, 26, 0.92);
+    --bg-surface: rgba(13, 18, 36, 0.82);
+    --bg-surface-solid: #0d1224;
+    --bg-elevated: rgba(22, 30, 56, 0.78);
+    --border-color: rgba(6, 182, 212, 0.24);
+    --border-glow: rgba(6, 182, 212, 0.50);
+    --text-primary: #ecfeff;
+    --text-secondary: #67e8f9;
+    --text-muted: #64748b;
+    --accent: #06b6d4;
+    --accent-2: #22d3ee;
+    --accent-soft: rgba(6, 182, 212, 0.18);
+    --accent-text: #042f2e;
+  }
+  [data-theme="royal-gold"] {
+    --bg-overlay: radial-gradient(circle at 20% 10%, rgba(245, 158, 11, 0.11), transparent 45%), rgba(10, 9, 8, 0.94);
+    --bg-base: #0a0908;
+    --bg-sidebar: rgba(20, 18, 16, 0.92);
+    --bg-surface: rgba(28, 25, 23, 0.82);
+    --bg-surface-solid: #1c1917;
+    --bg-elevated: rgba(41, 37, 36, 0.78);
+    --border-color: rgba(245, 158, 11, 0.22);
+    --border-glow: rgba(245, 158, 11, 0.48);
+    --text-primary: #fafaf9;
+    --text-secondary: #d6d3d1;
+    --text-muted: #78716c;
+    --accent: #f59e0b;
+    --accent-2: #fbbf24;
+    --accent-soft: rgba(245, 158, 11, 0.18);
+    --accent-text: #1c1917;
+  }
+  [data-theme="crimson-bull"] {
+    --bg-overlay: radial-gradient(circle at 20% 10%, rgba(244, 63, 94, 0.11), transparent 45%), rgba(13, 8, 11, 0.94);
+    --bg-base: #0d080b;
+    --bg-sidebar: rgba(22, 13, 18, 0.92);
+    --bg-surface: rgba(28, 16, 22, 0.82);
+    --bg-surface-solid: #1c1016;
+    --bg-elevated: rgba(46, 24, 34, 0.76);
+    --border-color: rgba(244, 63, 94, 0.22);
+    --border-glow: rgba(244, 63, 94, 0.45);
+    --text-primary: #fff1f2;
+    --text-secondary: #fda4af;
+    --text-muted: #9f1239;
+    --accent: #f43f5e;
+    --accent-2: #fb7185;
+    --accent-soft: rgba(244, 63, 94, 0.18);
+    --accent-text: #fff1f2;
+  }
+  [data-theme="arctic-frost"] {
+    --bg-overlay: rgba(241, 245, 249, 0.92);
+    --bg-base: #f1f5f9;
+    --bg-sidebar: rgba(255, 255, 255, 0.92);
+    --bg-surface: rgba(255, 255, 255, 0.88);
+    --bg-surface-solid: #ffffff;
+    --bg-elevated: rgba(241, 245, 249, 0.92);
+    --border-color: rgba(15, 23, 42, 0.10);
+    --border-glow: rgba(37, 99, 235, 0.35);
+    --text-primary: #0f172a;
+    --text-secondary: #475569;
+    --text-muted: #94a3b8;
+    --accent: #2563eb;
+    --accent-2: #0ea5e9;
+    --accent-soft: rgba(37, 99, 235, 0.12);
+    --accent-text: #ffffff;
+    --bull: #059669;
+    --bull-soft: rgba(5, 150, 105, 0.12);
+    --bear: #dc2626;
+    --bear-soft: rgba(220, 38, 38, 0.12);
+    --shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+  }
+  [data-theme="emerald-mint-light"] {
+    --bg-overlay: rgba(240, 249, 244, 0.92);
+    --bg-base: #f0f9f4;
+    --bg-sidebar: rgba(255, 255, 255, 0.92);
+    --bg-surface: rgba(255, 255, 255, 0.88);
+    --bg-surface-solid: #ffffff;
+    --bg-elevated: rgba(236, 253, 245, 0.92);
+    --border-color: rgba(5, 150, 105, 0.15);
+    --border-glow: rgba(5, 150, 105, 0.35);
+    --text-primary: #064e3b;
+    --text-secondary: #374151;
+    --text-muted: #6b7280;
+    --accent: #059669;
+    --accent-2: #10b981;
+    --accent-soft: rgba(5, 150, 105, 0.13);
+    --accent-text: #ffffff;
+    --bull: #059669;
+    --bear: #dc2626;
+    --shadow: 0 10px 28px rgba(6, 78, 59, 0.07);
+  }
+  [data-theme="amethyst-dusk"] {
+    --bg-overlay: radial-gradient(circle at 20% 10%, rgba(168, 85, 247, 0.13), transparent 45%), rgba(11, 7, 20, 0.93);
+    --bg-base: #0b0714;
+    --bg-sidebar: rgba(18, 12, 32, 0.92);
+    --bg-surface: rgba(24, 16, 40, 0.82);
+    --bg-surface-solid: #181028;
+    --bg-elevated: rgba(39, 25, 64, 0.76);
+    --border-color: rgba(168, 85, 247, 0.22);
+    --border-glow: rgba(168, 85, 247, 0.45);
+    --text-primary: #faf5ff;
+    --text-secondary: #d8b4fe;
+    --text-muted: #7e22ce;
+    --accent: #a855f7;
+    --accent-2: #c084fc;
+    --accent-soft: rgba(168, 85, 247, 0.18);
+    --accent-text: #faf5ff;
+  }
+  [data-theme="solarized-amber"] {
+    --bg-overlay: radial-gradient(circle at 20% 10%, rgba(251, 146, 60, 0.12), transparent 45%), rgba(14, 11, 8, 0.93);
+    --bg-base: #0e0b08;
+    --bg-sidebar: rgba(24, 18, 13, 0.92);
+    --bg-surface: rgba(32, 24, 17, 0.82);
+    --bg-surface-solid: #201811;
+    --bg-elevated: rgba(48, 36, 25, 0.78);
+    --border-color: rgba(251, 146, 60, 0.22);
+    --border-glow: rgba(251, 146, 60, 0.45);
+    --text-primary: #fff7ed;
+    --text-secondary: #fed7aa;
+    --text-muted: #9a3412;
+    --accent: #fb923c;
+    --accent-2: #f97316;
+    --accent-soft: rgba(251, 146, 60, 0.18);
+    --accent-text: #1c1917;
+  }
+  [data-theme="nordic-slate"] {
+    --bg-overlay: radial-gradient(circle at 20% 10%, rgba(56, 189, 248, 0.12), transparent 45%), rgba(15, 21, 33, 0.93);
+    --bg-base: #0f1521;
+    --bg-sidebar: rgba(22, 30, 46, 0.92);
+    --bg-surface: rgba(28, 37, 54, 0.82);
+    --bg-surface-solid: #1c2536;
+    --bg-elevated: rgba(40, 52, 74, 0.76);
+    --border-color: rgba(56, 189, 248, 0.20);
+    --border-glow: rgba(56, 189, 248, 0.42);
+    --text-primary: #f0f9ff;
+    --text-secondary: #bae6fd;
+    --text-muted: #64748b;
+    --accent: #38bdf8;
+    --accent-2: #7dd3fc;
+    --accent-soft: rgba(56, 189, 248, 0.18);
+    --accent-text: #082f49;
+  }
+  [data-theme="matrix-terminal"] {
+    --bg-overlay: radial-gradient(circle at 20% 10%, rgba(34, 197, 94, 0.12), transparent 45%), rgba(2, 7, 4, 0.95);
+    --bg-base: #020704;
+    --bg-sidebar: rgba(5, 16, 9, 0.94);
+    --bg-surface: rgba(7, 20, 11, 0.85);
+    --bg-surface-solid: #07140b;
+    --bg-elevated: rgba(13, 36, 20, 0.80);
+    --border-color: rgba(34, 197, 94, 0.26);
+    --border-glow: rgba(34, 197, 94, 0.50);
+    --text-primary: #dcfce7;
+    --text-secondary: #86efac;
+    --text-muted: #15803d;
+    --accent: #22c55e;
+    --accent-2: #4ade80;
+    --accent-soft: rgba(34, 197, 94, 0.18);
+    --accent-text: #022c22;
+  }
+  [data-theme="pearl-ivory"] {
+    --bg-overlay: rgba(250, 248, 245, 0.92);
+    --bg-base: #faf8f5;
+    --bg-sidebar: rgba(255, 255, 255, 0.92);
+    --bg-surface: rgba(255, 255, 255, 0.88);
+    --bg-surface-solid: #ffffff;
+    --bg-elevated: rgba(245, 240, 232, 0.90);
+    --border-color: rgba(180, 83, 9, 0.15);
+    --border-glow: rgba(180, 83, 9, 0.35);
+    --text-primary: #1c1917;
+    --text-secondary: #57534e;
+    --text-muted: #a8a29e;
+    --accent: #b45309;
+    --accent-2: #d97706;
+    --accent-soft: rgba(180, 83, 9, 0.12);
+    --accent-text: #ffffff;
+    --bull: #15803d;
+    --bear: #b91c1c;
+    --shadow: 0 10px 28px rgba(28, 25, 23, 0.07);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    background-color: var(--bg-base);
+    background-image: var(--bg-image);
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+    color: var(--text-primary);
+    min-height: 100vh;
+    line-height: 1.5;
+    transition: background-color 0.25s ease, color 0.25s ease;
+  }
+
+  .bg-layer {
+    min-height: 100vh;
+    background: var(--bg-overlay);
+    backdrop-filter: blur(6px);
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* SMALL STATUS MICRO-BAR ABOVE TABS ON EVERY PAGE */
+  .top-micro-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 7px 22px;
+    background: var(--bg-surface-solid);
+    border-bottom: 1px solid var(--border-color);
+    font-size: 11.5px;
+    z-index: 50;
+  }
+
+  .status-cluster {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .pill-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    font-size: 11px;
+    border: 1px solid var(--border-color);
+  }
+
+  .pill-guest {
+    background: var(--warn-soft);
+    color: var(--warn);
+    border-color: rgba(245, 158, 11, 0.35);
+  }
+
+  .pill-pro {
+    background: var(--bull-soft);
+    color: var(--bull);
+    border-color: rgba(16, 185, 129, 0.42);
+  }
+
+  .pill-fyers-off {
+    background: var(--bear-soft);
+    color: var(--bear);
+    border-color: rgba(239, 68, 68, 0.35);
+  }
+
+  .pill-fyers-on {
+    background: var(--bull-soft);
+    color: var(--bull);
+    border-color: rgba(16, 185, 129, 0.42);
+  }
+
+  .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  .dot.pulse { animation: pulseGlow 1.7s infinite; }
+
+  @keyframes pulseGlow {
+    0% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(1.3); }
+    100% { opacity: 1; transform: scale(1); }
+  }
+
+  .theme-mini-select {
+    background: var(--bg-elevated);
+    color: var(--text-primary);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 3px 8px;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+    outline: none;
+  }
+
+  /* INSTITUTIONAL SIDEBAR + WORKSPACE SHELL */
+  .app-shell {
+    display: flex;
+    flex: 1;
+    max-width: 1440px;
+    width: 100%;
+    margin: 0 auto;
+  }
+
+  .sidebar {
+    width: 248px;
+    flex-shrink: 0;
+    background: var(--bg-sidebar);
+    border-right: 1px solid var(--border-color);
+    padding: 20px 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 20px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    text-decoration: none;
+    color: var(--text-primary);
+    padding: 4px 8px 14px;
+    border-bottom: 1px solid var(--border-color);
+  }
+
+  .brand-mark {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    color: var(--accent-text);
+    display: grid;
+    place-items: center;
+    font-weight: 900;
+    font-size: 15px;
+    box-shadow: 0 6px 18px var(--accent-soft);
+  }
+
+  .nav-group-label {
+    font-size: 10.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.9px;
+    color: var(--text-muted);
+    font-weight: 700;
+    padding: 10px 10px 6px;
+  }
+
+  .nav-tabs {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .nav-tab {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    text-decoration: none;
+    color: var(--text-secondary);
+    font-weight: 600;
+    font-size: 13.5px;
+    padding: 11px 13px;
+    border-radius: 12px;
+    border: 1px solid transparent;
+    transition: all 0.2s ease;
+  }
+
+  .nav-tab:hover {
+    color: var(--text-primary);
+    background: var(--bg-elevated);
+    transform: translateX(2px);
+  }
+
+  .nav-tab.active {
+    background: linear-gradient(135deg, var(--accent-soft), rgba(6, 182, 212, 0.10));
+    color: var(--text-primary);
+    border-color: var(--border-glow);
+    font-weight: 700;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
+  }
+
+  .nav-tab.active .nav-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 10px var(--accent);
+  }
+
+  .sidebar-rules-card {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 12px;
+    font-size: 11.5px;
+    color: var(--text-secondary);
+  }
+
+  .main-area {
+    flex: 1;
+    min-width: 0;
+    padding: 22px 24px 56px;
+  }
+
+  /* RESPONSIVE MOBILE TOP BAR WHEN SCREEN IS NARROW */
+  @media (max-width: 880px) {
+    .app-shell { flex-direction: column; }
+    .sidebar {
+      width: 100%;
+      border-right: none;
+      border-bottom: 1px solid var(--border-color);
+      padding: 12px 16px;
+    }
+    .nav-tabs { flex-direction: row; flex-wrap: wrap; }
+    .nav-tab { flex: 1 1 130px; padding: 8px 12px; }
+    .sidebar-rules-card, .nav-group-label { display: none; }
+    .main-area { padding: 18px 16px 48px; }
+  }
+
+  /* GLASSMORPHISM CARDS & GRIDS */
+  .page-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .page-title {
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: -0.4px;
+  }
+
+  .page-sub {
+    color: var(--text-secondary);
+    font-size: 13.5px;
+    margin-top: 2px;
+  }
+
+  .grid-4 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 15px;
+    margin-bottom: 20px;
+  }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+
+  .card {
+    background: var(--bg-surface);
+    backdrop-filter: blur(18px);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    box-shadow: var(--shadow);
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.22s ease, transform 0.22s ease;
+  }
+
+  .card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(135deg, rgba(255,255,255,0.09), transparent 55%);
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+
+  .card-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.75px;
+    color: var(--text-secondary);
+    font-weight: 700;
+  }
+
+  .card-value {
+    font-size: 27px;
+    font-weight: 800;
+    margin-top: 6px;
+    letter-spacing: -0.6px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .card-foot {
+    font-size: 12px;
+    color: var(--text-secondary);
+    margin-top: 6px;
+  }
+
+  .pos { color: var(--bull); }
+  .neg { color: var(--bear); }
+  .warn { color: var(--warn); }
+
+  /* TICK FLASH ANIMATIONS FOR LIVE INDUSTRY UPDATES */
+  @keyframes flashGreen {
+    0% { background-color: rgba(16, 185, 129, 0.26); }
+    100% { background-color: transparent; }
+  }
+  @keyframes flashRed {
+    0% { background-color: rgba(239, 68, 68, 0.26); }
+    100% { background-color: transparent; }
+  }
+  .tick-up { animation: flashGreen 0.65s ease-out; border-radius: 6px; }
+  .tick-down { animation: flashRed 0.65s ease-out; border-radius: 6px; }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 9px 15px;
+    border-radius: 10px;
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+    border: 1px solid var(--border-color);
+    background: var(--bg-elevated);
+    color: var(--text-primary);
+    transition: all 0.18s ease;
+    text-decoration: none;
+  }
+
+  .btn:hover { transform: translateY(-1px); border-color: var(--accent); }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    color: var(--accent-text);
+    border-color: transparent;
+    box-shadow: 0 6px 18px var(--accent-soft);
+  }
+
+  .btn-bull {
+    background: var(--bull-soft);
+    color: var(--bull);
+    border-color: rgba(16, 185, 129, 0.35);
+  }
+
+  .btn-bear {
+    background: var(--bear-soft);
+    color: var(--bear);
+    border-color: rgba(239, 68, 68, 0.35);
+  }
+
+  .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 8px; }
+
+  input, select {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-color);
+    color: var(--text-primary);
+    padding: 9px 12px;
+    border-radius: 10px;
+    font-size: 13.5px;
+    outline: none;
+    width: 100%;
+  }
+
+  input:focus, select:focus { border-color: var(--accent); }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+
+  th, td {
+    text-align: left;
+    padding: 11px 10px;
+    border-bottom: 1px solid var(--border-color);
+  }
+
+  th {
+    color: var(--text-secondary);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+  }
+
+  .tag {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 7px;
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  .tag-bull { background: var(--bull-soft); color: var(--bull); }
+  .tag-bear { background: var(--bear-soft); color: var(--bear); }
+  .tag-warn { background: var(--warn-soft); color: var(--warn); }
+  .tag-accent { background: var(--accent-soft); color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="bg-layer">
+  <!-- SMALL INDICATOR ABOVE TABS ON EVERY PAGE -->
+  <div class="top-micro-bar">
+    <div class="status-cluster">
+      <span id="globalModeBadge" class="pill-badge pill-guest">
+        <span class="dot"></span> GUEST MODE
+      </span>
+      <span id="globalFyersBadge" class="pill-badge pill-fyers-off">
+        <span class="dot"></span> FYERS: Disconnected
+      </span>
+      <span style="color: var(--text-muted);">Base Capital: ₹30,000 • 1 Best Setup: 15m ORB + 5m Dual Close</span>
+    </div>
+    <div class="status-cluster">
+      <label for="quickThemeSelect" style="color: var(--text-secondary); font-weight: 600;">Theme:</label>
+      <select id="quickThemeSelect" class="theme-mini-select" onchange="setGlobalTheme(this.value)">
+        <option value="obsidian-emerald">1. Obsidian Emerald</option>
+        <option value="midnight-sapphire">2. Midnight Sapphire</option>
+        <option value="cyber-neon">3. Cyber Neon</option>
+        <option value="royal-gold">4. Royal Gold</option>
+        <option value="crimson-bull">5. Crimson Bull</option>
+        <option value="arctic-frost">6. Arctic Frost</option>
+        <option value="emerald-mint-light">7. Emerald Mint Light</option>
+        <option value="amethyst-dusk">8. Amethyst Dusk</option>
+        <option value="solarized-amber">9. Solarized Amber</option>
+        <option value="nordic-slate">10. Nordic Slate</option>
+        <option value="matrix-terminal">11. Matrix Terminal</option>
+        <option value="pearl-ivory">12. Pearl Ivory</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="app-shell">
+    <!-- INSTITUTIONAL SIDEBAR NAVIGATION -->
+    <aside class="sidebar">
+      <div>
+        <a href="dashboard.html" class="brand">
+          <span class="brand-mark">A+</span>
+          <div>
+            <div style="font-weight:800; font-size:15.5px; letter-spacing:0.4px;">SNIPER A+</div>
+            <div style="font-size:11px; color:var(--text-secondary);">F&amp;O Institutional Suite</div>
+          </div>
+        </a>
+
+        <div class="nav-group-label">Terminal Pages</div>
+        <nav class="nav-tabs">
+          <a href="dashboard.html" class="nav-tab active">
+            <span>1. Dashboard</span>
+            <span class="nav-dot"></span>
+          </a>
+          <a href="industries.html" class="nav-tab ">
+            <span>2. Industries</span>
+            <span class="nav-dot"></span>
+          </a>
+          <a href="signals.html" class="nav-tab ">
+            <span>3. Signals</span>
+            <span class="nav-dot"></span>
+          </a>
+          <a href="profile.html" class="nav-tab ">
+            <span>4. Profile</span>
+            <span class="nav-dot"></span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="sidebar-rules-card">
+        <div style="font-weight:800; color:var(--accent); margin-bottom:6px; letter-spacing:0.4px;">A+ SNIPER RULES</div>
+        <div style="display:grid; gap:4px; line-height:1.4;">
+          <div>1. Top 2 Industries Only</div>
+          <div>2. Top 2 Liquidity Stocks</div>
+          <div>3. 15m ORB + 5m Dual Close</div>
+          <div>4. ADX(14) &gt; 25 + VWAP</div>
+          <div>5. Max 2–3 Trades • 3:15 Exit</div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT WORKSPACE -->
+    <main class="main-area">
+
+  <div class="page-head">
+    <div>
+      <h1 class="page-title">Capital &amp; Sniper Performance Dashboard</h1>
+      <p class="page-sub">Starting Base ₹30,000 • Animates from ₹0 to grown balance every time you enter this page</p>
+    </div>
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      <button class="btn" onclick="replayCapitalAnimation()">↻ Replay ₹0 → Grown Animation</button>
+      <a href="signals.html" class="btn btn-primary">+ Log Signal Entry</a>
+      <button class="btn" onclick="resetDemoData()">Reset to ₹30,000 Fresh</button>
+    </div>
+  </div>
+
+  <!-- TOP 4 KPI CARDS WITH ZERO-TO-GROWN ANIMATION & SPARKLINES -->
+  <section class="grid-4">
+    <div class="card">
+      <div class="card-label">Initial Base Capital</div>
+      <div class="card-value" id="dashBaseCapital">₹0.00</div>
+      <div class="card-foot">Fixed discipline starting account</div>
+      <div style="height:6px; background:var(--bg-elevated); border-radius:99px; margin-top:14px; overflow:hidden;">
+        <div id="baseFillBar" style="height:100%; width:0%; background:var(--text-secondary); transition:width 1.2s cubic-bezier(0.22,1,0.36,1);"></div>
+      </div>
+    </div>
+
+    <div class="card" style="border-color: var(--border-glow);">
+      <div class="card-label">Current Capital (Grown Balance)</div>
+      <div class="card-value pos" id="dashCurrentCapital">₹0.00</div>
+      <div class="card-foot" id="dashNetRoi">Loading growth from ₹0...</div>
+      <svg viewBox="0 0 180 34" style="width:100%; height:34px; margin-top:8px; overflow:visible;">
+        <path d="M2,28 Q45,24 75,18 T130,12 T178,4" fill="none" stroke="var(--bull)" stroke-width="2.6" stroke-linecap="round"/>
+      </svg>
+    </div>
+
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <div>
+          <div class="card-label">Win % (From Page 3)</div>
+          <div class="card-value pos" id="dashWinRate">0.0%</div>
+          <div class="card-foot" id="dashWinBreakdown">0 Wins / 0 Losses</div>
+        </div>
+        <svg width="58" height="58" viewBox="0 0 60 60">
+          <circle cx="30" cy="30" r="23" fill="none" stroke="var(--bg-elevated)" stroke-width="6"/>
+          <circle id="winRingCircle" cx="30" cy="30" r="23" fill="none" stroke="var(--bull)" stroke-width="6"
+                  stroke-dasharray="144.5" stroke-dashoffset="144.5" stroke-linecap="round"
+                  transform="rotate(-90 30 30)" style="transition: stroke-dashoffset 1.3s cubic-bezier(0.22,1,0.36,1);"/>
+        </svg>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-label">Latest Day P&amp;L</div>
+      <div class="card-value" id="dashLatestDayPnl">₹0.00</div>
+      <div class="card-foot" id="dashLatestDate">No closed day yet</div>
+      <svg viewBox="0 0 180 34" style="width:100%; height:34px; margin-top:8px; overflow:visible;">
+        <path d="M2,26 L36,22 L72,25 L108,14 L144,16 L178,5" fill="none" stroke="var(--accent-2)" stroke-width="2.5" stroke-linecap="round"/>
+      </svg>
+    </div>
+  </section>
+
+  <!-- EQUITY GROWTH CURVE + RECORD DAILY P&L -->
+  <section class="grid-2">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <div>
+          <div class="card-label">Capital Growth Curve (Animated ₹0 → Grown)</div>
+          <div style="font-size:13px; color:var(--text-secondary);">Day-by-day compounding curve</div>
+        </div>
+        <span class="tag tag-accent" id="chartPeakTag">Peak: ₹30,000</span>
+      </div>
+      <canvas id="equityCanvas" width="600" height="235" style="width:100%; height:235px; border-radius:12px; background:var(--bg-elevated);"></canvas>
+    </div>
+
+    <div class="card">
+      <div class="card-label">Record / Adjust Daily Profit &amp; Loss</div>
+      <p style="font-size:12.5px; color:var(--text-secondary); margin:6px 0 14px;">
+        Trades closed on <strong>Page 3 (Signals)</strong> sync here automatically. You can also log a manual day P&amp;L adjustment below:
+      </p>
+      <form onsubmit="addDailyAdjustment(event)" style="display:grid; gap:10px;">
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+          <div>
+            <label style="font-size:12px; color:var(--text-secondary);">Trading Date</label>
+            <input type="date" id="adjDate" required />
+          </div>
+          <div>
+            <label style="font-size:12px; color:var(--text-secondary);">Net Day P&amp;L (₹)</label>
+            <input type="number" step="0.01" id="adjPnl" placeholder="e.g. 2450 or -1200" required />
+          </div>
+        </div>
+        <div>
+          <label style="font-size:12px; color:var(--text-secondary);">Session Note</label>
+          <input type="text" id="adjNote" placeholder="e.g. 1 A+ Trade on HDFCBANK CE" />
+        </div>
+        <button type="submit" class="btn btn-primary">Update Daily Capital</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- DAILY LEDGER -->
+  <section class="card">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+      <div>
+        <div class="card-label">Day-by-Day Capital Ledger</div>
+        <div style="font-size:12.5px; color:var(--text-secondary);">Combines closed Page 3 Signals + Daily Ledger Entries</div>
+      </div>
+    </div>
+    <div style="overflow-x:auto;">
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Source / Trades</th>
+            <th>Signals W/L</th>
+            <th>Day Net P&amp;L</th>
+            <th>Closing Capital</th>
+          </tr>
+        </thead>
+        <tbody id="dailyLedgerBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+    </main>
+  </div>
+</div>
+
+<script>
+  const STORAGE_KEY = 'sniper_terminal_v2';
+  const STARTING_CAPITAL = 30000;
+
+  const DEFAULT_STATE = {
+    theme: 'obsidian-emerald',
+    isUnlocked: false,
+    fyersConnected: false,
+    workerUrl: 'https://stranger-fyers.workers.dev',
+    workerPassword: '',
+    fyersToken: '',
+    customBgUrl: '',
+    signals: [
+      {
+        id: 'SIG-101',
+        date: '2026-12-07',
+        industry: 'Banking',
+        symbol: 'ICICIBANK',
+        option: 'ICICIBANK 1320 CE',
+        side: 'CE',
+        entry: 24.50,
+        sl: 18.00,
+        tp1: 34.25,
+        tp2: 41.00,
+        lotSize: 700,
+        status: 'WIN_TP2',
+        pnl: 4200,
+        movementNote: 'Held above 9 EMA & VWAP; booked full runner at TP2 (+6.0 pts)'
+      },
+      {
+        id: 'SIG-102',
+        date: '2026-12-08',
+        industry: 'Auto & EV',
+        symbol: 'M&M',
+        option: 'M&M 3050 CE',
+        side: 'CE',
+        entry: 52.00,
+        sl: 40.00,
+        tp1: 70.00,
+        tp2: 82.00,
+        lotSize: 175,
+        status: 'WIN_TP1',
+        pnl: 3150,
+        movementNote: 'TP1 hit; momentum slowed below 9 EMA -> took profit cleanly'
+      },
+      {
+        id: 'SIG-103',
+        date: '2026-12-09',
+        industry: 'Capital Goods & Defence',
+        symbol: 'BEL',
+        option: 'BEL 310 PE',
+        side: 'PE',
+        entry: 8.40,
+        sl: 6.20,
+        tp1: 11.70,
+        tp2: 14.00,
+        lotSize: 1425,
+        status: 'LOSS_SL',
+        pnl: -1850,
+        movementNote: '5m candle closed back inside ORB -> exited immediately at SL'
+      },
+      {
+        id: 'SIG-104',
+        date: '2026-12-10',
+        industry: 'Banking',
+        symbol: 'HDFCBANK',
+        option: 'HDFCBANK 1750 CE',
+        side: 'CE',
+        entry: 28.50,
+        sl: 21.00,
+        tp1: 39.75,
+        tp2: 47.25,
+        lotSize: 550,
+        status: 'OPEN',
+        pnl: 0,
+        movementNote: 'HOLD — ADX(14)=32.4 rising, Spot & 1 OTM holding above 9 EMA'
+      }
+    ],
+    manualDailyAdjustments: []
+  };
+
+  function getState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(DEFAULT_STATE));
+        return JSON.parse(JSON.stringify(DEFAULT_STATE));
+      }
+      return { ...JSON.parse(JSON.stringify(DEFAULT_STATE)), ...JSON.parse(raw) };
+    } catch (e) {
+      return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    }
+  }
+
+  function saveState(state) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    applyGlobalChrome();
+  }
+
+  function setGlobalTheme(themeName) {
+    const st = getState();
+    st.theme = themeName;
+    saveState(st);
+  }
+
+  function applyGlobalChrome() {
+    const st = getState();
+    document.documentElement.setAttribute('data-theme', st.theme || 'obsidian-emerald');
+    const sel = document.getElementById('quickThemeSelect');
+    if (sel) sel.value = st.theme || 'obsidian-emerald';
+
+    if (st.customBgUrl && st.customBgUrl.trim()) {
+      document.documentElement.style.setProperty('--bg-image', `url("${st.customBgUrl.trim()}")`);
+    } else {
+      document.documentElement.style.setProperty('--bg-image', 'none');
+    }
+
+    const modeBadge = document.getElementById('globalModeBadge');
+    if (modeBadge) {
+      if (st.isUnlocked) {
+        modeBadge.className = 'pill-badge pill-pro';
+        modeBadge.innerHTML = '<span class="dot pulse"></span> PRO LIVE MODE';
+      } else {
+        modeBadge.className = 'pill-badge pill-guest';
+        modeBadge.innerHTML = '<span class="dot"></span> GUEST MODE';
+      }
+    }
+
+    const fyersBadge = document.getElementById('globalFyersBadge');
+    if (fyersBadge) {
+      if (st.isUnlocked && st.fyersConnected) {
+        fyersBadge.className = 'pill-badge pill-fyers-on';
+        fyersBadge.innerHTML = '<span class="dot pulse"></span> FYERS: Connected';
+      } else {
+        fyersBadge.className = 'pill-badge pill-fyers-off';
+        fyersBadge.innerHTML = '<span class="dot"></span> FYERS: Disconnected';
+      }
+    }
+  }
+
+  function formatINR(num, showPlus = false) {
+    const val = Number(num) || 0;
+    const sign = val < 0 ? '-' : (showPlus && val > 0 ? '+' : '');
+    const abs = Math.abs(val);
+    return sign + '₹' + abs.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  // SMOOTH COUNT-UP ANIMATION FROM ZERO TO TARGET VALUE
+  function animateCounter(el, targetValue, formatter, duration = 1250) {
+    if (!el) return;
+    const startTime = performance.now();
+    function step(now) {
+      const elapsed = now - startTime;
+      const progress = Math.min(elapsed / duration, 1);
+      // Ease-out quartic curve for luxury feel
+      const eased = 1 - Math.pow(1 - progress, 4);
+      const current = targetValue * eased;
+      el.textContent = formatter(current);
+      if (progress < 1) {
+        requestAnimationFrame(step);
+      } else {
+        el.textContent = formatter(targetValue);
+      }
+    }
+    requestAnimationFrame(step);
+  }
+
+  document.addEventListener('DOMContentLoaded', applyGlobalChrome);
+</script>
+
+<script>
+  let latestCurvePoints = [];
+
+  function renderDashboard(animateFromZero = true) {
+    const st = getState();
+    const signals = st.signals || [];
+    const closedSignals = signals.filter(s => s.status !== 'OPEN');
+    const wins = closedSignals.filter(s => s.status === 'WIN_TP1' || s.status === 'WIN_TP2').length;
+    const losses = closedSignals.filter(s => s.status === 'LOSS_SL').length;
+    const winPct = closedSignals.length > 0 ? ((wins / closedSignals.length) * 100) : 0;
+
+    const dayMap = {};
+    closedSignals.forEach(s => {
+      if (!dayMap[s.date]) dayMap[s.date] = { date: s.date, pnl: 0, wins: 0, losses: 0, notes: [] };
+      dayMap[s.date].pnl += Number(s.pnl || 0);
+      if (s.status.startsWith('WIN')) dayMap[s.date].wins += 1;
+      else dayMap[s.date].losses += 1;
+      dayMap[s.date].notes.push(`${s.symbol} (${s.status.replace('_', ' ')})`);
+    });
+
+    (st.manualDailyAdjustments || []).forEach(adj => {
+      if (!dayMap[adj.date]) dayMap[adj.date] = { date: adj.date, pnl: 0, wins: 0, losses: 0, notes: [] };
+      dayMap[adj.date].pnl += Number(adj.pnl || 0);
+      if (adj.note) dayMap[adj.date].notes.push(adj.note);
+    });
+
+    const sortedDays = Object.values(dayMap).sort((a, b) => a.date.localeCompare(b.date));
+
+    let runningCap = STARTING_CAPITAL;
+    let peakCap = STARTING_CAPITAL;
+    const curvePoints = [{ label: 'Start', cap: STARTING_CAPITAL }];
+
+    const tbody = document.getElementById('dailyLedgerBody');
+    tbody.innerHTML = '';
+
+    sortedDays.forEach(day => {
+      runningCap += day.pnl;
+      if (runningCap > peakCap) peakCap = runningCap;
+      curvePoints.push({ label: day.date.slice(5), cap: runningCap });
+
+      const tr = document.createElement('tr');
+      const pnlClass = day.pnl >= 0 ? 'pos' : 'neg';
+      tr.innerHTML = `
+        <td><strong>${day.date}</strong></td>
+        <td>${day.notes.join(', ') || 'Daily Session'}</td>
+        <td><span class="tag tag-bull">${day.wins}W</span> <span class="tag tag-bear">${day.losses}L</span></td>
+        <td class="${pnlClass}"><strong>${formatINR(day.pnl, true)}</strong></td>
+        <td><strong>${formatINR(runningCap)}</strong></td>
+      `;
+      tbody.appendChild(tr);
+    });
+
+    if (sortedDays.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:var(--text-secondary);">No closed days yet. Close a signal on Page 3 or add a daily P&amp;L entry above.</td></tr>';
+    }
+
+    const totalNet = runningCap - STARTING_CAPITAL;
+    const roiPct = (totalNet / STARTING_CAPITAL) * 100;
+    const lastDayPnl = sortedDays.length > 0 ? sortedDays[sortedDays.length - 1].pnl : 0;
+
+    const baseEl = document.getElementById('dashBaseCapital');
+    const capEl = document.getElementById('dashCurrentCapital');
+    const winEl = document.getElementById('dashWinRate');
+    const lastEl = document.getElementById('dashLatestDayPnl');
+
+    capEl.className = 'card-value ' + (totalNet >= 0 ? 'pos' : 'neg');
+    winEl.className = 'card-value ' + (winPct >= 70 ? 'pos' : (winPct >= 50 ? 'warn' : 'neg'));
+    lastEl.className = 'card-value ' + (lastDayPnl >= 0 ? 'pos' : 'neg');
+
+    if (animateFromZero) {
+      // Reset visual bars first
+      document.getElementById('baseFillBar').style.width = '0%';
+      const ring = document.getElementById('winRingCircle');
+      if (ring) ring.style.strokeDashoffset = '144.5';
+
+      animateCounter(baseEl, STARTING_CAPITAL, v => formatINR(v), 1050);
+      animateCounter(capEl, runningCap, v => formatINR(v), 1400);
+      animateCounter(winEl, winPct, v => `${v.toFixed(1)}%`, 1250);
+      animateCounter(lastEl, lastDayPnl, v => formatINR(v, true), 1200);
+
+      setTimeout(() => {
+        document.getElementById('baseFillBar').style.width = '100%';
+        if (ring) {
+          const offset = 144.5 - (144.5 * Math.min(winPct, 100) / 100);
+          ring.style.strokeDashoffset = offset.toFixed(1);
+        }
+      }, 60);
+    } else {
+      baseEl.textContent = formatINR(STARTING_CAPITAL);
+      capEl.textContent = formatINR(runningCap);
+      winEl.textContent = `${winPct.toFixed(1)}%`;
+      lastEl.textContent = formatINR(lastDayPnl, true);
+    }
+
+    document.getElementById('dashNetRoi').textContent =
+      `Grown: ${formatINR(totalNet, true)} (${roiPct >= 0 ? '+' : ''}${roiPct.toFixed(2)}% from ₹30k)`;
+
+    document.getElementById('dashWinBreakdown').textContent =
+      `${wins} Wins / ${losses} Losses (${closedSignals.length} Closed)`;
+
+    document.getElementById('dashLatestDate').textContent =
+      sortedDays.length > 0 ? `Session Date: ${sortedDays[sortedDays.length - 1].date}` : 'No closed day yet';
+
+    document.getElementById('chartPeakTag').textContent = `Peak: ${formatINR(peakCap)}`;
+    latestCurvePoints = curvePoints;
+    animateEquityCurve(curvePoints);
+  }
+
+  function animateEquityCurve(points) {
+    const canvas = document.getElementById('equityCanvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    const w = canvas.width;
+    const h = canvas.height;
+    const pad = 38;
+
+    const values = points.map(p => p.cap);
+    const minVal = Math.min(...values, STARTING_CAPITAL) - 1000;
+    const maxVal = Math.max(...values, STARTING_CAPITAL) + 1000;
+    const range = Math.max(maxVal - minVal, 1000);
+
+    const startTime = performance.now();
+    const duration = 1100;
+
+    function drawFrame(now) {
+      const t = Math.min((now - startTime) / duration, 1);
+      const eased = 1 - Math.pow(1 - t, 3);
+
+      ctx.clearRect(0, 0, w, h);
+
+      // ₹30,000 Baseline
+      const baseY = h - pad - ((STARTING_CAPITAL - minVal) / range) * (h - pad * 2);
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.30)';
+      ctx.setLineDash([5, 5]);
+      ctx.beginPath();
+      ctx.moveTo(pad, baseY);
+      ctx.lineTo(w - pad, baseY);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      const coords = points.map((pt, idx) => {
+        const x = points.length > 1 ? pad + idx * ((w - pad * 2) / (points.length - 1)) : w / 2;
+        const animCap = STARTING_CAPITAL + (pt.cap - STARTING_CAPITAL) * eased;
+        const y = h - pad - ((animCap - minVal) / range) * (h - pad * 2);
+        return { x, y, label: pt.label, cap: animCap };
+      });
+
+      // Area gradient fill
+      if (coords.length > 1) {
+        const grad = ctx.createLinearGradient(0, pad, 0, h - pad);
+        grad.addColorStop(0, 'rgba(16, 185, 129, 0.28)');
+        grad.addColorStop(1, 'rgba(16, 185, 129, 0.0)');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.moveTo(coords[0].x, h - pad);
+        coords.forEach(c => ctx.lineTo(c.x, c.y));
+        ctx.lineTo(coords[coords.length - 1].x, h - pad);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      // Glowing curve line
+      ctx.strokeStyle = '#10b981';
+      ctx.lineWidth = 3.2;
+      ctx.beginPath();
+      coords.forEach((c, idx) => {
+        if (idx === 0) ctx.moveTo(c.x, c.y);
+        else ctx.lineTo(c.x, c.y);
+      });
+      ctx.stroke();
+
+      // Points & Date labels
+      coords.forEach(c => {
+        ctx.fillStyle = '#10b981';
+        ctx.beginPath();
+        ctx.arc(c.x, c.y, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '11px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(c.label, c.x, h - 12);
+      });
+
+      if (t < 1) requestAnimationFrame(drawFrame);
+    }
+    requestAnimationFrame(drawFrame);
+  }
+
+  function replayCapitalAnimation() {
+    renderDashboard(true);
+  }
+
+  function addDailyAdjustment(e) {
+    e.preventDefault();
+    const date = document.getElementById('adjDate').value;
+    const pnl = parseFloat(document.getElementById('adjPnl').value);
+    const note = document.getElementById('adjNote').value.trim();
+    if (!date || isNaN(pnl)) return;
+
+    const st = getState();
+    st.manualDailyAdjustments.push({ date, pnl, note: note || 'Manual Day Entry' });
+    saveState(st);
+    document.getElementById('adjPnl').value = '';
+    document.getElementById('adjNote').value = '';
+    renderDashboard(true);
+  }
+
+  function resetDemoData() {
+    const st = getState();
+    st.signals = [];
+    st.manualDailyAdjustments = [];
+    saveState(st);
+    renderDashboard(true);
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    document.getElementById('adjDate').value = new Date().toISOString().slice(0, 10);
+    renderDashboard(true);
+  });
+
+  // Also replay count-up when switching back to this browser tab
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) renderDashboard(true);
+  });
+</script>
+</body>
+</html>

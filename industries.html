@@ -1,0 +1,1235 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="obsidian-emerald">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Industries — SNIPER A+ Institutional Terminal</title>
+<style>
+  :root {
+    --bg-image: none;
+    --bg-overlay: radial-gradient(circle at 18% 12%, rgba(16, 185, 129, 0.08), transparent 42%),
+                  radial-gradient(circle at 85% 20%, rgba(6, 182, 212, 0.07), transparent 45%),
+                  rgba(7, 11, 18, 0.93);
+    --bg-base: #070b12;
+    --bg-sidebar: rgba(11, 17, 28, 0.88);
+    --bg-surface: rgba(15, 23, 36, 0.76);
+    --bg-surface-solid: #0d1421;
+    --bg-elevated: rgba(24, 35, 54, 0.72);
+    --border-color: rgba(148, 163, 184, 0.14);
+    --border-glow: rgba(16, 185, 129, 0.38);
+    --text-primary: #f8fafc;
+    --text-secondary: #94a3b8;
+    --text-muted: #64748b;
+    --accent: #10b981;
+    --accent-2: #06b6d4;
+    --accent-soft: rgba(16, 185, 129, 0.15);
+    --accent-text: #03261d;
+    --bull: #10b981;
+    --bull-soft: rgba(16, 185, 129, 0.14);
+    --bear: #ef4444;
+    --bear-soft: rgba(239, 68, 68, 0.14);
+    --warn: #f59e0b;
+    --warn-soft: rgba(245, 158, 11, 0.15);
+    --shadow: 0 14px 36px rgba(0, 0, 0, 0.42);
+    --radius: 16px;
+  }
+
+  /* 12 CLASSY INSTITUTIONAL THEMES */
+  [data-theme="obsidian-emerald"] {
+    --bg-overlay: radial-gradient(circle at 20% 10%, rgba(16, 185, 129, 0.10), transparent 45%), rgba(7, 11, 18, 0.93);
+    --bg-base: #070b12;
+    --bg-sidebar: rgba(11, 17, 28, 0.90);
+    --bg-surface: rgba(15, 23, 36, 0.78);
+    --bg-surface-solid: #0d1421;
+    --bg-elevated: rgba(24, 35, 54, 0.74);
+    --border-color: rgba(148, 163, 184, 0.14);
+    --border-glow: rgba(16, 185, 129, 0.42);
+    --text-primary: #f8fafc;
+    --text-secondary: #94a3b8;
+    --text-muted: #64748b;
+    --accent: #10b981;
+    --accent-2: #06b6d4;
+    --accent-soft: rgba(16, 185, 129, 0.16);
+    --accent-text: #022c22;
+  }
+  [data-theme="midnight-sapphire"] {
+    --bg-overlay: radial-gradient(circle at 20% 10%, rgba(59, 130, 246, 0.13), transparent 45%), rgba(6, 10, 22, 0.93);
+    --bg-base: #060a16;
+    --bg-sidebar: rgba(10, 16, 34, 0.90);
+    --bg-surface: rgba(15, 23, 42, 0.80);
+    --bg-surface-solid: #0f172a;
+    --bg-elevated: rgba(30, 41, 59, 0.75);
+    --border-color: rgba(96, 165, 250, 0.18);
+    --border-glow: rgba(59, 130, 246, 0.45);
+    --text-primary: #f1f5f9;
+    --text-secondary: #93c5fd;
+    --text-muted: #64748b;
+    --accent: #3b82f6;
+    --accent-2: #38bdf8;
+    --accent-soft: rgba(59, 130, 246, 0.18);
+    --accent-text: #eff6ff;
+  }
+  [data-theme="cyber-neon"] {
+    --bg-overlay: radial-gradient(circle at 20% 10%, rgba(6, 182, 212, 0.13), transparent 45%), rgba(4, 6, 14, 0.94);
+    --bg-base: #04060e;
+    --bg-sidebar: rgba(9, 12, 26, 0.92);
+    --bg-surface: rgba(13, 18, 36, 0.82);
+    --bg-surface-solid: #0d1224;
+    --bg-elevated: rgba(22, 30, 56, 0.78);
+    --border-color: rgba(6, 182, 212, 0.24);
+    --border-glow: rgba(6, 182, 212, 0.50);
+    --text-primary: #ecfeff;
+    --text-secondary: #67e8f9;
+    --text-muted: #64748b;
+    --accent: #06b6d4;
+    --accent-2: #22d3ee;
+    --accent-soft: rgba(6, 182, 212, 0.18);
+    --accent-text: #042f2e;
+  }
+  [data-theme="royal-gold"] {
+    --bg-overlay: radial-gradient(circle at 20% 10%, rgba(245, 158, 11, 0.11), transparent 45%), rgba(10, 9, 8, 0.94);
+    --bg-base: #0a0908;
+    --bg-sidebar: rgba(20, 18, 16, 0.92);
+    --bg-surface: rgba(28, 25, 23, 0.82);
+    --bg-surface-solid: #1c1917;
+    --bg-elevated: rgba(41, 37, 36, 0.78);
+    --border-color: rgba(245, 158, 11, 0.22);
+    --border-glow: rgba(245, 158, 11, 0.48);
+    --text-primary: #fafaf9;
+    --text-secondary: #d6d3d1;
+    --text-muted: #78716c;
+    --accent: #f59e0b;
+    --accent-2: #fbbf24;
+    --accent-soft: rgba(245, 158, 11, 0.18);
+    --accent-text: #1c1917;
+  }
+  [data-theme="crimson-bull"] {
+    --bg-overlay: radial-gradient(circle at 20% 10%, rgba(244, 63, 94, 0.11), transparent 45%), rgba(13, 8, 11, 0.94);
+    --bg-base: #0d080b;
+    --bg-sidebar: rgba(22, 13, 18, 0.92);
+    --bg-surface: rgba(28, 16, 22, 0.82);
+    --bg-surface-solid: #1c1016;
+    --bg-elevated: rgba(46, 24, 34, 0.76);
+    --border-color: rgba(244, 63, 94, 0.22);
+    --border-glow: rgba(244, 63, 94, 0.45);
+    --text-primary: #fff1f2;
+    --text-secondary: #fda4af;
+    --text-muted: #9f1239;
+    --accent: #f43f5e;
+    --accent-2: #fb7185;
+    --accent-soft: rgba(244, 63, 94, 0.18);
+    --accent-text: #fff1f2;
+  }
+  [data-theme="arctic-frost"] {
+    --bg-overlay: rgba(241, 245, 249, 0.92);
+    --bg-base: #f1f5f9;
+    --bg-sidebar: rgba(255, 255, 255, 0.92);
+    --bg-surface: rgba(255, 255, 255, 0.88);
+    --bg-surface-solid: #ffffff;
+    --bg-elevated: rgba(241, 245, 249, 0.92);
+    --border-color: rgba(15, 23, 42, 0.10);
+    --border-glow: rgba(37, 99, 235, 0.35);
+    --text-primary: #0f172a;
+    --text-secondary: #475569;
+    --text-muted: #94a3b8;
+    --accent: #2563eb;
+    --accent-2: #0ea5e9;
+    --accent-soft: rgba(37, 99, 235, 0.12);
+    --accent-text: #ffffff;
+    --bull: #059669;
+    --bull-soft: rgba(5, 150, 105, 0.12);
+    --bear: #dc2626;
+    --bear-soft: rgba(220, 38, 38, 0.12);
+    --shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+  }
+  [data-theme="emerald-mint-light"] {
+    --bg-overlay: rgba(240, 249, 244, 0.92);
+    --bg-base: #f0f9f4;
+    --bg-sidebar: rgba(255, 255, 255, 0.92);
+    --bg-surface: rgba(255, 255, 255, 0.88);
+    --bg-surface-solid: #ffffff;
+    --bg-elevated: rgba(236, 253, 245, 0.92);
+    --border-color: rgba(5, 150, 105, 0.15);
+    --border-glow: rgba(5, 150, 105, 0.35);
+    --text-primary: #064e3b;
+    --text-secondary: #374151;
+    --text-muted: #6b7280;
+    --accent: #059669;
+    --accent-2: #10b981;
+    --accent-soft: rgba(5, 150, 105, 0.13);
+    --accent-text: #ffffff;
+    --bull: #059669;
+    --bear: #dc2626;
+    --shadow: 0 10px 28px rgba(6, 78, 59, 0.07);
+  }
+  [data-theme="amethyst-dusk"] {
+    --bg-overlay: radial-gradient(circle at 20% 10%, rgba(168, 85, 247, 0.13), transparent 45%), rgba(11, 7, 20, 0.93);
+    --bg-base: #0b0714;
+    --bg-sidebar: rgba(18, 12, 32, 0.92);
+    --bg-surface: rgba(24, 16, 40, 0.82);
+    --bg-surface-solid: #181028;
+    --bg-elevated: rgba(39, 25, 64, 0.76);
+    --border-color: rgba(168, 85, 247, 0.22);
+    --border-glow: rgba(168, 85, 247, 0.45);
+    --text-primary: #faf5ff;
+    --text-secondary: #d8b4fe;
+    --text-muted: #7e22ce;
+    --accent: #a855f7;
+    --accent-2: #c084fc;
+    --accent-soft: rgba(168, 85, 247, 0.18);
+    --accent-text: #faf5ff;
+  }
+  [data-theme="solarized-amber"] {
+    --bg-overlay: radial-gradient(circle at 20% 10%, rgba(251, 146, 60, 0.12), transparent 45%), rgba(14, 11, 8, 0.93);
+    --bg-base: #0e0b08;
+    --bg-sidebar: rgba(24, 18, 13, 0.92);
+    --bg-surface: rgba(32, 24, 17, 0.82);
+    --bg-surface-solid: #201811;
+    --bg-elevated: rgba(48, 36, 25, 0.78);
+    --border-color: rgba(251, 146, 60, 0.22);
+    --border-glow: rgba(251, 146, 60, 0.45);
+    --text-primary: #fff7ed;
+    --text-secondary: #fed7aa;
+    --text-muted: #9a3412;
+    --accent: #fb923c;
+    --accent-2: #f97316;
+    --accent-soft: rgba(251, 146, 60, 0.18);
+    --accent-text: #1c1917;
+  }
+  [data-theme="nordic-slate"] {
+    --bg-overlay: radial-gradient(circle at 20% 10%, rgba(56, 189, 248, 0.12), transparent 45%), rgba(15, 21, 33, 0.93);
+    --bg-base: #0f1521;
+    --bg-sidebar: rgba(22, 30, 46, 0.92);
+    --bg-surface: rgba(28, 37, 54, 0.82);
+    --bg-surface-solid: #1c2536;
+    --bg-elevated: rgba(40, 52, 74, 0.76);
+    --border-color: rgba(56, 189, 248, 0.20);
+    --border-glow: rgba(56, 189, 248, 0.42);
+    --text-primary: #f0f9ff;
+    --text-secondary: #bae6fd;
+    --text-muted: #64748b;
+    --accent: #38bdf8;
+    --accent-2: #7dd3fc;
+    --accent-soft: rgba(56, 189, 248, 0.18);
+    --accent-text: #082f49;
+  }
+  [data-theme="matrix-terminal"] {
+    --bg-overlay: radial-gradient(circle at 20% 10%, rgba(34, 197, 94, 0.12), transparent 45%), rgba(2, 7, 4, 0.95);
+    --bg-base: #020704;
+    --bg-sidebar: rgba(5, 16, 9, 0.94);
+    --bg-surface: rgba(7, 20, 11, 0.85);
+    --bg-surface-solid: #07140b;
+    --bg-elevated: rgba(13, 36, 20, 0.80);
+    --border-color: rgba(34, 197, 94, 0.26);
+    --border-glow: rgba(34, 197, 94, 0.50);
+    --text-primary: #dcfce7;
+    --text-secondary: #86efac;
+    --text-muted: #15803d;
+    --accent: #22c55e;
+    --accent-2: #4ade80;
+    --accent-soft: rgba(34, 197, 94, 0.18);
+    --accent-text: #022c22;
+  }
+  [data-theme="pearl-ivory"] {
+    --bg-overlay: rgba(250, 248, 245, 0.92);
+    --bg-base: #faf8f5;
+    --bg-sidebar: rgba(255, 255, 255, 0.92);
+    --bg-surface: rgba(255, 255, 255, 0.88);
+    --bg-surface-solid: #ffffff;
+    --bg-elevated: rgba(245, 240, 232, 0.90);
+    --border-color: rgba(180, 83, 9, 0.15);
+    --border-glow: rgba(180, 83, 9, 0.35);
+    --text-primary: #1c1917;
+    --text-secondary: #57534e;
+    --text-muted: #a8a29e;
+    --accent: #b45309;
+    --accent-2: #d97706;
+    --accent-soft: rgba(180, 83, 9, 0.12);
+    --accent-text: #ffffff;
+    --bull: #15803d;
+    --bear: #b91c1c;
+    --shadow: 0 10px 28px rgba(28, 25, 23, 0.07);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    background-color: var(--bg-base);
+    background-image: var(--bg-image);
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+    color: var(--text-primary);
+    min-height: 100vh;
+    line-height: 1.5;
+    transition: background-color 0.25s ease, color 0.25s ease;
+  }
+
+  .bg-layer {
+    min-height: 100vh;
+    background: var(--bg-overlay);
+    backdrop-filter: blur(6px);
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* SMALL STATUS MICRO-BAR ABOVE TABS ON EVERY PAGE */
+  .top-micro-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 7px 22px;
+    background: var(--bg-surface-solid);
+    border-bottom: 1px solid var(--border-color);
+    font-size: 11.5px;
+    z-index: 50;
+  }
+
+  .status-cluster {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .pill-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    font-size: 11px;
+    border: 1px solid var(--border-color);
+  }
+
+  .pill-guest {
+    background: var(--warn-soft);
+    color: var(--warn);
+    border-color: rgba(245, 158, 11, 0.35);
+  }
+
+  .pill-pro {
+    background: var(--bull-soft);
+    color: var(--bull);
+    border-color: rgba(16, 185, 129, 0.42);
+  }
+
+  .pill-fyers-off {
+    background: var(--bear-soft);
+    color: var(--bear);
+    border-color: rgba(239, 68, 68, 0.35);
+  }
+
+  .pill-fyers-on {
+    background: var(--bull-soft);
+    color: var(--bull);
+    border-color: rgba(16, 185, 129, 0.42);
+  }
+
+  .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  .dot.pulse { animation: pulseGlow 1.7s infinite; }
+
+  @keyframes pulseGlow {
+    0% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(1.3); }
+    100% { opacity: 1; transform: scale(1); }
+  }
+
+  .theme-mini-select {
+    background: var(--bg-elevated);
+    color: var(--text-primary);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 3px 8px;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+    outline: none;
+  }
+
+  /* INSTITUTIONAL SIDEBAR + WORKSPACE SHELL */
+  .app-shell {
+    display: flex;
+    flex: 1;
+    max-width: 1440px;
+    width: 100%;
+    margin: 0 auto;
+  }
+
+  .sidebar {
+    width: 248px;
+    flex-shrink: 0;
+    background: var(--bg-sidebar);
+    border-right: 1px solid var(--border-color);
+    padding: 20px 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 20px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    text-decoration: none;
+    color: var(--text-primary);
+    padding: 4px 8px 14px;
+    border-bottom: 1px solid var(--border-color);
+  }
+
+  .brand-mark {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    color: var(--accent-text);
+    display: grid;
+    place-items: center;
+    font-weight: 900;
+    font-size: 15px;
+    box-shadow: 0 6px 18px var(--accent-soft);
+  }
+
+  .nav-group-label {
+    font-size: 10.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.9px;
+    color: var(--text-muted);
+    font-weight: 700;
+    padding: 10px 10px 6px;
+  }
+
+  .nav-tabs {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .nav-tab {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    text-decoration: none;
+    color: var(--text-secondary);
+    font-weight: 600;
+    font-size: 13.5px;
+    padding: 11px 13px;
+    border-radius: 12px;
+    border: 1px solid transparent;
+    transition: all 0.2s ease;
+  }
+
+  .nav-tab:hover {
+    color: var(--text-primary);
+    background: var(--bg-elevated);
+    transform: translateX(2px);
+  }
+
+  .nav-tab.active {
+    background: linear-gradient(135deg, var(--accent-soft), rgba(6, 182, 212, 0.10));
+    color: var(--text-primary);
+    border-color: var(--border-glow);
+    font-weight: 700;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
+  }
+
+  .nav-tab.active .nav-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 10px var(--accent);
+  }
+
+  .sidebar-rules-card {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 12px;
+    font-size: 11.5px;
+    color: var(--text-secondary);
+  }
+
+  .main-area {
+    flex: 1;
+    min-width: 0;
+    padding: 22px 24px 56px;
+  }
+
+  /* RESPONSIVE MOBILE TOP BAR WHEN SCREEN IS NARROW */
+  @media (max-width: 880px) {
+    .app-shell { flex-direction: column; }
+    .sidebar {
+      width: 100%;
+      border-right: none;
+      border-bottom: 1px solid var(--border-color);
+      padding: 12px 16px;
+    }
+    .nav-tabs { flex-direction: row; flex-wrap: wrap; }
+    .nav-tab { flex: 1 1 130px; padding: 8px 12px; }
+    .sidebar-rules-card, .nav-group-label { display: none; }
+    .main-area { padding: 18px 16px 48px; }
+  }
+
+  /* GLASSMORPHISM CARDS & GRIDS */
+  .page-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .page-title {
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: -0.4px;
+  }
+
+  .page-sub {
+    color: var(--text-secondary);
+    font-size: 13.5px;
+    margin-top: 2px;
+  }
+
+  .grid-4 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 15px;
+    margin-bottom: 20px;
+  }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+
+  .card {
+    background: var(--bg-surface);
+    backdrop-filter: blur(18px);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    box-shadow: var(--shadow);
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.22s ease, transform 0.22s ease;
+  }
+
+  .card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(135deg, rgba(255,255,255,0.09), transparent 55%);
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+
+  .card-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.75px;
+    color: var(--text-secondary);
+    font-weight: 700;
+  }
+
+  .card-value {
+    font-size: 27px;
+    font-weight: 800;
+    margin-top: 6px;
+    letter-spacing: -0.6px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .card-foot {
+    font-size: 12px;
+    color: var(--text-secondary);
+    margin-top: 6px;
+  }
+
+  .pos { color: var(--bull); }
+  .neg { color: var(--bear); }
+  .warn { color: var(--warn); }
+
+  /* TICK FLASH ANIMATIONS FOR LIVE INDUSTRY UPDATES */
+  @keyframes flashGreen {
+    0% { background-color: rgba(16, 185, 129, 0.26); }
+    100% { background-color: transparent; }
+  }
+  @keyframes flashRed {
+    0% { background-color: rgba(239, 68, 68, 0.26); }
+    100% { background-color: transparent; }
+  }
+  .tick-up { animation: flashGreen 0.65s ease-out; border-radius: 6px; }
+  .tick-down { animation: flashRed 0.65s ease-out; border-radius: 6px; }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 9px 15px;
+    border-radius: 10px;
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+    border: 1px solid var(--border-color);
+    background: var(--bg-elevated);
+    color: var(--text-primary);
+    transition: all 0.18s ease;
+    text-decoration: none;
+  }
+
+  .btn:hover { transform: translateY(-1px); border-color: var(--accent); }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    color: var(--accent-text);
+    border-color: transparent;
+    box-shadow: 0 6px 18px var(--accent-soft);
+  }
+
+  .btn-bull {
+    background: var(--bull-soft);
+    color: var(--bull);
+    border-color: rgba(16, 185, 129, 0.35);
+  }
+
+  .btn-bear {
+    background: var(--bear-soft);
+    color: var(--bear);
+    border-color: rgba(239, 68, 68, 0.35);
+  }
+
+  .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 8px; }
+
+  input, select {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-color);
+    color: var(--text-primary);
+    padding: 9px 12px;
+    border-radius: 10px;
+    font-size: 13.5px;
+    outline: none;
+    width: 100%;
+  }
+
+  input:focus, select:focus { border-color: var(--accent); }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+
+  th, td {
+    text-align: left;
+    padding: 11px 10px;
+    border-bottom: 1px solid var(--border-color);
+  }
+
+  th {
+    color: var(--text-secondary);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+  }
+
+  .tag {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 7px;
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  .tag-bull { background: var(--bull-soft); color: var(--bull); }
+  .tag-bear { background: var(--bear-soft); color: var(--bear); }
+  .tag-warn { background: var(--warn-soft); color: var(--warn); }
+  .tag-accent { background: var(--accent-soft); color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="bg-layer">
+  <!-- SMALL INDICATOR ABOVE TABS ON EVERY PAGE -->
+  <div class="top-micro-bar">
+    <div class="status-cluster">
+      <span id="globalModeBadge" class="pill-badge pill-guest">
+        <span class="dot"></span> GUEST MODE
+      </span>
+      <span id="globalFyersBadge" class="pill-badge pill-fyers-off">
+        <span class="dot"></span> FYERS: Disconnected
+      </span>
+      <span style="color: var(--text-muted);">Base Capital: ₹30,000 • 1 Best Setup: 15m ORB + 5m Dual Close</span>
+    </div>
+    <div class="status-cluster">
+      <label for="quickThemeSelect" style="color: var(--text-secondary); font-weight: 600;">Theme:</label>
+      <select id="quickThemeSelect" class="theme-mini-select" onchange="setGlobalTheme(this.value)">
+        <option value="obsidian-emerald">1. Obsidian Emerald</option>
+        <option value="midnight-sapphire">2. Midnight Sapphire</option>
+        <option value="cyber-neon">3. Cyber Neon</option>
+        <option value="royal-gold">4. Royal Gold</option>
+        <option value="crimson-bull">5. Crimson Bull</option>
+        <option value="arctic-frost">6. Arctic Frost</option>
+        <option value="emerald-mint-light">7. Emerald Mint Light</option>
+        <option value="amethyst-dusk">8. Amethyst Dusk</option>
+        <option value="solarized-amber">9. Solarized Amber</option>
+        <option value="nordic-slate">10. Nordic Slate</option>
+        <option value="matrix-terminal">11. Matrix Terminal</option>
+        <option value="pearl-ivory">12. Pearl Ivory</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="app-shell">
+    <!-- INSTITUTIONAL SIDEBAR NAVIGATION -->
+    <aside class="sidebar">
+      <div>
+        <a href="dashboard.html" class="brand">
+          <span class="brand-mark">A+</span>
+          <div>
+            <div style="font-weight:800; font-size:15.5px; letter-spacing:0.4px;">SNIPER A+</div>
+            <div style="font-size:11px; color:var(--text-secondary);">F&amp;O Institutional Suite</div>
+          </div>
+        </a>
+
+        <div class="nav-group-label">Terminal Pages</div>
+        <nav class="nav-tabs">
+          <a href="dashboard.html" class="nav-tab ">
+            <span>1. Dashboard</span>
+            <span class="nav-dot"></span>
+          </a>
+          <a href="industries.html" class="nav-tab active">
+            <span>2. Industries</span>
+            <span class="nav-dot"></span>
+          </a>
+          <a href="signals.html" class="nav-tab ">
+            <span>3. Signals</span>
+            <span class="nav-dot"></span>
+          </a>
+          <a href="profile.html" class="nav-tab ">
+            <span>4. Profile</span>
+            <span class="nav-dot"></span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="sidebar-rules-card">
+        <div style="font-weight:800; color:var(--accent); margin-bottom:6px; letter-spacing:0.4px;">A+ SNIPER RULES</div>
+        <div style="display:grid; gap:4px; line-height:1.4;">
+          <div>1. Top 2 Industries Only</div>
+          <div>2. Top 2 Liquidity Stocks</div>
+          <div>3. 15m ORB + 5m Dual Close</div>
+          <div>4. ADX(14) &gt; 25 + VWAP</div>
+          <div>5. Max 2–3 Trades • 3:15 Exit</div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT WORKSPACE -->
+    <main class="main-area">
+
+  <div class="page-head">
+    <div>
+      <h1 class="page-title">8 Core Industries — Live Automatic Sector &amp; Top 3 Feed</h1>
+      <p class="page-sub">Real-time automatic increase &amp; decrease ticks • Click any industry card to open its Top 3 liquidity stocks inside</p>
+    </div>
+    <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+      <span id="liveTickStatusPill" class="pill-badge pill-pro">
+        <span class="dot pulse"></span> LIVE AUTO-TICK: ON
+      </span>
+      <button class="btn btn-sm" id="toggleTickBtn" onclick="toggleLiveTick()">Pause Feed</button>
+    </div>
+  </div>
+
+  <!-- EXPANDED TOP 3 LIQUIDITY STOCKS PANEL (OPENS INSIDE WHEN CLICKED) -->
+  <section id="industryDetailPanel" class="card" style="display:none; margin-bottom:22px; border:1.5px solid var(--accent);">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+      <div>
+        <span class="tag tag-accent" id="detailRankBadge">SECTOR RANK #1</span>
+        <h2 id="detailSectorTitle" style="font-size:20px; font-weight:800; margin-top:6px;">Banking (Private &amp; PSU) — Top 3 Liquidity Stocks</h2>
+        <p id="detailSectorMeta" style="font-size:13px; color:var(--text-secondary);">Live Sector Feed</p>
+      </div>
+      <button class="btn btn-sm" onclick="closeIndustryDetail()">✕ Close Panel</button>
+    </div>
+
+    <div id="top3StocksGrid" class="grid-4" style="grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); margin-bottom:0;"></div>
+  </section>
+
+  <!-- ALL 8 INDUSTRIES LIVE GRID -->
+  <section id="industriesGrid" class="grid-4"></section>
+
+    </main>
+  </div>
+</div>
+
+<script>
+  const STORAGE_KEY = 'sniper_terminal_v2';
+  const STARTING_CAPITAL = 30000;
+
+  const DEFAULT_STATE = {
+    theme: 'obsidian-emerald',
+    isUnlocked: false,
+    fyersConnected: false,
+    workerUrl: 'https://stranger-fyers.workers.dev',
+    workerPassword: '',
+    fyersToken: '',
+    customBgUrl: '',
+    signals: [
+      {
+        id: 'SIG-101',
+        date: '2026-12-07',
+        industry: 'Banking',
+        symbol: 'ICICIBANK',
+        option: 'ICICIBANK 1320 CE',
+        side: 'CE',
+        entry: 24.50,
+        sl: 18.00,
+        tp1: 34.25,
+        tp2: 41.00,
+        lotSize: 700,
+        status: 'WIN_TP2',
+        pnl: 4200,
+        movementNote: 'Held above 9 EMA & VWAP; booked full runner at TP2 (+6.0 pts)'
+      },
+      {
+        id: 'SIG-102',
+        date: '2026-12-08',
+        industry: 'Auto & EV',
+        symbol: 'M&M',
+        option: 'M&M 3050 CE',
+        side: 'CE',
+        entry: 52.00,
+        sl: 40.00,
+        tp1: 70.00,
+        tp2: 82.00,
+        lotSize: 175,
+        status: 'WIN_TP1',
+        pnl: 3150,
+        movementNote: 'TP1 hit; momentum slowed below 9 EMA -> took profit cleanly'
+      },
+      {
+        id: 'SIG-103',
+        date: '2026-12-09',
+        industry: 'Capital Goods & Defence',
+        symbol: 'BEL',
+        option: 'BEL 310 PE',
+        side: 'PE',
+        entry: 8.40,
+        sl: 6.20,
+        tp1: 11.70,
+        tp2: 14.00,
+        lotSize: 1425,
+        status: 'LOSS_SL',
+        pnl: -1850,
+        movementNote: '5m candle closed back inside ORB -> exited immediately at SL'
+      },
+      {
+        id: 'SIG-104',
+        date: '2026-12-10',
+        industry: 'Banking',
+        symbol: 'HDFCBANK',
+        option: 'HDFCBANK 1750 CE',
+        side: 'CE',
+        entry: 28.50,
+        sl: 21.00,
+        tp1: 39.75,
+        tp2: 47.25,
+        lotSize: 550,
+        status: 'OPEN',
+        pnl: 0,
+        movementNote: 'HOLD — ADX(14)=32.4 rising, Spot & 1 OTM holding above 9 EMA'
+      }
+    ],
+    manualDailyAdjustments: []
+  };
+
+  function getState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(DEFAULT_STATE));
+        return JSON.parse(JSON.stringify(DEFAULT_STATE));
+      }
+      return { ...JSON.parse(JSON.stringify(DEFAULT_STATE)), ...JSON.parse(raw) };
+    } catch (e) {
+      return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    }
+  }
+
+  function saveState(state) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    applyGlobalChrome();
+  }
+
+  function setGlobalTheme(themeName) {
+    const st = getState();
+    st.theme = themeName;
+    saveState(st);
+  }
+
+  function applyGlobalChrome() {
+    const st = getState();
+    document.documentElement.setAttribute('data-theme', st.theme || 'obsidian-emerald');
+    const sel = document.getElementById('quickThemeSelect');
+    if (sel) sel.value = st.theme || 'obsidian-emerald';
+
+    if (st.customBgUrl && st.customBgUrl.trim()) {
+      document.documentElement.style.setProperty('--bg-image', `url("${st.customBgUrl.trim()}")`);
+    } else {
+      document.documentElement.style.setProperty('--bg-image', 'none');
+    }
+
+    const modeBadge = document.getElementById('globalModeBadge');
+    if (modeBadge) {
+      if (st.isUnlocked) {
+        modeBadge.className = 'pill-badge pill-pro';
+        modeBadge.innerHTML = '<span class="dot pulse"></span> PRO LIVE MODE';
+      } else {
+        modeBadge.className = 'pill-badge pill-guest';
+        modeBadge.innerHTML = '<span class="dot"></span> GUEST MODE';
+      }
+    }
+
+    const fyersBadge = document.getElementById('globalFyersBadge');
+    if (fyersBadge) {
+      if (st.isUnlocked && st.fyersConnected) {
+        fyersBadge.className = 'pill-badge pill-fyers-on';
+        fyersBadge.innerHTML = '<span class="dot pulse"></span> FYERS: Connected';
+      } else {
+        fyersBadge.className = 'pill-badge pill-fyers-off';
+        fyersBadge.innerHTML = '<span class="dot"></span> FYERS: Disconnected';
+      }
+    }
+  }
+
+  function formatINR(num, showPlus = false) {
+    const val = Number(num) || 0;
+    const sign = val < 0 ? '-' : (showPlus && val > 0 ? '+' : '');
+    const abs = Math.abs(val);
+    return sign + '₹' + abs.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  // SMOOTH COUNT-UP ANIMATION FROM ZERO TO TARGET VALUE
+  function animateCounter(el, targetValue, formatter, duration = 1250) {
+    if (!el) return;
+    const startTime = performance.now();
+    function step(now) {
+      const elapsed = now - startTime;
+      const progress = Math.min(elapsed / duration, 1);
+      // Ease-out quartic curve for luxury feel
+      const eased = 1 - Math.pow(1 - progress, 4);
+      const current = targetValue * eased;
+      el.textContent = formatter(current);
+      if (progress < 1) {
+        requestAnimationFrame(step);
+      } else {
+        el.textContent = formatter(targetValue);
+      }
+    }
+    requestAnimationFrame(step);
+  }
+
+  document.addEventListener('DOMContentLoaded', applyGlobalChrome);
+</script>
+
+<script>
+  const INDUSTRIES_DATA = [
+    {
+      id: 'banking',
+      name: 'Banking (Private & PSU)',
+      index: 'NIFTY BANK',
+      changePct: 1.48,
+      prevChangePct: 1.48,
+      adx: 31.4,
+      stocks: [
+        { rank: '#1 Liquidity', symbol: 'HDFCBANK', ltp: 1742.50, prevLtp: 1742.50, chgPct: 1.65, orbHigh: 1734.00, orbLow: 1718.00, vwap: 'Above VWAP', adx: 32.1, strike: '1750 CE', setupReady: true },
+        { rank: '#2 Liquidity', symbol: 'ICICIBANK', ltp: 1326.80, prevLtp: 1326.80, chgPct: 1.52, orbHigh: 1319.50, orbLow: 1306.00, vwap: 'Above VWAP', adx: 30.8, strike: '1330 CE', setupReady: true },
+        { rank: '#3 Liquidity', symbol: 'SBIN', ltp: 864.20, prevLtp: 864.20, chgPct: 1.10, orbHigh: 861.00, orbLow: 852.40, vwap: 'Above VWAP', adx: 27.4, strike: '870 CE', setupReady: false }
+      ]
+    },
+    {
+      id: 'auto',
+      name: 'Auto & EV',
+      index: 'NIFTY AUTO',
+      changePct: 1.31,
+      prevChangePct: 1.31,
+      adx: 29.6,
+      stocks: [
+        { rank: '#1 Liquidity', symbol: 'M&M', ltp: 3068.00, prevLtp: 3068.00, chgPct: 1.84, orbHigh: 3048.00, orbLow: 3015.00, vwap: 'Above VWAP', adx: 33.0, strike: '3080 CE', setupReady: true },
+        { rank: '#2 Liquidity', symbol: 'MARUTI', ltp: 11420.00, prevLtp: 11420.00, chgPct: 1.18, orbHigh: 11365.00, orbLow: 11280.00, vwap: 'Above VWAP', adx: 28.2, strike: '11500 CE', setupReady: true },
+        { rank: '#3 Liquidity', symbol: 'BAJAJ-AUTO', ltp: 9185.00, prevLtp: 9185.00, chgPct: 0.82, orbHigh: 9160.00, orbLow: 9090.00, vwap: 'Above VWAP', adx: 24.5, strike: '9200 CE', setupReady: false }
+      ]
+    },
+    {
+      id: 'defence',
+      name: 'Capital Goods & Defence',
+      index: 'NIFTY INFRA / DEF',
+      changePct: -1.19,
+      prevChangePct: -1.19,
+      adx: 28.9,
+      stocks: [
+        { rank: '#1 Liquidity', symbol: 'BEL', ltp: 307.40, prevLtp: 307.40, chgPct: -1.62, orbHigh: 313.20, orbLow: 309.50, vwap: 'Below VWAP', adx: 30.2, strike: '305 PE', setupReady: true },
+        { rank: '#2 Liquidity', symbol: 'HAL', ltp: 4412.00, prevLtp: 4412.00, chgPct: -1.34, orbHigh: 4475.00, orbLow: 4430.00, vwap: 'Below VWAP', adx: 27.9, strike: '4400 PE', setupReady: true },
+        { rank: '#3 Liquidity', symbol: 'LT', ltp: 3685.00, prevLtp: 3685.00, chgPct: -0.75, orbHigh: 3715.00, orbLow: 3690.00, vwap: 'Below VWAP', adx: 23.1, strike: '3660 PE', setupReady: false }
+      ]
+    },
+    {
+      id: 'it',
+      name: 'IT Services',
+      index: 'NIFTY IT',
+      changePct: 0.94,
+      prevChangePct: 0.94,
+      adx: 26.8,
+      stocks: [
+        { rank: '#1 Liquidity', symbol: 'INFY', ltp: 1928.40, prevLtp: 1928.40, chgPct: 1.25, orbHigh: 1918.00, orbLow: 1901.00, vwap: 'Above VWAP', adx: 28.7, strike: '1940 CE', setupReady: true },
+        { rank: '#2 Liquidity', symbol: 'TCS', ltp: 4185.00, prevLtp: 4185.00, chgPct: 0.88, orbHigh: 4168.00, orbLow: 4135.00, vwap: 'Above VWAP', adx: 25.6, strike: '4200 CE', setupReady: false },
+        { rank: '#3 Liquidity', symbol: 'HCLTECH', ltp: 1864.00, prevLtp: 1864.00, chgPct: 0.71, orbHigh: 1858.00, orbLow: 1842.00, vwap: 'Above VWAP', adx: 24.0, strike: '1880 CE', setupReady: false }
+      ]
+    },
+    {
+      id: 'metals',
+      name: 'Metals & Mining',
+      index: 'NIFTY METAL',
+      changePct: -0.78,
+      prevChangePct: -0.78,
+      adx: 25.4,
+      stocks: [
+        { rank: '#1 Liquidity', symbol: 'TATASTEEL', ltp: 148.60, prevLtp: 148.60, chgPct: -1.05, orbHigh: 151.10, orbLow: 149.40, vwap: 'Below VWAP', adx: 26.9, strike: '147 PE', setupReady: false },
+        { rank: '#2 Liquidity', symbol: 'HINDALCO', ltp: 654.20, prevLtp: 654.20, chgPct: -0.84, orbHigh: 662.00, orbLow: 656.50, vwap: 'Below VWAP', adx: 25.1, strike: '650 PE', setupReady: false },
+        { rank: '#3 Liquidity', symbol: 'VEDL', ltp: 468.90, prevLtp: 468.90, chgPct: -0.52, orbHigh: 474.00, orbLow: 469.80, vwap: 'Below VWAP', adx: 22.8, strike: '465 PE', setupReady: false }
+      ]
+    },
+    {
+      id: 'energy',
+      name: 'Oil, Gas & Power',
+      index: 'NIFTY ENERGY',
+      changePct: 0.42,
+      prevChangePct: 0.42,
+      adx: 19.8,
+      stocks: [
+        { rank: '#1 Liquidity', symbol: 'RELIANCE', ltp: 1312.00, prevLtp: 1312.00, chgPct: 0.48, orbHigh: 1316.00, orbLow: 1304.00, vwap: 'Inside ORB', adx: 19.2, strike: '1320 CE', setupReady: false },
+        { rank: '#2 Liquidity', symbol: 'TATAPOWER', ltp: 418.50, prevLtp: 418.50, chgPct: 0.39, orbHigh: 421.00, orbLow: 415.20, vwap: 'Inside ORB', adx: 20.1, strike: '420 CE', setupReady: false },
+        { rank: '#3 Liquidity', symbol: 'NTPC', ltp: 364.80, prevLtp: 364.80, chgPct: 0.31, orbHigh: 367.00, orbLow: 362.50, vwap: 'Inside ORB', adx: 18.7, strike: '370 CE', setupReady: false }
+      ]
+    },
+    {
+      id: 'pharma',
+      name: 'Pharma & Healthcare',
+      index: 'NIFTY PHARMA',
+      changePct: 0.28,
+      prevChangePct: 0.28,
+      adx: 18.4,
+      stocks: [
+        { rank: '#1 Liquidity', symbol: 'SUNPHARMA', ltp: 1812.00, prevLtp: 1812.00, chgPct: 0.34, orbHigh: 1818.00, orbLow: 1802.00, vwap: 'Inside ORB', adx: 18.9, strike: '1820 CE', setupReady: false },
+        { rank: '#2 Liquidity', symbol: 'CIPLA', ltp: 1495.00, prevLtp: 1495.00, chgPct: 0.22, orbHigh: 1502.00, orbLow: 1488.00, vwap: 'Inside ORB', adx: 17.6, strike: '1500 CE', setupReady: false },
+        { rank: '#3 Liquidity', symbol: 'DRREDDY', ltp: 1248.00, prevLtp: 1248.00, chgPct: 0.19, orbHigh: 1255.00, orbLow: 1241.00, vwap: 'Inside ORB', adx: 18.1, strike: '1260 CE', setupReady: false }
+      ]
+    },
+    {
+      id: 'fmcg',
+      name: 'FMCG & Consumer',
+      index: 'NIFTY FMCG',
+      changePct: -0.18,
+      prevChangePct: -0.18,
+      adx: 16.9,
+      stocks: [
+        { rank: '#1 Liquidity', symbol: 'ITC', ltp: 472.40, prevLtp: 472.40, chgPct: -0.21, orbHigh: 475.00, orbLow: 471.20, vwap: 'Inside ORB', adx: 16.4, strike: '470 PE', setupReady: false },
+        { rank: '#2 Liquidity', symbol: 'HINDUNILVR', ltp: 2418.00, prevLtp: 2418.00, chgPct: -0.15, orbHigh: 2430.00, orbLow: 2410.00, vwap: 'Inside ORB', adx: 17.2, strike: '2400 PE', setupReady: false },
+        { rank: '#3 Liquidity', symbol: 'ETERNAL', ltp: 284.50, prevLtp: 284.50, chgPct: 0.12, orbHigh: 287.00, orbLow: 281.50, vwap: 'Inside ORB', adx: 20.5, strike: '290 CE', setupReady: false }
+      ]
+    }
+  ];
+
+  let selectedIndustryId = 'banking';
+  let liveTickEnabled = true;
+  let tickTimer = null;
+
+  function getRankedIndustries() {
+    return [...INDUSTRIES_DATA].sort((a, b) => Math.abs(b.changePct) - Math.abs(a.changePct));
+  }
+
+  function simulateLiveMarketTick() {
+    if (!liveTickEnabled) return;
+
+    INDUSTRIES_DATA.forEach(ind => {
+      ind.prevChangePct = ind.changePct;
+      // Realistic micro tick (+ or - 0.01% to 0.06%)
+      const deltaPct = (Math.random() - 0.47) * 0.09;
+      ind.changePct = Number((ind.changePct + deltaPct).toFixed(2));
+      ind.adx = Number(Math.max(14, Math.min(42, ind.adx + (Math.random() - 0.48) * 0.35)).toFixed(1));
+
+      ind.stocks.forEach(st => {
+        st.prevLtp = st.ltp;
+        const pctMove = (Math.random() - 0.47) * 0.14;
+        st.ltp = Number((st.ltp * (1 + pctMove / 100)).toFixed(2));
+        st.chgPct = Number((st.chgPct + pctMove).toFixed(2));
+        st.adx = Number(Math.max(14, Math.min(44, st.adx + (Math.random() - 0.48) * 0.4)).toFixed(1));
+      });
+    });
+
+    renderIndustries(true);
+    if (selectedIndustryId) {
+      const ranked = getRankedIndustries();
+      const idx = ranked.findIndex(x => x.id === selectedIndustryId);
+      if (idx !== -1) openIndustryDetail(ranked[idx], idx + 1, false, true);
+    }
+  }
+
+  function renderIndustries(isTick = false) {
+    const grid = document.getElementById('industriesGrid');
+    const ranked = getRankedIndustries();
+    grid.innerHTML = '';
+
+    ranked.forEach((ind, idx) => {
+      const isTop2 = idx < 2;
+      const isPos = ind.changePct >= 0;
+      const tickedUp = isTick && ind.changePct > ind.prevChangePct;
+      const tickedDown = isTick && ind.changePct < ind.prevChangePct;
+
+      const biasLabel = Math.abs(ind.changePct) < 0.55
+        ? 'SIDEWAYS / AVOID'
+        : (ind.changePct >= 0 ? (isTop2 ? 'TOP BULLISH' : 'BULLISH ACTIVE') : (isTop2 ? 'TOP BEARISH' : 'BEARISH ACTIVE'));
+
+      const badgeClass = biasLabel.includes('BULLISH') ? 'tag-bull' : (biasLabel.includes('BEARISH') ? 'tag-bear' : 'tag-warn');
+      const arrow = tickedUp ? '▲' : (tickedDown ? '▼' : (isPos ? '▲' : '▼'));
+      const barWidth = Math.min(100, Math.round((Math.abs(ind.changePct) / 2.5) * 100));
+
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.style.cursor = 'pointer';
+      if (isTop2) card.style.borderColor = 'var(--accent)';
+      if (selectedIndustryId === ind.id) card.style.boxShadow = '0 0 0 2px var(--accent), var(--shadow)';
+
+      card.onclick = () => openIndustryDetail(ind, idx + 1, true, false);
+
+      card.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+          <span class="tag ${isTop2 ? 'tag-accent' : ''}" style="${!isTop2 ? 'background:var(--bg-elevated);color:var(--text-secondary);' : ''}">
+            #${idx + 1} ${isTop2 ? '• TOP 2 ACTIVE' : 'SECTOR'}
+          </span>
+          <span class="tag ${badgeClass}">${biasLabel}</span>
+        </div>
+
+        <h3 style="font-size:17px; font-weight:800; margin-top:12px;">${ind.name}</h3>
+        <div style="font-size:12px; color:var(--text-secondary);">${ind.index} • Live ADX(14): <strong>${ind.adx}</strong></div>
+
+        <div class="card-value ${isPos ? 'pos' : 'neg'} ${tickedUp ? 'tick-up' : (tickedDown ? 'tick-down' : '')}"
+             style="font-size:25px; margin-top:10px; padding:2px 6px; display:inline-block;">
+          ${arrow} ${isPos ? '+' : ''}${ind.changePct.toFixed(2)}%
+        </div>
+
+        <!-- Live momentum strength bar -->
+        <div style="height:5px; background:var(--bg-elevated); border-radius:99px; margin-top:10px; overflow:hidden;">
+          <div style="height:100%; width:${barWidth}%; background:${isPos ? 'var(--bull)' : 'var(--bear)'}; transition:width 0.45s ease;"></div>
+        </div>
+
+        <div class="card-foot" style="display:flex; justify-content:space-between; align-items:center; margin-top:12px; padding-top:10px; border-top:1px solid var(--border-color);">
+          <span>Top 3: <strong>${ind.stocks.map(s => s.symbol).join(', ')}</strong></span>
+          <span style="color:var(--accent); font-weight:700;">Open Top 3 →</span>
+        </div>
+      `;
+      grid.appendChild(card);
+    });
+  }
+
+  function openIndustryDetail(ind, rankNum, shouldScroll = true, isTick = false) {
+    selectedIndustryId = ind.id;
+    const panel = document.getElementById('industryDetailPanel');
+    panel.style.display = 'block';
+    document.getElementById('detailRankBadge').textContent =
+      `LIVE RANK #${rankNum} ${rankNum <= 2 ? '• TOP 2 ELIGIBLE FOR A+ SIGNALS' : '• WATCHLIST ONLY'}`;
+    document.getElementById('detailSectorTitle').textContent = `${ind.name} — Top 3 Liquidity Stocks (Live Feed)`;
+    document.getElementById('detailSectorMeta').textContent =
+      `Index: ${ind.index} • Live Move: ${ind.changePct >= 0 ? '+' : ''}${ind.changePct.toFixed(2)}% • Sector ADX(14): ${ind.adx}`;
+
+    const stocksGrid = document.getElementById('top3StocksGrid');
+    stocksGrid.innerHTML = '';
+
+    ind.stocks.forEach(st => {
+      const isUp = st.chgPct >= 0;
+      const tickCls = isTick ? (st.ltp > st.prevLtp ? 'tick-up' : (st.ltp < st.prevLtp ? 'tick-down' : '')) : '';
+      const box = document.createElement('div');
+      box.style.background = 'var(--bg-elevated)';
+      box.style.border = '1px solid var(--border-color)';
+      box.style.borderRadius = '13px';
+      box.style.padding = '15px';
+
+      box.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span class="tag tag-accent">${st.rank}</span>
+          <span class="tag ${st.setupReady ? 'tag-bull' : 'tag-warn'}">${st.setupReady ? 'A+ SETUP READY' : 'MONITORING'}</span>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:baseline; margin-top:10px;">
+          <h4 style="font-size:19px; font-weight:800;">${st.symbol}</h4>
+          <span class="${isUp ? 'pos' : 'neg'} ${tickCls}" style="font-weight:800; padding:2px 6px; font-variant-numeric:tabular-nums;">
+            ₹${st.ltp.toFixed(2)} (${isUp ? '+' : ''}${st.chgPct.toFixed(2)}%)
+          </span>
+        </div>
+        <div style="font-size:12.5px; color:var(--text-secondary); margin-top:8px; display:grid; gap:4px;">
+          <div>15m ORB Range: <strong>${st.orbLow.toFixed(2)} – ${st.orbHigh.toFixed(2)}</strong></div>
+          <div>VWAP &amp; Trend: <strong>${st.vwap}</strong> • Live ADX(14): <strong>${st.adx}</strong></div>
+          <div>1 OTM Contract: <strong>${st.symbol} ${st.strike}</strong></div>
+        </div>
+        <div style="margin-top:12px;">
+          <a href="signals.html?symbol=${encodeURIComponent(st.symbol)}" class="btn btn-primary btn-sm" style="width:100%;">
+            View A+ Signal Box →
+          </a>
+        </div>
+      `;
+      stocksGrid.appendChild(box);
+    });
+
+    if (shouldScroll) {
+      panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+  }
+
+  function closeIndustryDetail() {
+    selectedIndustryId = null;
+    document.getElementById('industryDetailPanel').style.display = 'none';
+  }
+
+  function toggleLiveTick() {
+    liveTickEnabled = !liveTickEnabled;
+    const pill = document.getElementById('liveTickStatusPill');
+    const btn = document.getElementById('toggleTickBtn');
+    if (liveTickEnabled) {
+      pill.className = 'pill-badge pill-pro';
+      pill.innerHTML = '<span class="dot pulse"></span> LIVE AUTO-TICK: ON';
+      btn.textContent = 'Pause Feed';
+    } else {
+      pill.className = 'pill-badge pill-guest';
+      pill.innerHTML = '<span class="dot"></span> LIVE AUTO-TICK: PAUSED';
+      btn.textContent = 'Resume Live Feed';
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    renderIndustries(false);
+    const ranked = getRankedIndustries();
+    openIndustryDetail(ranked[0], 1, false, false);
+    tickTimer = setInterval(simulateLiveMarketTick, 1600);
+  });
+</script>
+</body>
+</html>
