@@ -89,6 +89,79 @@
   .info-pop-list strong {
     color: var(--text-primary);
   }
+
+  /* LIVE PRICE MOVEMENT LINE INSIDE EACH SIGNAL BOX */
+  .move-track-box {
+    margin-top: 12px;
+    padding: 11px 12px;
+    border-radius: 12px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-color);
+  }
+
+  .move-track-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    margin-bottom: 10px;
+  }
+
+  .move-rail {
+    position: relative;
+    height: 8px;
+    border-radius: 999px;
+    background: rgba(148, 163, 184, 0.18);
+    cursor: pointer;
+    touch-action: none;
+    margin: 6px 4px;
+  }
+
+  .move-entry-anchor {
+    position: absolute;
+    top: -4px;
+    width: 2px;
+    height: 16px;
+    background: var(--text-primary);
+    opacity: 0.75;
+    transform: translateX(-50%);
+    z-index: 2;
+  }
+
+  .move-fill-line {
+    position: absolute;
+    top: 0;
+    height: 100%;
+    border-radius: 999px;
+    transition: left 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+                width 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+                background-color 0.3s ease;
+    z-index: 3;
+  }
+
+  .move-thumb {
+    position: absolute;
+    top: 50%;
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    border: 2.5px solid #ffffff;
+    transform: translate(-50%, -50%);
+    transition: left 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+                background-color 0.3s ease,
+                box-shadow 0.3s ease;
+    z-index: 4;
+  }
+
+  .move-scale-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 10.5px;
+    color: var(--text-secondary);
+    margin-top: 8px;
+    font-variant-numeric: tabular-nums;
+  }
 </style>
 </head>
 <body>
@@ -123,7 +196,7 @@
     </div>
   </div>
 
-  <!-- CLEAN SIGNAL EXECUTION BOXES (ONLY ENTRY, SL, EXIT, TP, ENTERED TIME, EXIT TIME) -->
+  <!-- SIGNAL EXECUTION BOXES -->
   <section id="signalBoxesGrid" class="grid-2"></section>
 
   <!-- LOG NEW SIGNAL TRADE -->
@@ -195,6 +268,10 @@
     'SIG-104': { entryTime: '09:45 AM', exitTime: '—', exitPrice: null }
   };
 
+  // Runtime live prices for OPEN signals so the line moves smoothly from Entry toward TP/SL
+  const livePriceMap = {};
+  let liveMoveInterval = null;
+
   function toggleConfirmInfo(e) {
     if (e) e.stopPropagation();
     const pop = document.getElementById('confirmInfoPopover');
@@ -218,6 +295,79 @@
     }).toUpperCase();
   }
 
+  function computeLineGeometry(sl, entry, tp, current) {
+    const minP = Math.min(sl, entry, tp);
+    const maxP = Math.max(sl, entry, tp);
+    const span = Math.max(maxP - minP, 0.05);
+
+    const toPct = (v) => Math.max(0, Math.min(100, ((v - minP) / span) * 100));
+    const entryPct = toPct(entry);
+    const currPct = toPct(current);
+
+    const leftPct = Math.min(entryPct, currPct);
+    const widthPct = Math.max(Math.abs(currPct - entryPct), 0.8);
+    const isBull = current >= entry;
+
+    return { entryPct, currPct, leftPct, widthPct, isBull };
+  }
+
+  function applyLineVisual(idx, sig, targetPrice) {
+    const sl = Number(sig.sl);
+    const entry = Number(sig.entry);
+    const tp = Number(sig.tp || sig.tp1 || entry);
+    const geom = computeLineGeometry(sl, entry, tp, targetPrice);
+
+    const fillEl = document.getElementById(`moveFill-${idx}`);
+    const thumbEl = document.getElementById(`moveThumb-${idx}`);
+    const priceTagEl = document.getElementById(`movePriceTag-${idx}`);
+
+    const colorVar = geom.isBull ? 'var(--bull)' : 'var(--bear)';
+    const glowShadow = geom.isBull
+      ? '0 0 12px rgba(16, 185, 129, 0.75)'
+      : '0 0 12px rgba(239, 68, 68, 0.75)';
+
+    if (fillEl) {
+      fillEl.style.left = geom.leftPct.toFixed(2) + '%';
+      fillEl.style.width = geom.widthPct.toFixed(2) + '%';
+      fillEl.style.backgroundColor = colorVar;
+      fillEl.style.boxShadow = glowShadow;
+    }
+
+    if (thumbEl) {
+      thumbEl.style.left = geom.currPct.toFixed(2) + '%';
+      thumbEl.style.backgroundColor = colorVar;
+      thumbEl.style.boxShadow = glowShadow;
+    }
+
+    if (priceTagEl) {
+      const diff = targetPrice - entry;
+      const diffStr = (diff >= 0 ? '+₹' : '-₹') + Math.abs(diff).toFixed(2);
+      priceTagEl.style.color = colorVar;
+      priceTagEl.textContent = `₹${targetPrice.toFixed(2)} (${diffStr})`;
+    }
+  }
+
+  function scrubSignalTrack(event, idx) {
+    const st = getState();
+    const sig = st.signals[idx];
+    if (!sig || sig.status !== 'OPEN') return;
+
+    const rail = event.currentTarget;
+    const rect = rail.getBoundingClientRect();
+    const clientX = event.touches ? event.touches[0].clientX : event.clientX;
+    const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+
+    const sl = Number(sig.sl);
+    const entry = Number(sig.entry);
+    const tp = Number(sig.tp || sig.tp1 || entry);
+    const minP = Math.min(sl, entry, tp);
+    const maxP = Math.max(sl, entry, tp);
+    const newPrice = Number((minP + ratio * (maxP - minP)).toFixed(2));
+
+    livePriceMap[sig.id] = newPrice;
+    applyLineVisual(idx, sig, newPrice);
+  }
+
   function renderSignals() {
     const st = getState();
     const grid = document.getElementById('signalBoxesGrid');
@@ -232,10 +382,22 @@
       const isOpen = sig.status === 'OPEN';
       const fallback = DEFAULT_TIMINGS[sig.id] || {};
 
+      const entryVal = Number(sig.entry);
+      const slVal = Number(sig.sl);
       const tpVal = Number(sig.tp || sig.tp1 || 0);
+
       const exitVal = sig.exitPrice !== undefined && sig.exitPrice !== null && sig.exitPrice !== ''
         ? Number(sig.exitPrice)
-        : (isOpen ? null : (fallback.exitPrice !== undefined ? fallback.exitPrice : (isWin ? tpVal : Number(sig.sl))));
+        : (isOpen ? null : (fallback.exitPrice !== undefined ? fallback.exitPrice : (isWin ? tpVal : slVal)));
+
+      if (isOpen && livePriceMap[sig.id] === undefined) {
+        // Start slightly above entry so user immediately sees upward movement from Entry -> TP
+        livePriceMap[sig.id] = Number((entryVal + (tpVal - entryVal) * 0.28).toFixed(2));
+      }
+
+      const initialDisplayPrice = isOpen ? entryVal : entryVal;
+      const targetDisplayPrice = isOpen ? livePriceMap[sig.id] : (exitVal !== null ? exitVal : entryVal);
+      const initGeom = computeLineGeometry(slVal, entryVal, tpVal, initialDisplayPrice);
 
       const enteredTime = sig.entryTime || fallback.entryTime || '09:45 AM';
       const exitedTime = isOpen
@@ -268,11 +430,11 @@
         <div style="display:grid; grid-template-columns: repeat(4, 1fr); gap:8px; margin-top:14px; text-align:center;">
           <div style="background:var(--bg-elevated); padding:10px 6px; border-radius:10px; border:1px solid var(--border-color);">
             <div style="font-size:10.5px; color:var(--text-secondary); font-weight:700;">ENTRY</div>
-            <div style="font-size:15.5px; font-weight:800; margin-top:3px;">₹${Number(sig.entry).toFixed(2)}</div>
+            <div style="font-size:15.5px; font-weight:800; margin-top:3px;">₹${entryVal.toFixed(2)}</div>
           </div>
           <div style="background:var(--bear-soft); padding:10px 6px; border-radius:10px; border:1px solid rgba(239,68,68,0.28);">
             <div style="font-size:10.5px; color:var(--bear); font-weight:700;">SL</div>
-            <div style="font-size:15.5px; font-weight:800; color:var(--bear); margin-top:3px;">₹${Number(sig.sl).toFixed(2)}</div>
+            <div style="font-size:15.5px; font-weight:800; color:var(--bear); margin-top:3px;">₹${slVal.toFixed(2)}</div>
           </div>
           <div style="background:var(--accent-soft); padding:10px 6px; border-radius:10px; border:1px solid var(--border-glow);">
             <div style="font-size:10.5px; color:var(--accent); font-weight:700;">EXIT</div>
@@ -281,6 +443,35 @@
           <div style="background:var(--bull-soft); padding:10px 6px; border-radius:10px; border:1px solid rgba(16,185,129,0.28);">
             <div style="font-size:10.5px; color:var(--bull); font-weight:700;">TP</div>
             <div style="font-size:15.5px; font-weight:800; color:var(--bull); margin-top:3px;">₹${tpVal.toFixed(2)}</div>
+          </div>
+        </div>
+
+        <!-- DYNAMIC PRICE MOVEMENT LINE (MOVES FROM ENTRY TO CURRENT / EXIT PRICE) -->
+        <div class="move-track-box">
+          <div class="move-track-top">
+            <span style="color:var(--text-secondary); font-weight:700; letter-spacing:0.5px;">
+              ${isOpen ? 'LIVE MOVEMENT' : 'CLOSED MOVEMENT'}
+            </span>
+            <strong id="movePriceTag-${actualIdx}" style="font-variant-numeric:tabular-nums;">
+              ₹${initialDisplayPrice.toFixed(2)}
+            </strong>
+          </div>
+
+          <div class="move-rail"
+               onclick="scrubSignalTrack(event, ${actualIdx})"
+               ontouchmove="scrubSignalTrack(event, ${actualIdx})"
+               title="${isOpen ? 'Touch or click along line to test price movement' : 'Recorded Entry to Exit path'}">
+            <div class="move-entry-anchor" style="left:${initGeom.entryPct.toFixed(2)}%;"></div>
+            <div id="moveFill-${actualIdx}" class="move-fill-line"
+                 style="left:${initGeom.leftPct.toFixed(2)}%; width:${initGeom.widthPct.toFixed(2)}%; background:var(--bull);"></div>
+            <div id="moveThumb-${actualIdx}" class="move-thumb"
+                 style="left:${initGeom.currPct.toFixed(2)}%; background:var(--bull);"></div>
+          </div>
+
+          <div class="move-scale-row">
+            <span style="color:var(--bear);">SL ₹${slVal.toFixed(2)}</span>
+            <span style="color:var(--text-primary); font-weight:700;">ENTRY ₹${entryVal.toFixed(2)}</span>
+            <span style="color:var(--bull);">TP ₹${tpVal.toFixed(2)}</span>
           </div>
         </div>
 
@@ -303,6 +494,32 @@
         </div>
       `;
       grid.appendChild(card);
+
+      // Animate line smoothly from ENTRY to target price right after paint
+      requestAnimationFrame(() => {
+        setTimeout(() => applyLineVisual(actualIdx, sig, targetDisplayPrice), 60);
+      });
+    });
+  }
+
+  function tickActiveSignalLines() {
+    const st = getState();
+    (st.signals || []).forEach((sig, idx) => {
+      if (sig.status !== 'OPEN') return;
+      const sl = Number(sig.sl);
+      const entry = Number(sig.entry);
+      const tp = Number(sig.tp || sig.tp1 || entry);
+      const minP = Math.min(sl, entry, tp);
+      const maxP = Math.max(sl, entry, tp);
+      const span = Math.max(maxP - minP, 0.1);
+
+      let curr = livePriceMap[sig.id] !== undefined ? livePriceMap[sig.id] : entry;
+      // Gentle upward-biased step so the user sees the line glide smoothly along the track
+      const step = (Math.random() - 0.42) * (span * 0.08);
+      curr = Number(Math.max(sl + span * 0.06, Math.min(tp - span * 0.04, curr + step)).toFixed(2));
+      livePriceMap[sig.id] = curr;
+
+      applyLineVisual(idx, sig, curr);
     });
   }
 
@@ -345,8 +562,13 @@
     const exitTime = exitTimeRaw !== '' ? exitTimeRaw : (status === 'OPEN' ? '' : getNowTimeIST());
 
     const st = getState();
+    const newId = 'SIG-' + (101 + st.signals.length);
+    if (status === 'OPEN') {
+      livePriceMap[newId] = entry;
+    }
+
     st.signals.push({
-      id: 'SIG-' + (101 + st.signals.length),
+      id: newId,
       date: new Date().toISOString().slice(0, 10),
       industry,
       symbol: option.split(' ')[0] || option,
@@ -373,6 +595,8 @@
     const etInput = document.getElementById('sigEntryTime');
     if (etInput) etInput.value = getNowTimeIST();
     renderSignals();
+    if (liveMoveInterval) clearInterval(liveMoveInterval);
+    liveMoveInterval = setInterval(tickActiveSignalLines, 1200);
   };
 </script>
 
