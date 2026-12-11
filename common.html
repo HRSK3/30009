@@ -5,34 +5,56 @@
 <style id="commonStyles">
   :root {
     --bg-image: none;
-    --bg-overlay: radial-gradient(circle at 18% 12%, rgba(16, 185, 129, 0.08), transparent 42%),
-                  radial-gradient(circle at 85% 20%, rgba(6, 182, 212, 0.07), transparent 45%),
-                  rgba(7, 11, 18, 0.93);
-    --bg-base: #070b12;
-    --bg-sidebar: rgba(11, 17, 28, 0.88);
-    --bg-surface: rgba(15, 23, 36, 0.76);
-    --bg-surface-solid: #0d1421;
-    --bg-elevated: rgba(24, 35, 54, 0.72);
-    --border-color: rgba(148, 163, 184, 0.14);
-    --border-glow: rgba(16, 185, 129, 0.38);
+    --bg-overlay: radial-gradient(circle at 18% 10%, rgba(139, 92, 246, 0.14), transparent 44%),
+                  radial-gradient(circle at 85% 22%, rgba(16, 185, 129, 0.09), transparent 46%),
+                  rgba(9, 6, 18, 0.95);
+    --bg-base: #090612;
+    --bg-sidebar: rgba(14, 10, 28, 0.92);
+    --bg-surface: rgba(19, 14, 36, 0.84);
+    --bg-surface-solid: #130e24;
+    --bg-elevated: rgba(29, 21, 54, 0.78);
+    --border-color: rgba(139, 92, 246, 0.22);
+    --border-glow: rgba(168, 85, 247, 0.52);
     --text-primary: #f8fafc;
-    --text-secondary: #94a3b8;
-    --text-muted: #64748b;
-    --accent: #10b981;
-    --accent-2: #06b6d4;
-    --accent-soft: rgba(16, 185, 129, 0.15);
-    --accent-text: #03261d;
+    --text-secondary: #a5b4fc;
+    --text-muted: #6b7280;
+    --accent: #a855f7;
+    --accent-2: #10b981;
+    --accent-soft: rgba(168, 85, 247, 0.18);
+    --accent-text: #ffffff;
     --bull: #10b981;
-    --bull-soft: rgba(16, 185, 129, 0.14);
-    --bear: #ef4444;
-    --bear-soft: rgba(239, 68, 68, 0.14);
-    --warn: #f59e0b;
-    --warn-soft: rgba(245, 158, 11, 0.15);
-    --shadow: 0 14px 36px rgba(0, 0, 0, 0.42);
-    --radius: 16px;
+    --bull-soft: rgba(16, 185, 129, 0.15);
+    --bear: #ff4d6d;
+    --bear-soft: rgba(255, 77, 109, 0.15);
+    --warn: #facc15;
+    --warn-soft: rgba(250, 204, 21, 0.16);
+    --shadow: 0 16px 40px rgba(4, 2, 12, 0.62);
+    --radius: 18px;
   }
 
-  /* 12 CLASSY INSTITUTIONAL THEMES */
+  /* 12 CLASSY INSTITUTIONAL THEMES (DEFAULT: VIOLET OBSIDIAN FROM SCREENSHOT) */
+  [data-theme="violet-obsidian"] {
+    --bg-overlay: radial-gradient(circle at 18% 10%, rgba(139, 92, 246, 0.15), transparent 44%),
+                  radial-gradient(circle at 85% 22%, rgba(16, 185, 129, 0.09), transparent 46%),
+                  rgba(9, 6, 18, 0.95);
+    --bg-base: #090612;
+    --bg-sidebar: rgba(14, 10, 28, 0.92);
+    --bg-surface: rgba(19, 14, 36, 0.84);
+    --bg-surface-solid: #130e24;
+    --bg-elevated: rgba(29, 21, 54, 0.78);
+    --border-color: rgba(139, 92, 246, 0.24);
+    --border-glow: rgba(168, 85, 247, 0.55);
+    --text-primary: #f8fafc;
+    --text-secondary: #a5b4fc;
+    --text-muted: #6b7280;
+    --accent: #a855f7;
+    --accent-2: #10b981;
+    --accent-soft: rgba(168, 85, 247, 0.18);
+    --accent-text: #ffffff;
+    --bull: #10b981;
+    --bear: #ff4d6d;
+    --warn: #facc15;
+  }
   [data-theme="obsidian-emerald"] {
     --bg-overlay: radial-gradient(circle at 20% 10%, rgba(16, 185, 129, 0.10), transparent 45%), rgba(7, 11, 18, 0.93);
     --bg-base: #070b12;
@@ -160,23 +182,6 @@
     --bear: #dc2626;
     --shadow: 0 10px 28px rgba(6, 78, 59, 0.07);
   }
-  [data-theme="amethyst-dusk"] {
-    --bg-overlay: radial-gradient(circle at 20% 10%, rgba(168, 85, 247, 0.13), transparent 45%), rgba(11, 7, 20, 0.93);
-    --bg-base: #0b0714;
-    --bg-sidebar: rgba(18, 12, 32, 0.92);
-    --bg-surface: rgba(24, 16, 40, 0.82);
-    --bg-surface-solid: #181028;
-    --bg-elevated: rgba(39, 25, 64, 0.76);
-    --border-color: rgba(168, 85, 247, 0.22);
-    --border-glow: rgba(168, 85, 247, 0.45);
-    --text-primary: #faf5ff;
-    --text-secondary: #d8b4fe;
-    --text-muted: #7e22ce;
-    --accent: #a855f7;
-    --accent-2: #c084fc;
-    --accent-soft: rgba(168, 85, 247, 0.18);
-    --accent-text: #faf5ff;
-  }
   [data-theme="solarized-amber"] {
     --bg-overlay: radial-gradient(circle at 20% 10%, rgba(251, 146, 60, 0.12), transparent 45%), rgba(14, 11, 8, 0.93);
     --bg-base: #0e0b08;
@@ -267,7 +272,7 @@
   .bg-layer {
     min-height: 100vh;
     background: var(--bg-overlay);
-    backdrop-filter: blur(6px);
+    backdrop-filter: blur(8px);
     display: flex;
     flex-direction: column;
   }
@@ -309,7 +314,7 @@
   .pill-guest {
     background: var(--warn-soft);
     color: var(--warn);
-    border-color: rgba(245, 158, 11, 0.35);
+    border-color: rgba(250, 204, 21, 0.35);
   }
 
   .pill-pro {
@@ -321,7 +326,7 @@
   .pill-fyers-off {
     background: var(--bear-soft);
     color: var(--bear);
-    border-color: rgba(239, 68, 68, 0.35);
+    border-color: rgba(255, 77, 109, 0.35);
   }
 
   .pill-fyers-on {
@@ -392,7 +397,7 @@
     border: 1px solid var(--border-glow);
     border-radius: 12px;
     padding: 8px;
-    box-shadow: 0 16px 38px rgba(0, 0, 0, 0.55);
+    box-shadow: 0 16px 38px rgba(0, 0, 0, 0.65);
     z-index: 999;
   }
 
@@ -530,11 +535,11 @@
   }
 
   .nav-tab.active {
-    background: linear-gradient(135deg, var(--accent-soft), rgba(6, 182, 212, 0.10));
+    background: linear-gradient(135deg, var(--accent-soft), rgba(16, 185, 129, 0.10));
     color: var(--text-primary);
     border-color: var(--border-glow);
     font-weight: 700;
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28);
   }
 
   .nav-tab.active .nav-dot {
@@ -628,7 +633,7 @@
     inset: 0;
     border-radius: inherit;
     padding: 1px;
-    background: linear-gradient(135deg, rgba(255,255,255,0.09), transparent 55%);
+    background: linear-gradient(135deg, rgba(168,85,247,0.22), transparent 55%);
     -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
     -webkit-mask-composite: xor;
     mask-composite: exclude;
@@ -666,7 +671,7 @@
     100% { background-color: transparent; }
   }
   @keyframes flashRed {
-    0% { background-color: rgba(239, 68, 68, 0.26); }
+    0% { background-color: rgba(255, 77, 109, 0.26); }
     100% { background-color: transparent; }
   }
   .tick-up { animation: flashGreen 0.65s ease-out; border-radius: 6px; }
@@ -707,7 +712,7 @@
   .btn-bear {
     background: var(--bear-soft);
     color: var(--bear);
-    border-color: rgba(239, 68, 68, 0.35);
+    border-color: rgba(255, 77, 109, 0.35);
   }
 
   .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 8px; }
@@ -846,10 +851,11 @@
 </div>
 
 <script id="commonScript">
-  window.STORAGE_KEY = 'sniper_terminal_v2';
+  window.STORAGE_KEY = 'sniper_terminal_v3';
   window.STARTING_CAPITAL = 30000;
 
   window.THEMES_LIST = [
+    { id: 'violet-obsidian', name: 'Violet Obsidian (Pro)', bg: '#090612', accent: '#a855f7' },
     { id: 'obsidian-emerald', name: 'Obsidian Emerald', bg: '#070b12', accent: '#10b981' },
     { id: 'midnight-sapphire', name: 'Midnight Sapphire', bg: '#060a16', accent: '#3b82f6' },
     { id: 'cyber-neon', name: 'Cyber Neon', bg: '#04060e', accent: '#06b6d4' },
@@ -857,7 +863,6 @@
     { id: 'crimson-bull', name: 'Crimson Bull', bg: '#0d080b', accent: '#f43f5e' },
     { id: 'arctic-frost', name: 'Arctic Frost', bg: '#f1f5f9', accent: '#2563eb' },
     { id: 'emerald-mint-light', name: 'Emerald Mint Light', bg: '#f0f9f4', accent: '#059669' },
-    { id: 'amethyst-dusk', name: 'Amethyst Dusk', bg: '#0b0714', accent: '#a855f7' },
     { id: 'solarized-amber', name: 'Solarized Amber', bg: '#0e0b08', accent: '#fb923c' },
     { id: 'nordic-slate', name: 'Nordic Slate', bg: '#0f1521', accent: '#38bdf8' },
     { id: 'matrix-terminal', name: 'Matrix Terminal', bg: '#020704', accent: '#22c55e' },
@@ -865,7 +870,7 @@
   ];
 
   window.DEFAULT_STATE = {
-    theme: 'obsidian-emerald',
+    theme: 'violet-obsidian',
     isUnlocked: false,
     fyersConnected: false,
     workerUrl: 'https://stranger-fyers.workers.dev',
@@ -882,12 +887,14 @@
         side: 'CE',
         entry: 24.50,
         sl: 18.00,
-        tp1: 34.25,
-        tp2: 41.00,
+        exitPrice: 41.00,
+        tp: 41.00,
+        tp1: 41.00,
+        entryTime: '09:40 AM',
+        exitTime: '11:15 AM',
         lotSize: 700,
         status: 'WIN_TP2',
-        pnl: 4200,
-        movementNote: 'Held above 9 EMA & VWAP; booked full runner at TP2 (+6.0 pts)'
+        pnl: 4200
       },
       {
         id: 'SIG-102',
@@ -898,12 +905,14 @@
         side: 'CE',
         entry: 52.00,
         sl: 40.00,
+        exitPrice: 70.00,
+        tp: 70.00,
         tp1: 70.00,
-        tp2: 82.00,
+        entryTime: '09:50 AM',
+        exitTime: '10:45 AM',
         lotSize: 175,
         status: 'WIN_TP1',
-        pnl: 3150,
-        movementNote: 'TP1 hit; momentum slowed below 9 EMA -> took profit cleanly'
+        pnl: 3150
       },
       {
         id: 'SIG-103',
@@ -914,28 +923,32 @@
         side: 'PE',
         entry: 8.40,
         sl: 6.20,
+        exitPrice: 6.20,
+        tp: 11.70,
         tp1: 11.70,
-        tp2: 14.00,
+        entryTime: '10:05 AM',
+        exitTime: '10:25 AM',
         lotSize: 1425,
         status: 'LOSS_SL',
-        pnl: -1850,
-        movementNote: '5m candle closed back inside ORB -> exited immediately at SL'
+        pnl: -1850
       },
       {
         id: 'SIG-104',
-        date: '2026-12-10',
+        date: '2026-12-11',
         industry: 'Banking',
         symbol: 'HDFCBANK',
         option: 'HDFCBANK 1750 CE',
         side: 'CE',
         entry: 28.50,
         sl: 21.00,
+        exitPrice: null,
+        tp: 39.75,
         tp1: 39.75,
-        tp2: 47.25,
+        entryTime: '09:45 AM',
+        exitTime: '',
         lotSize: 550,
         status: 'OPEN',
-        pnl: 0,
-        movementNote: 'HOLD — ADX(14)=32.4 rising, Spot & 1 OTM holding above 9 EMA'
+        pnl: 0
       }
     ],
     manualDailyAdjustments: []
@@ -977,7 +990,7 @@
     const list = document.getElementById('themePopoverList');
     if (!list) return;
     const st = window.getState();
-    const activeTheme = st.theme || 'obsidian-emerald';
+    const activeTheme = st.theme || 'violet-obsidian';
     list.innerHTML = '';
 
     window.THEMES_LIST.forEach(t => {
@@ -1001,7 +1014,7 @@
 
   window.applyGlobalChrome = function() {
     const st = window.getState();
-    document.documentElement.setAttribute('data-theme', st.theme || 'obsidian-emerald');
+    document.documentElement.setAttribute('data-theme', st.theme || 'violet-obsidian');
     window.renderThemePopover();
 
     if (st.customBgUrl && st.customBgUrl.trim()) {
