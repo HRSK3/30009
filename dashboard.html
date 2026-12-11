@@ -1,3 +1,8 @@
+
+
+
+HTML icon
+dashboard
 <!DOCTYPE html>
 <html lang="en" data-theme="obsidian-emerald">
 <head>
@@ -285,7 +290,8 @@
     background: var(--bg-surface-solid);
     border-bottom: 1px solid var(--border-color);
     font-size: 11.5px;
-    z-index: 50;
+    z-index: 60;
+    position: relative;
   }
 
   .status-cluster {
@@ -346,16 +352,109 @@
     100% { opacity: 1; transform: scale(1); }
   }
 
-  .theme-mini-select {
+  /* TINY COMPACT THEME ICON BUTTON & POPOVER MENU */
+  .theme-picker-wrap {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .theme-icon-btn {
+    width: 28px;
+    height: 24px;
+    border-radius: 7px;
     background: var(--bg-elevated);
-    color: var(--text-primary);
     border: 1px solid var(--border-color);
+    color: var(--text-primary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    cursor: pointer;
+    padding: 0 5px;
+    transition: all 0.18s ease;
+  }
+
+  .theme-icon-btn:hover {
+    border-color: var(--accent);
+    transform: translateY(-1px);
+  }
+
+  .theme-active-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 6px var(--accent);
+    flex-shrink: 0;
+  }
+
+  .theme-popover {
+    display: none;
+    position: absolute;
+    right: 0;
+    top: calc(100% + 6px);
+    width: 218px;
+    background: var(--bg-surface-solid);
+    border: 1px solid var(--border-glow);
+    border-radius: 12px;
+    padding: 8px;
+    box-shadow: 0 16px 38px rgba(0, 0, 0, 0.55);
+    z-index: 999;
+  }
+
+  .theme-popover.open {
+    display: block;
+    animation: popFade 0.16s ease-out;
+  }
+
+  @keyframes popFade {
+    from { opacity: 0; transform: translateY(-4px) scale(0.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .theme-popover-title {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.7px;
+    color: var(--text-muted);
+    font-weight: 700;
+    padding: 3px 6px 6px;
+    border-bottom: 1px solid var(--border-color);
+    margin-bottom: 5px;
+  }
+
+  .theme-popover-list {
+    display: grid;
+    gap: 3px;
+    max-height: 290px;
+    overflow-y: auto;
+  }
+
+  .theme-opt-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 8px;
     border-radius: 8px;
-    padding: 3px 8px;
     font-size: 11.5px;
     font-weight: 600;
+    color: var(--text-secondary);
     cursor: pointer;
-    outline: none;
+    border: 1px solid transparent;
+    transition: all 0.14s ease;
+  }
+
+  .theme-opt-item:hover {
+    background: var(--bg-elevated);
+    color: var(--text-primary);
+  }
+
+  .theme-opt-item.active {
+    background: var(--accent-soft);
+    color: var(--text-primary);
+    border-color: var(--border-glow);
+    font-weight: 700;
   }
 
   /* INSTITUTIONAL SIDEBAR + WORKSPACE SHELL */
@@ -468,7 +567,6 @@
     padding: 22px 24px 56px;
   }
 
-  /* RESPONSIVE MOBILE TOP BAR WHEN SCREEN IS NARROW */
   @media (max-width: 880px) {
     .app-shell { flex-direction: column; }
     .sidebar {
@@ -570,7 +668,6 @@
   .neg { color: var(--bear); }
   .warn { color: var(--warn); }
 
-  /* TICK FLASH ANIMATIONS FOR LIVE INDUSTRY UPDATES */
   @keyframes flashGreen {
     0% { background-color: rgba(16, 185, 129, 0.26); }
     100% { background-color: transparent; }
@@ -670,7 +767,7 @@
 </head>
 <body>
 <div class="bg-layer">
-  <!-- SMALL INDICATOR ABOVE TABS ON EVERY PAGE -->
+  <!-- SMALL INDICATOR ABOVE TABS ON EVERY PAGE + TINY THEME ICON -->
   <div class="top-micro-bar">
     <div class="status-cluster">
       <span id="globalModeBadge" class="pill-badge pill-guest">
@@ -681,22 +778,24 @@
       </span>
       <span style="color: var(--text-muted);">Base Capital: ₹30,000 • 1 Best Setup: 15m ORB + 5m Dual Close</span>
     </div>
+
     <div class="status-cluster">
-      <label for="quickThemeSelect" style="color: var(--text-secondary); font-weight: 600;">Theme:</label>
-      <select id="quickThemeSelect" class="theme-mini-select" onchange="setGlobalTheme(this.value)">
-        <option value="obsidian-emerald">1. Obsidian Emerald</option>
-        <option value="midnight-sapphire">2. Midnight Sapphire</option>
-        <option value="cyber-neon">3. Cyber Neon</option>
-        <option value="royal-gold">4. Royal Gold</option>
-        <option value="crimson-bull">5. Crimson Bull</option>
-        <option value="arctic-frost">6. Arctic Frost</option>
-        <option value="emerald-mint-light">7. Emerald Mint Light</option>
-        <option value="amethyst-dusk">8. Amethyst Dusk</option>
-        <option value="solarized-amber">9. Solarized Amber</option>
-        <option value="nordic-slate">10. Nordic Slate</option>
-        <option value="matrix-terminal">11. Matrix Terminal</option>
-        <option value="pearl-ivory">12. Pearl Ivory</option>
-      </select>
+      <div class="theme-picker-wrap">
+        <button type="button" id="themeIconBtn" class="theme-icon-btn" onclick="toggleThemeMenu(event)" title="Choose Theme (12 Themes)">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="13.5" cy="6.5" r=".5" fill="currentColor"></circle>
+            <circle cx="17.5" cy="10.5" r=".5" fill="currentColor"></circle>
+            <circle cx="8.5" cy="7.5" r=".5" fill="currentColor"></circle>
+            <circle cx="6.5" cy="12.5" r=".5" fill="currentColor"></circle>
+            <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"></path>
+          </svg>
+          <span class="theme-active-dot"></span>
+        </button>
+        <div id="themePopover" class="theme-popover" onclick="event.stopPropagation()">
+          <div class="theme-popover-title">Switch Theme (12)</div>
+          <div id="themePopoverList" class="theme-popover-list"></div>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -760,7 +859,6 @@
     </div>
   </div>
 
-  <!-- TOP 4 KPI CARDS WITH ZERO-TO-GROWN ANIMATION & SPARKLINES -->
   <section class="grid-4">
     <div class="card">
       <div class="card-label">Initial Base Capital</div>
@@ -806,7 +904,6 @@
     </div>
   </section>
 
-  <!-- EQUITY GROWTH CURVE + RECORD DAILY P&L -->
   <section class="grid-2">
     <div class="card">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
@@ -844,7 +941,6 @@
     </div>
   </section>
 
-  <!-- DAILY LEDGER -->
   <section class="card">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
       <div>
@@ -875,6 +971,21 @@
 <script>
   const STORAGE_KEY = 'sniper_terminal_v2';
   const STARTING_CAPITAL = 30000;
+
+  const THEMES_LIST = [
+    { id: 'obsidian-emerald', name: 'Obsidian Emerald', bg: '#070b12', accent: '#10b981' },
+    { id: 'midnight-sapphire', name: 'Midnight Sapphire', bg: '#060a16', accent: '#3b82f6' },
+    { id: 'cyber-neon', name: 'Cyber Neon', bg: '#04060e', accent: '#06b6d4' },
+    { id: 'royal-gold', name: 'Royal Gold', bg: '#0a0908', accent: '#f59e0b' },
+    { id: 'crimson-bull', name: 'Crimson Bull', bg: '#0d080b', accent: '#f43f5e' },
+    { id: 'arctic-frost', name: 'Arctic Frost', bg: '#f1f5f9', accent: '#2563eb' },
+    { id: 'emerald-mint-light', name: 'Emerald Mint Light', bg: '#f0f9f4', accent: '#059669' },
+    { id: 'amethyst-dusk', name: 'Amethyst Dusk', bg: '#0b0714', accent: '#a855f7' },
+    { id: 'solarized-amber', name: 'Solarized Amber', bg: '#0e0b08', accent: '#fb923c' },
+    { id: 'nordic-slate', name: 'Nordic Slate', bg: '#0f1521', accent: '#38bdf8' },
+    { id: 'matrix-terminal', name: 'Matrix Terminal', bg: '#020704', accent: '#22c55e' },
+    { id: 'pearl-ivory', name: 'Pearl Ivory', bg: '#faf8f5', accent: '#b45309' }
+  ];
 
   const DEFAULT_STATE = {
     theme: 'obsidian-emerald',
@@ -975,13 +1086,46 @@
     const st = getState();
     st.theme = themeName;
     saveState(st);
+    const pop = document.getElementById('themePopover');
+    if (pop) pop.classList.remove('open');
+  }
+
+  function toggleThemeMenu(e) {
+    if (e) e.stopPropagation();
+    const pop = document.getElementById('themePopover');
+    if (pop) pop.classList.toggle('open');
+  }
+
+  function renderThemePopover() {
+    const list = document.getElementById('themePopoverList');
+    if (!list) return;
+    const st = getState();
+    const activeTheme = st.theme || 'obsidian-emerald';
+    list.innerHTML = '';
+
+    THEMES_LIST.forEach(t => {
+      const isAct = t.id === activeTheme;
+      const item = document.createElement('div');
+      item.className = 'theme-opt-item' + (isAct ? ' active' : '');
+      item.onclick = () => setGlobalTheme(t.id);
+      item.innerHTML = `
+        <span style="display:inline-flex; align-items:center; gap:7px;">
+          <span style="display:inline-flex; gap:3px;">
+            <span style="width:10px; height:10px; border-radius:50%; background:${t.bg}; border:1px solid rgba(148,163,184,0.5);"></span>
+            <span style="width:10px; height:10px; border-radius:50%; background:${t.accent};"></span>
+          </span>
+          <span>${t.name}</span>
+        </span>
+        ${isAct ? '<span style="color:var(--accent); font-weight:900;">✓</span>' : ''}
+      `;
+      list.appendChild(item);
+    });
   }
 
   function applyGlobalChrome() {
     const st = getState();
     document.documentElement.setAttribute('data-theme', st.theme || 'obsidian-emerald');
-    const sel = document.getElementById('quickThemeSelect');
-    if (sel) sel.value = st.theme || 'obsidian-emerald';
+    renderThemePopover();
 
     if (st.customBgUrl && st.customBgUrl.trim()) {
       document.documentElement.style.setProperty('--bg-image', `url("${st.customBgUrl.trim()}")`);
@@ -1019,14 +1163,12 @@
     return sign + '₹' + abs.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   }
 
-  // SMOOTH COUNT-UP ANIMATION FROM ZERO TO TARGET VALUE
   function animateCounter(el, targetValue, formatter, duration = 1250) {
     if (!el) return;
     const startTime = performance.now();
     function step(now) {
       const elapsed = now - startTime;
       const progress = Math.min(elapsed / duration, 1);
-      // Ease-out quartic curve for luxury feel
       const eased = 1 - Math.pow(1 - progress, 4);
       const current = targetValue * eased;
       el.textContent = formatter(current);
@@ -1038,6 +1180,11 @@
     }
     requestAnimationFrame(step);
   }
+
+  document.addEventListener('click', () => {
+    const pop = document.getElementById('themePopover');
+    if (pop) pop.classList.remove('open');
+  });
 
   document.addEventListener('DOMContentLoaded', applyGlobalChrome);
 </script>
@@ -1112,7 +1259,6 @@
     lastEl.className = 'card-value ' + (lastDayPnl >= 0 ? 'pos' : 'neg');
 
     if (animateFromZero) {
-      // Reset visual bars first
       document.getElementById('baseFillBar').style.width = '0%';
       const ring = document.getElementById('winRingCircle');
       if (ring) ring.style.strokeDashoffset = '144.5';
@@ -1172,7 +1318,6 @@
 
       ctx.clearRect(0, 0, w, h);
 
-      // ₹30,000 Baseline
       const baseY = h - pad - ((STARTING_CAPITAL - minVal) / range) * (h - pad * 2);
       ctx.strokeStyle = 'rgba(148, 163, 184, 0.30)';
       ctx.setLineDash([5, 5]);
@@ -1189,7 +1334,6 @@
         return { x, y, label: pt.label, cap: animCap };
       });
 
-      // Area gradient fill
       if (coords.length > 1) {
         const grad = ctx.createLinearGradient(0, pad, 0, h - pad);
         grad.addColorStop(0, 'rgba(16, 185, 129, 0.28)');
@@ -1203,7 +1347,6 @@
         ctx.fill();
       }
 
-      // Glowing curve line
       ctx.strokeStyle = '#10b981';
       ctx.lineWidth = 3.2;
       ctx.beginPath();
@@ -1213,7 +1356,6 @@
       });
       ctx.stroke();
 
-      // Points & Date labels
       coords.forEach(c => {
         ctx.fillStyle = '#10b981';
         ctx.beginPath();
@@ -1263,10 +1405,10 @@
     renderDashboard(true);
   });
 
-  // Also replay count-up when switching back to this browser tab
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) renderDashboard(true);
   });
 </script>
 </body>
 </html>
+Validating file injection lifecycle
