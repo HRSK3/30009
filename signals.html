@@ -2,7 +2,7 @@
 <html lang="en" data-theme="violet-obsidian">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <title>Signals — SNIPER A+ Institutional Terminal</title>
 <style>
   body { background: #090612; color: #f8fafc; margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif; }
@@ -14,8 +14,8 @@
   }
 
   .info-dot-btn {
-    width: 26px;
-    height: 26px;
+    width: 28px;
+    height: 28px;
     border-radius: 50%;
     background: var(--bg-elevated);
     border: 1px solid var(--border-glow);
@@ -24,14 +24,6 @@
     justify-content: center;
     cursor: pointer;
     padding: 0;
-    transition: transform 0.18s ease, box-shadow 0.18s ease;
-  }
-
-  .info-dot-btn:hover,
-  .info-dot-btn:focus {
-    transform: scale(1.1);
-    box-shadow: 0 0 12px var(--accent-soft);
-    outline: none;
   }
 
   .info-dot-core {
@@ -48,12 +40,12 @@
     position: absolute;
     right: 0;
     top: calc(100% + 10px);
-    width: min(360px, 88vw);
+    width: min(340px, 86vw);
     background: var(--bg-surface-solid);
     border: 1px solid var(--border-glow);
     border-radius: 14px;
     padding: 14px 16px;
-    box-shadow: 0 18px 42px rgba(0, 0, 0, 0.72);
+    box-shadow: 0 18px 42px rgba(0, 0, 0, 0.78);
     z-index: 200;
     text-align: left;
   }
@@ -93,32 +85,32 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 8px;
+    gap: 6px;
     flex-wrap: wrap;
   }
 
   .sig-badges-left {
     display: flex;
     align-items: center;
-    gap: 7px;
+    gap: 6px;
     flex-wrap: wrap;
   }
 
   .sig-symbol-title {
-    font-size: 19px;
+    font-size: 18px;
     font-weight: 900;
     letter-spacing: 0.3px;
     color: var(--text-primary);
   }
 
   .sig-circle-tag {
-    width: 22px;
-    height: 22px;
+    width: 21px;
+    height: 21px;
     border-radius: 50%;
     border: 1px solid var(--border-glow);
     background: var(--accent-soft);
     color: var(--text-secondary);
-    font-size: 10.5px;
+    font-size: 10px;
     font-weight: 800;
     display: inline-grid;
     place-items: center;
@@ -128,6 +120,7 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 8px;
     margin-top: 6px;
     margin-bottom: 10px;
   }
@@ -139,55 +132,57 @@
   }
 
   .sig-big-pct {
-    font-size: 20px;
+    font-size: 19px;
     font-weight: 900;
     letter-spacing: -0.4px;
     font-variant-numeric: tabular-nums;
+    flex-shrink: 0;
   }
 
   .sig-mid-split {
     display: grid;
-    grid-template-columns: 1.25fr 0.85fr;
-    gap: 12px;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.7fr);
+    gap: 10px;
     align-items: center;
   }
 
   .sig-stats-grid {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 11px 14px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 10px;
   }
 
   .sig-stat-item .lbl {
-    font-size: 10px;
+    font-size: 9.5px;
     text-transform: uppercase;
-    letter-spacing: 0.7px;
+    letter-spacing: 0.65px;
     color: var(--text-muted);
     font-weight: 700;
   }
 
   .sig-stat-item .val {
-    font-size: 15.5px;
+    font-size: 14.5px;
     font-weight: 800;
-    margin-top: 2px;
+    margin-top: 1px;
     font-variant-numeric: tabular-nums;
   }
 
   .sig-spark-box {
-    height: 112px;
+    height: 102px;
     display: flex;
     align-items: center;
     justify-content: center;
+    min-width: 0;
   }
 
   .pro-track-wrap {
-    margin-top: 14px;
-    padding-top: 4px;
+    margin-top: 12px;
+    padding-top: 2px;
   }
 
   .pro-track-rail {
     position: relative;
-    height: 6px;
+    height: 7px;
     border-radius: 999px;
     background: linear-gradient(90deg, #ff4d6d 0%, #a855f7 36%, #10b981 72%, #34d399 100%);
     cursor: pointer;
@@ -208,8 +203,8 @@
   .pro-live-thumb {
     position: absolute;
     top: 50%;
-    width: 15px;
-    height: 15px;
+    width: 16px;
+    height: 16px;
     border-radius: 50%;
     background: #ffffff;
     border: 3px solid #a855f7;
@@ -225,16 +220,15 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    font-size: 11px;
+    font-size: 10.5px;
     font-style: italic;
     color: var(--text-secondary);
     margin-top: 6px;
-    padding: 0 2px;
   }
 
   .sig-footer-bar {
-    margin-top: 13px;
-    padding-top: 11px;
+    margin-top: 12px;
+    padding-top: 10px;
     border-top: 1px solid rgba(139, 92, 246, 0.18);
     display: flex;
     justify-content: space-between;
@@ -246,19 +240,19 @@
   .sig-status-msg {
     display: inline-flex;
     align-items: center;
-    gap: 7px;
-    font-size: 12px;
+    gap: 6px;
+    font-size: 11.5px;
     color: var(--text-secondary);
     font-weight: 600;
   }
 
   .sig-check-badge {
-    width: 18px;
-    height: 18px;
+    width: 17px;
+    height: 17px;
     border-radius: 50%;
     background: var(--bull);
     color: #032219;
-    font-size: 11px;
+    font-size: 10.5px;
     font-weight: 900;
     display: inline-grid;
     place-items: center;
@@ -279,7 +273,7 @@
   <section class="section-shell">
     <div class="section-shell-head">
       <div class="section-shell-title">
-        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
           <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
         </svg>
         <span>Active Trading Signals</span>
@@ -312,7 +306,7 @@
   <!-- LOG NEW SIGNAL TRADE -->
   <section class="card" style="margin-bottom:0;">
     <div class="card-label">Log New Signal (Syncs Win % &amp; P&amp;L to Dashboard)</div>
-    <form onsubmit="addNewSignal(event)" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap:10px; margin-top:12px;">
+    <form onsubmit="addNewSignal(event)" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap:10px; margin-top:12px;">
       <div>
         <label style="font-size:11.5px; color:var(--text-secondary);">Industry</label>
         <select id="sigIndustry">
@@ -420,9 +414,9 @@
   }
 
   function buildSparklineSvg(points, isBull, gradId) {
-    const w = 135;
-    const h = 104;
-    const pad = 8;
+    const w = 120;
+    const h = 96;
+    const pad = 6;
     const minV = Math.min(...points);
     const maxV = Math.max(...points);
     const span = Math.max(maxV - minV, 0.1);
@@ -438,7 +432,7 @@
     const strokeCol = isBull ? '#10b981' : '#ff4d6d';
 
     return `
-      <svg viewBox="0 0 ${w} ${h}" style="width:100%; height:104px; overflow:visible;">
+      <svg viewBox="0 0 ${w} ${h}" style="width:100%; height:96px; overflow:visible;">
         <defs>
           <linearGradient id="${gradId}" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stop-color="${strokeCol}" stop-opacity="0.35" />
@@ -553,8 +547,8 @@
 
       const goldBadgeText = isOpen ? 'BOOK PROFIT' : (isWin ? 'TP BOOKED' : 'SL EXITED');
       const footerStatusText = isOpen
-        ? 'You are in profit • Trail 9 EMA'
-        : (isWin ? `Target booked (${formatINR(sig.pnl, true)})` : `Stopped out (${formatINR(sig.pnl, true)})`);
+        ? 'In profit • Trail 9 EMA'
+        : (isWin ? `Booked (${formatINR(sig.pnl, true)})` : `Stopped (${formatINR(sig.pnl, true)})`);
 
       const card = document.createElement('div');
       card.className = 'card';
@@ -575,7 +569,7 @@
         </div>
 
         <div class="sig-pct-row">
-          <span class="sig-contract-sub">${sig.option} • ${sig.date}</span>
+          <span class="sig-contract-sub">${sig.option}</span>
           <span class="sig-big-pct pos" id="sigPct-${actualIdx}">+0.00%</span>
         </div>
 
@@ -616,7 +610,7 @@
           <div class="pro-track-rail"
                onclick="scrubSignalTrack(event, ${actualIdx})"
                ontouchmove="scrubSignalTrack(event, ${actualIdx})"
-               title="${isOpen ? 'Touch or click along line to move price dot' : 'Recorded Entry to Exit position'}">
+               title="${isOpen ? 'Touch or drag along line to move price dot' : 'Recorded Entry to Exit position'}">
             <span class="pro-node-dot" style="left:${initPos.slPct.toFixed(1)}%; background:#ff4d6d;"></span>
             <span class="pro-node-dot" style="left:${initPos.entryPct.toFixed(1)}%; background:#c084fc;"></span>
             <span class="pro-node-dot" style="left:${initPos.tpPct.toFixed(1)}%; background:#10b981;"></span>
@@ -638,7 +632,7 @@
           </div>
           <div class="sig-action-pills">
             <button type="button" class="btn btn-sm" onclick="closeSignal(${actualIdx}, 'WIN_TP1')">Book TP</button>
-            <button type="button" class="btn btn-sm" onclick="closeSignal(${actualIdx}, 'LOSS_SL')">Stop ${slVal.toFixed(2)}</button>
+            <button type="button" class="btn btn-sm" onclick="closeSignal(${actualIdx}, 'LOSS_SL')">Stop ${slVal.toFixed(0)}</button>
           </div>
         </div>
       `;
@@ -773,7 +767,7 @@
         }
 
         const currentFile = (window.location.pathname.split('/').pop() || 'dashboard.html').toLowerCase();
-        shellClone.querySelectorAll('.nav-tab').forEach(tab => {
+        shellClone.querySelectorAll('.nav-tab, .mob-nav-item').forEach(tab => {
           if ((tab.getAttribute('data-page') || '').toLowerCase() === currentFile) {
             tab.classList.add('active');
           }
@@ -795,7 +789,7 @@
       const pageHost = document.getElementById('pageContent');
       if (pageHost) {
         pageHost.style.display = 'block';
-        pageHost.style.padding = '24px';
+        pageHost.style.padding = '16px';
         pageHost.insertAdjacentHTML('afterbegin',
           '<div style="background:#130e24;border:1px solid #a855f7;padding:12px 16px;border-radius:10px;margin-bottom:16px;font-size:13px;">' +
           'Note: Keep <strong>common.html</strong> in the same GitHub folder as this page and open via your GitHub Pages link.' +

@@ -2,7 +2,7 @@
 <html lang="en" data-theme="violet-obsidian">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <title>Dashboard — SNIPER A+ Institutional Terminal</title>
 <style>
   body { background: #090612; color: #f8fafc; margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif; }
@@ -15,73 +15,73 @@
   <section class="section-shell">
     <div class="section-shell-head">
       <div class="section-shell-title">
-        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
           <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
         </svg>
-        <span>Capital &amp; Strategy Performance</span>
+        <span>Capital &amp; Performance</span>
       </div>
-      <div style="display:flex; gap:8px; flex-wrap:wrap;">
-        <button class="btn btn-sm" onclick="replayCapitalAnimation()">↻ Replay ₹0 → Grown</button>
-        <a href="signals.html" class="btn btn-primary btn-sm">+ Log Signal</a>
+      <div style="display:flex; gap:6px; flex-wrap:wrap;">
+        <button class="btn btn-sm" onclick="replayCapitalAnimation()">↻ ₹0→Grown</button>
+        <a href="signals.html" class="btn btn-primary btn-sm">+ Signal</a>
         <button class="btn btn-sm" onclick="resetDemoData()">Reset ₹30k</button>
       </div>
     </div>
 
-    <!-- TOP 4 KPI CARDS WITH ROUNDED SQUARE ICON BOXES & SPARKLINES (LIKE SCREENSHOT) -->
+    <!-- TOP 4 KPI CARDS (2x2 ON PHONE, 4x1 ON PC) -->
     <div class="grid-4" style="margin-bottom:0;">
       <div class="card">
-        <div style="display:flex; align-items:center; gap:12px;">
+        <div style="display:flex; align-items:center; gap:9px;">
           <div class="icon-tile icon-tile-violet">⚡</div>
-          <div>
+          <div style="min-width:0;">
             <div class="card-label">BASE CAPITAL</div>
-            <div class="card-value" id="dashBaseCapital">₹0.00</div>
-            <div class="card-foot">Fixed discipline start</div>
+            <div class="card-value" id="dashBaseCapital">₹0</div>
+            <div class="card-foot">Discipline start</div>
           </div>
         </div>
-        <svg viewBox="0 0 180 38" style="width:100%; height:38px; margin-top:10px; overflow:visible;">
+        <svg viewBox="0 0 180 34" style="width:100%; height:34px; margin-top:8px; overflow:visible;">
           <defs>
             <linearGradient id="kpiGrad1" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stop-color="#a855f7" stop-opacity="0.32"/>
               <stop offset="100%" stop-color="#a855f7" stop-opacity="0"/>
             </linearGradient>
           </defs>
-          <polygon points="2,38 2,26 45,22 90,25 135,16 178,18 178,38" fill="url(#kpiGrad1)"/>
-          <polyline points="2,26 45,22 90,25 135,16 178,18" fill="none" stroke="#a855f7" stroke-width="2.4" stroke-linecap="round"/>
+          <polygon points="2,34 2,24 45,20 90,23 135,14 178,16 178,34" fill="url(#kpiGrad1)"/>
+          <polyline points="2,24 45,20 90,23 135,14 178,16" fill="none" stroke="#a855f7" stroke-width="2.4" stroke-linecap="round"/>
         </svg>
       </div>
 
       <div class="card" style="border-color: var(--border-glow);">
-        <div style="display:flex; align-items:center; gap:12px;">
+        <div style="display:flex; align-items:center; gap:9px;">
           <div class="icon-tile icon-tile-bull">₹</div>
-          <div>
-            <div class="card-label">CURRENT CAPITAL</div>
-            <div class="card-value pos" id="dashCurrentCapital">₹0.00</div>
-            <div class="card-foot" id="dashNetRoi">Loading from ₹0...</div>
+          <div style="min-width:0;">
+            <div class="card-label">CURRENT</div>
+            <div class="card-value pos" id="dashCurrentCapital">₹0</div>
+            <div class="card-foot" id="dashNetRoi">Loading...</div>
           </div>
         </div>
-        <svg viewBox="0 0 180 38" style="width:100%; height:38px; margin-top:10px; overflow:visible;">
+        <svg viewBox="0 0 180 34" style="width:100%; height:34px; margin-top:8px; overflow:visible;">
           <defs>
             <linearGradient id="kpiGrad2" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stop-color="#10b981" stop-opacity="0.35"/>
               <stop offset="100%" stop-color="#10b981" stop-opacity="0"/>
             </linearGradient>
           </defs>
-          <polygon points="2,38 2,34 60,26 120,16 178,4 178,38" fill="url(#kpiGrad2)"/>
-          <polyline points="2,34 60,26 120,16 178,4" fill="none" stroke="#10b981" stroke-width="2.5" stroke-linecap="round"/>
+          <polygon points="2,34 2,30 60,23 120,14 178,4 178,34" fill="url(#kpiGrad2)"/>
+          <polyline points="2,30 60,23 120,14 178,4" fill="none" stroke="#10b981" stroke-width="2.5" stroke-linecap="round"/>
         </svg>
       </div>
 
       <div class="card">
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
-          <div style="display:flex; align-items:center; gap:12px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+          <div style="display:flex; align-items:center; gap:9px; min-width:0;">
             <div class="icon-tile icon-tile-bull">◎</div>
-            <div>
-              <div class="card-label">WIN % (PAGE 3)</div>
+            <div style="min-width:0;">
+              <div class="card-label">WIN %</div>
               <div class="card-value pos" id="dashWinRate">0.0%</div>
               <div class="card-foot" id="dashWinBreakdown">0W / 0L</div>
             </div>
           </div>
-          <svg width="54" height="54" viewBox="0 0 60 60">
+          <svg width="44" height="44" viewBox="0 0 60 60" style="flex-shrink:0;">
             <circle cx="30" cy="30" r="22" fill="none" stroke="rgba(168,85,247,0.18)" stroke-width="6"/>
             <circle id="winRingCircle" cx="30" cy="30" r="22" fill="none" stroke="var(--bull)" stroke-width="6"
                     stroke-dasharray="138.2" stroke-dashoffset="138.2" stroke-linecap="round"
@@ -91,16 +91,16 @@
       </div>
 
       <div class="card">
-        <div style="display:flex; align-items:center; gap:12px;">
+        <div style="display:flex; align-items:center; gap:9px;">
           <div class="icon-tile icon-tile-warn">▲</div>
-          <div>
-            <div class="card-label">LATEST DAY P&amp;L</div>
-            <div class="card-value" id="dashLatestDayPnl">₹0.00</div>
-            <div class="card-foot" id="dashLatestDate">No closed day yet</div>
+          <div style="min-width:0;">
+            <div class="card-label">LAST DAY P&amp;L</div>
+            <div class="card-value" id="dashLatestDayPnl">₹0</div>
+            <div class="card-foot" id="dashLatestDate">No closed day</div>
           </div>
         </div>
-        <svg viewBox="0 0 180 38" style="width:100%; height:38px; margin-top:10px; overflow:visible;">
-          <polyline points="2,28 42,20 84,26 126,12 178,6" fill="none" stroke="#facc15" stroke-width="2.4" stroke-linecap="round"/>
+        <svg viewBox="0 0 180 34" style="width:100%; height:34px; margin-top:8px; overflow:visible;">
+          <polyline points="2,26 42,18 84,24 126,11 178,5" fill="none" stroke="#facc15" stroke-width="2.4" stroke-linecap="round"/>
         </svg>
       </div>
     </div>
@@ -109,19 +109,19 @@
   <!-- EQUITY GROWTH CURVE + DAILY P&L ENTRY -->
   <section class="grid-2">
     <div class="card">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:12px;">
         <div>
-          <div class="card-label">Strategy Performance Curve (Animated ₹0 → Grown)</div>
-          <div style="font-size:12.5px; color:var(--text-secondary);">Day-by-day capital compounding</div>
+          <div class="card-label">Strategy Performance Curve</div>
+          <div style="font-size:12px; color:var(--text-secondary);">Animated ₹0 → Grown curve</div>
         </div>
         <span class="gold-pill" id="chartPeakTag">PEAK ₹30,000</span>
       </div>
-      <canvas id="equityCanvas" width="600" height="235" style="width:100%; height:235px; border-radius:12px; background:rgba(12,8,24,0.75); border:1px solid var(--border-color);"></canvas>
+      <canvas id="equityCanvas" width="600" height="220" style="width:100%; height:205px; border-radius:12px; background:rgba(12,8,24,0.75); border:1px solid var(--border-color);"></canvas>
     </div>
 
     <div class="card">
       <div class="card-label">Record / Adjust Daily Profit &amp; Loss</div>
-      <p style="font-size:12.5px; color:var(--text-secondary); margin:6px 0 14px;">
+      <p style="font-size:12px; color:var(--text-secondary); margin:6px 0 12px;">
         Signals closed on <strong>Page 3 (Signals)</strong> sync here automatically. You can also log a manual day adjustment:
       </p>
       <form onsubmit="addDailyAdjustment(event)" style="display:grid; gap:10px;">
@@ -132,7 +132,7 @@
           </div>
           <div>
             <label style="font-size:11.5px; color:var(--text-secondary);">Net Day P&amp;L (₹)</label>
-            <input type="number" step="0.01" id="adjPnl" placeholder="e.g. 2450 or -1200" required />
+            <input type="number" step="0.01" id="adjPnl" placeholder="e.g. 2450" required />
           </div>
         </div>
         <div>
@@ -145,22 +145,20 @@
   </section>
 
   <!-- DAILY LEDGER -->
-  <section class="card">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-      <div>
-        <div class="card-label">Day-by-Day Capital Ledger</div>
-        <div style="font-size:12.5px; color:var(--text-secondary);">Synced with Page 3 Signals &amp; Daily P&amp;L</div>
-      </div>
+  <section class="card" style="margin-bottom:0;">
+    <div style="margin-bottom:10px;">
+      <div class="card-label">Day-by-Day Capital Ledger</div>
+      <div style="font-size:12px; color:var(--text-secondary);">Synced with Page 3 Signals &amp; Daily P&amp;L</div>
     </div>
-    <div style="overflow-x:auto;">
+    <div style="overflow-x:auto; -webkit-overflow-scrolling:touch;">
       <table>
         <thead>
           <tr>
             <th>Date</th>
             <th>Source / Trades</th>
-            <th>Signals W/L</th>
-            <th>Day Net P&amp;L</th>
-            <th>Closing Capital</th>
+            <th>W/L</th>
+            <th>Day P&amp;L</th>
+            <th>Capital</th>
           </tr>
         </thead>
         <tbody id="dailyLedgerBody"></tbody>
@@ -222,7 +220,7 @@
     });
 
     if (sortedDays.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:var(--text-secondary);">No closed days yet. Close a signal on Page 3 or add a daily P&amp;L entry above.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:var(--text-secondary);">No closed days yet. Close a signal on Signals tab or add a daily entry.</td></tr>';
     }
 
     const totalNet = runningCap - STARTING_CAPITAL;
@@ -238,14 +236,19 @@
     winEl.className = 'card-value ' + (winPct >= 70 ? 'pos' : (winPct >= 50 ? 'warn' : 'neg'));
     lastEl.className = 'card-value ' + (lastDayPnl >= 0 ? 'pos' : 'neg');
 
+    const compactINR = (v, plus = false) => {
+      const sign = v < 0 ? '-' : (plus && v > 0 ? '+' : '');
+      return sign + '₹' + Math.round(Math.abs(v)).toLocaleString('en-IN');
+    };
+
     if (animateFromZero) {
       const ring = document.getElementById('winRingCircle');
       if (ring) ring.style.strokeDashoffset = '138.2';
 
-      animateCounter(baseEl, STARTING_CAPITAL, v => formatINR(v), 1050);
-      animateCounter(capEl, runningCap, v => formatINR(v), 1400);
+      animateCounter(baseEl, STARTING_CAPITAL, v => compactINR(v, false), 1050);
+      animateCounter(capEl, runningCap, v => compactINR(v, false), 1400);
       animateCounter(winEl, winPct, v => `${v.toFixed(1)}%`, 1250);
-      animateCounter(lastEl, lastDayPnl, v => formatINR(v, true), 1200);
+      animateCounter(lastEl, lastDayPnl, v => compactINR(v, true), 1200);
 
       setTimeout(() => {
         if (ring) {
@@ -254,22 +257,22 @@
         }
       }, 60);
     } else {
-      baseEl.textContent = formatINR(STARTING_CAPITAL);
-      capEl.textContent = formatINR(runningCap);
+      baseEl.textContent = compactINR(STARTING_CAPITAL, false);
+      capEl.textContent = compactINR(runningCap, false);
       winEl.textContent = `${winPct.toFixed(1)}%`;
-      lastEl.textContent = formatINR(lastDayPnl, true);
+      lastEl.textContent = compactINR(lastDayPnl, true);
     }
 
     document.getElementById('dashNetRoi').textContent =
-      `Grown: ${formatINR(totalNet, true)} (${roiPct >= 0 ? '+' : ''}${roiPct.toFixed(2)}%)`;
+      `${compactINR(totalNet, true)} (${roiPct >= 0 ? '+' : ''}${roiPct.toFixed(1)}%)`;
 
     document.getElementById('dashWinBreakdown').textContent =
-      `${wins}W / ${losses}L (${closedSignals.length} Closed)`;
+      `${wins}W / ${losses}L (${closedSignals.length})`;
 
     document.getElementById('dashLatestDate').textContent =
-      sortedDays.length > 0 ? `Session: ${sortedDays[sortedDays.length - 1].date}` : 'No closed day yet';
+      sortedDays.length > 0 ? `${sortedDays[sortedDays.length - 1].date}` : 'No closed day';
 
-    document.getElementById('chartPeakTag').textContent = `PEAK ${formatINR(peakCap)}`;
+    document.getElementById('chartPeakTag').textContent = `PEAK ${compactINR(peakCap, false)}`;
     animateEquityCurve(curvePoints);
   }
 
@@ -279,7 +282,7 @@
     const ctx = canvas.getContext('2d');
     const w = canvas.width;
     const h = canvas.height;
-    const pad = 38;
+    const pad = 34;
 
     const values = points.map(p => p.cap);
     const minVal = Math.min(...values, STARTING_CAPITAL) - 1000;
@@ -342,7 +345,7 @@
         ctx.fillStyle = '#a5b4fc';
         ctx.font = '11px sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText(c.label, c.x, h - 12);
+        ctx.fillText(c.label, c.x, h - 10);
       });
 
       if (t < 1) requestAnimationFrame(drawFrame);
@@ -409,7 +412,7 @@
         }
 
         const currentFile = (window.location.pathname.split('/').pop() || 'dashboard.html').toLowerCase();
-        shellClone.querySelectorAll('.nav-tab').forEach(tab => {
+        shellClone.querySelectorAll('.nav-tab, .mob-nav-item').forEach(tab => {
           if ((tab.getAttribute('data-page') || '').toLowerCase() === currentFile) {
             tab.classList.add('active');
           }
@@ -431,7 +434,7 @@
       const pageHost = document.getElementById('pageContent');
       if (pageHost) {
         pageHost.style.display = 'block';
-        pageHost.style.padding = '24px';
+        pageHost.style.padding = '16px';
         pageHost.insertAdjacentHTML('afterbegin',
           '<div style="background:#130e24;border:1px solid #a855f7;padding:12px 16px;border-radius:10px;margin-bottom:16px;font-size:13px;">' +
           'Note: Keep <strong>common.html</strong> in the same GitHub folder as this page and open via your GitHub Pages link.' +
