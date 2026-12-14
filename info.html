@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Info — ICT Stock Ranges, Premium/Discount & Lot Specs</title>
+  <style>
+    .info-top-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 900px) {
+      .info-top-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    }
+    .info-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .stock-info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 12px;
+    }
+    .info-card {
+      background: var(--card-radial);
+      border: 1.5px solid var(--border-color);
+      border-radius: 16px;
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      transition: border-color 0.2s ease, transform 0.18s ease;
+    }
+    .info-card:hover {
+      border-color: var(--border-glow);
+      transform: translateY(-1px);
+    }
+    .zone-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .zone-cell {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 7px 8px;
+    }
+    .zone-cell small {
+      display: block;
+      font-size: 9.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-secondary);
+      font-weight: 700;
+    }
+    .zone-cell b {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 800;
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+    .ict-detail-lines {
+      font-size: 12px;
+      color: var(--text-secondary);
+      display: grid;
+      gap: 4px;
+      line-height: 1.45;
+    }
+    .ict-detail-lines b {
+      color: var(--text-primary);
+    }
+  </style>
+</head>
+<body>
+
+<div id="pageContent">
+  <div class="info-top-grid">
+    <div class="card">
+      <div class="card-label">Tracked F&O Stocks</div>
+      <div class="card-value" id="infoStockCount">12</div>
+      <div class="card-foot">ICT Dealing Range & Zones</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Discount Rule</div>
+      <div class="card-value" style="font-size:16px; color:var(--bull);">Below 50% EQ</div>
+      <div class="card-foot">Bullish Sweep → 1-OTM CE</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Premium Rule</div>
+      <div class="card-value" style="font-size:16px; color:var(--bear);">Above 50% EQ</div>
+      <div class="card-foot">Bearish Sweep → 1-OTM PE</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Signals Page Cap</div>
+      <div class="card-value" style="font-size:16px; color:var(--accent);">Top 3 / Day</div>
+      <div class="card-foot">Strict Direction + Live P&L</div>
+    </div>
+  </div>
+
+  <div class="section-shell">
+    <div class="info-toolbar">
+      <div class="section-shell-title">
+        <span>📘 Stock ICT Info, Premium/Discount Ranges & Lot Specs</span>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+        <input type="text" id="infoSearch" placeholder="Filter symbol (e.g. HDFCBANK)..." oninput="renderInfoPage()" style="max-width:210px; padding:7px 11px; font-size:13px;" />
+        <button type="button" class="btn btn-sm btn-primary" id="infoFltAll" onclick="setInfoFilter('ALL')">All</button>
+        <button type="button" class="btn btn-sm" id="infoFltDisc" onclick="setInfoFilter('DISCOUNT')">Discount (CE)</button>
+        <button type="button" class="btn btn-sm" id="infoFltPrem" onclick="setInfoFilter('PREMIUM')">Premium (PE)</button>
+      </div>
+    </div>
+
+    <div id="infoCardsGrid" class="stock-info-grid"></div>
+  </div>
+</div>
+
+<script>
+  const STOCK_INFO_LIST = [
+    { sym: 'HDFCBANK',   lot: 1100, rr: '1 : 1.5', pdh: 882.00,  pdl: 862.50,  fallbackLtp: 871.50,  pdArray: '5m FVG + MSS',        sweep: 'PDL / SSL Sweep' },
+    { sym: 'ICICIBANK',  lot: 700,  rr: '1 : 2.0', pdh: 1338.00, pdl: 1306.00, fallbackLtp: 1322.00, pdArray: '5m Order Block (OB)', sweep: 'SSL / Asian Low' },
+    { sym: 'SBIN',       lot: 750,  rr: '1 : 2.0', pdh: 856.00,  pdl: 828.00,  fallbackLtp: 842.00,  pdArray: '5m Breaker Block',    sweep: 'PDL Sweep' },
+    { sym: 'AXISBANK',   lot: 625,  rr: '1 : 2.0', pdh: 1166.00, pdl: 1132.00, fallbackLtp: 1148.00, pdArray: '5m FVG + MSS',        sweep: 'PDH / BSL Sweep' },
+    { sym: 'KOTAKBANK',  lot: 400,  rr: '1 : 2.0', pdh: 1808.00, pdl: 1762.00, fallbackLtp: 1785.00, pdArray: '15m OB + 5m FVG',     sweep: 'Asian High Raid' },
+    { sym: 'RELIANCE',   lot: 500,  rr: '1 : 2.0', pdh: 1298.00, pdl: 1258.00, fallbackLtp: 1278.00, pdArray: '5m Breaker Block',    sweep: 'PDH / BSL Sweep' },
+    { sym: 'INFY',       lot: 400,  rr: '1 : 2.0', pdh: 1942.00, pdl: 1888.00, fallbackLtp: 1915.00, pdArray: '5m FVG + MSS',        sweep: 'SSL Sweep' },
+    { sym: 'TCS',        lot: 175,  rr: '1 : 2.5', pdh: 4330.00, pdl: 4225.00, fallbackLtp: 4280.00, pdArray: '5m Order Block (OB)', sweep: 'PDL Sweep' },
+    { sym: 'M&M',        lot: 175,  rr: '1 : 2.5', pdh: 3075.00, pdl: 2975.00, fallbackLtp: 3025.00, pdArray: '5m FVG + MSS',        sweep: 'PDL / SSL Sweep' },
+    { sym: 'TATAMOTORS', lot: 550,  rr: '1 : 2.0', pdh: 806.00,  pdl: 778.00,  fallbackLtp: 792.00,  pdArray: '5m Breaker Block',    sweep: 'PDH Sweep' },
+    { sym: 'BEL',        lot: 1425, rr: '1 : 1.5', pdh: 322.00,  pdl: 306.00,  fallbackLtp: 314.50,  pdArray: '5m FVG + MSS',        sweep: 'PDH / BSL Sweep' },
+    { sym: 'HAL',        lot: 150,  rr: '1 : 2.5', pdh: 4540.00, pdl: 4380.00, fallbackLtp: 4460.00, pdArray: '5m Order Block (OB)', sweep: 'PDL Sweep' }
+  ];
+
+  let infoFilter = 'ALL';
+
+  function setInfoFilter(flt) {
+    infoFilter = flt;
+    ['ALL', 'DISCOUNT', 'PREMIUM'].forEach(k => {
+      const id = k === 'ALL' ? 'infoFltAll' : (k === 'DISCOUNT' ? 'infoFltDisc' : 'infoFltPrem');
+      const btn = document.getElementById(id);
+      if (btn) btn.className = 'btn btn-sm' + (k === flt ? ' btn-primary' : '');
+    });
+    renderInfoPage();
+  }
+
+  function getInfoQuote(item) {
+    if (typeof window.getLiveQuote === 'function') {
+      const q = window.getLiveQuote(item.sym);
+      if (q && Number(q.ltp) > 0) {
+        return { ltp: Number(q.ltp), chp: Number(q.chp || 0) };
+      }
+    }
+    return { ltp: item.fallbackLtp, chp: 0 };
+  }
+
+  function sendStockToSignals(sym, side, strike, ltp) {
+    try {
+      sessionStorage.setItem('ict_prefill_signal', JSON.stringify({
+        symbol: sym,
+        side: side,
+        option: `${sym} ${strike}`,
+        spot: ltp,
+        ts: Date.now()
+      }));
+    } catch (e) {}
+    window.location.href = `signals.html?sym=${encodeURIComponent(sym)}&side=${encodeURIComponent(side)}`;
+  }
+
+  function renderInfoPage() {
+    const searchVal = (document.getElementById('infoSearch')?.value || '').trim().toUpperCase();
+    const grid = document.getElementById('infoCardsGrid');
+    if (!grid) return;
+
+    const enriched = STOCK_INFO_LIST.map(item => {
+      const q = getInfoQuote(item);
+      const low = Math.min(item.pdl, q.ltp);
+      const high = Math.max(item.pdh, q.ltp);
+      const eq = (high + low) / 2;
+      const inDiscount = q.ltp <= eq;
+      const zone = inDiscount ? 'DISCOUNT' : 'PREMIUM';
+      const side = inDiscount ? 'CE' : 'PE';
+      const strike = typeof window.calcOneOtmStrike === 'function'
+        ? window.calcOneOtmStrike(q.ltp, side)
+        : `${Math.round(q.ltp)} ${side}`;
+
+      return { ...item, ltp: q.ltp, chp: q.chp, low, high, eq, zone, side, strike };
+    }).filter(x => {
+      if (searchVal && !x.sym.includes(searchVal)) return false;
+      if (infoFilter !== 'ALL' && x.zone !== infoFilter) return false;
+      return true;
+    });
+
+    const countEl = document.getElementById('infoStockCount');
+    if (countEl) countEl.textContent = String(enriched.length);
+
+    if (!enriched.length) {
+      grid.innerHTML = `<p style="color:var(--text-secondary); font-size:13px;">No matching stock info found.</p>`;
+      return;
+    }
+
+    grid.innerHTML = enriched.map(x => {
+      const isDisc = x.zone === 'DISCOUNT';
+      const chgCls = x.chp >= 0 ? 'pos' : 'neg';
+      return `
+        <div class="info-card">
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
+              <div style="display:flex; align-items:center; gap:8px;">
+                <b style="font-size:16px;">${x.sym}</b>
+                <span class="tag ${isDisc ? 'tag-bull' : 'tag-bear'}">${x.zone} → ${x.side}</span>
+              </div>
+              <span class="tag tag-accent">RR ${x.rr}</span>
+            </div>
+
+            <div style="display:flex; justify-content:space-between; align-items:baseline; font-size:13px; margin-bottom:8px;">
+              <span>Live Spot: <b>₹${x.ltp.toFixed(2)}</b> <span class="${chgCls}">(${x.chp >= 0 ? '+' : ''}${x.chp.toFixed(2)}%)</span></span>
+              <span style="color:var(--text-secondary); font-size:11.5px;">Lot: <b>${x.lot}</b></span>
+            </div>
+
+            <div class="zone-strip">
+              <div class="zone-cell">
+                <small>Discount Range</small>
+                <b class="pos">₹${x.low.toFixed(1)}–${x.eq.toFixed(1)}</b>
+              </div>
+              <div class="zone-cell">
+                <small>50% EQ Mid</small>
+                <b>₹${x.eq.toFixed(1)}</b>
+              </div>
+              <div class="zone-cell">
+                <small>Premium Range</small>
+                <b class="neg">₹${x.eq.toFixed(1)}–${x.high.toFixed(1)}</b>
+              </div>
+            </div>
+          </div>
+
+          <div class="ict-detail-lines">
+            <div>Liquidity Target: <b>${x.sweep}</b> (PDL ₹${x.pdl.toFixed(1)} / PDH ₹${x.pdh.toFixed(1)})</div>
+            <div>5m Execution Model: <b>${x.pdArray}</b> • 1-OTM: <b>${x.sym} ${x.strike}</b></div>
+          </div>
+
+          <button type="button" class="btn btn-sm ${isDisc ? 'btn-bull' : 'btn-bear'}" style="width:100%;"
+            onclick="sendStockToSignals('${x.sym}', '${x.side}', '${x.strike}', ${x.ltp})">
+            Use ${x.sym} ${x.strike} in Signals →
+          </button>
+        </div>
+      `;
+    }).join('');
+  }
+
+  fetch('common.html')
+    .then(r => r.text())
+    .then(html => {
+      const doc = new DOMParser().parseFromString(html, 'text/html');
+      const style = doc.getElementById('commonStyles');
+      if (style) document.head.appendChild(style);
+
+      const layout = doc.getElementById('commonLayout');
+      const pageContent = document.getElementById('pageContent');
+      if (layout && pageContent) {
+        const mainArea = layout.querySelector('#mainWorkspace');
+        mainArea.appendChild(pageContent);
+        document.body.prepend(layout);
+      }
+
+      const script = doc.getElementById('commonScript');
+      if (script) {
+        const s = document.createElement('script');
+        s.textContent = script.textContent;
+        document.body.appendChild(s);
+      }
+
+      document.querySelectorAll('[data-page="info.html"]').forEach(el => el.classList.add('active'));
+      if (typeof window.applyGlobalChrome === 'function') window.applyGlobalChrome();
+
+      renderInfoPage();
+      window.addEventListener('fyersQuotesUpdated', renderInfoPage);
+    });
+</script>
+</body>
+</html>
