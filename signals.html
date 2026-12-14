@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-<title>Signals — SNIPER A+ Institutional Terminal</title>
+<title>Signals — ICT Institutional Liquidity Terminal</title>
 <style>
   body { background: #090612; color: #f8fafc; margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif; }
 
@@ -40,7 +40,7 @@
     position: absolute;
     right: 0;
     top: calc(100% + 10px);
-    width: min(340px, 86vw);
+    width: min(350px, 88vw);
     background: var(--bg-surface-solid);
     border: 1px solid var(--border-glow);
     border-radius: 14px;
@@ -104,16 +104,17 @@
   }
 
   .sig-circle-tag {
-    width: 21px;
+    padding: 0 6px;
     height: 21px;
-    border-radius: 50%;
+    border-radius: 999px;
     border: 1px solid var(--border-glow);
     background: var(--accent-soft);
     color: var(--text-secondary);
-    font-size: 10px;
+    font-size: 9.5px;
     font-weight: 800;
     display: inline-grid;
     place-items: center;
+    letter-spacing: 0.3px;
   }
 
   .sig-pct-row {
@@ -122,13 +123,31 @@
     align-items: center;
     gap: 8px;
     margin-top: 6px;
-    margin-bottom: 10px;
+    margin-bottom: 6px;
   }
 
   .sig-contract-sub {
     font-size: 11.5px;
     color: var(--text-secondary);
     font-weight: 600;
+  }
+
+  .sig-ict-strip {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+    font-size: 10.5px;
+  }
+
+  .ict-pill {
+    padding: 2px 7px;
+    border-radius: 6px;
+    background: rgba(168, 85, 247, 0.14);
+    border: 1px solid rgba(168, 85, 247, 0.35);
+    color: #e9d5ff;
+    font-weight: 700;
   }
 
   .sig-big-pct {
@@ -264,7 +283,6 @@
     align-items: center;
     gap: 6px;
   }
-
 </style>
 </head>
 <body>
@@ -276,25 +294,25 @@
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
           <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
         </svg>
-        <span>Active Trading Signals</span>
+        <span>ICT Institutional Active Signals</span>
       </div>
 
-      <!-- SMALL DOT: TOUCH / CLICK TO SHOW SETUP CONFIRMATION INFO -->
+      <!-- ICT SETUP CONFIRMATION INFO POPOVER -->
       <div class="info-dot-wrap" onclick="event.stopPropagation()">
-        <button type="button" id="confirmDotBtn" class="info-dot-btn" onclick="toggleConfirmInfo(event)" aria-label="Show Setup Confirmation Info" title="Touch for Setup Confirmation Info">
+        <button type="button" id="confirmDotBtn" class="info-dot-btn" onclick="toggleConfirmInfo(event)" aria-label="Show ICT Setup Confirmation Info" title="Touch for ICT Setup Confirmation Info">
           <span class="info-dot-core"></span>
         </button>
 
         <div id="confirmInfoPopover" class="info-dot-popover">
           <div class="info-pop-head">
-            <span>A+ Setup Confirmation Info</span>
+            <span>ICT Stranger A+ Confluence</span>
             <span style="cursor:pointer; color:var(--text-muted); font-size:13px;" onclick="closeConfirmInfo()">✕</span>
           </div>
           <div class="info-pop-list">
-            <div><strong>1. Sector Filter:</strong> Top 2 Industries only (Banking &amp; Auto/EV active; other 6 locked out).</div>
-            <div><strong>2. Stock Selection:</strong> Top 2 Liquidity Leaders per active industry • 1 OTM strike.</div>
-            <div><strong>3. Entry Confirmation:</strong> 15m ORB Break + 5m Dual-Candle Close (Spot &amp; 1 OTM) + VWAP + ADX(14) &gt; 25 (09:35–10:30 AM).</div>
-            <div><strong>4. 70%–90% Accuracy Locks:</strong> NIFTY + Sector double lock, Narrow &lt;0.8% ORB, &gt;60% solid candle body, Breakeven at 1:1, 9 EMA trail, hard exit 3:15 PM.</div>
+            <div><strong>1. HTF Dealing Range &amp; Bias:</strong> Buy CE only in Discount (&lt;50% Fib); Sell/Buy PE only in Premium (&gt;50% Fib).</div>
+            <div><strong>2. Liquidity Sweep (Judas Swing):</strong> Raid of Asian High/Low, PDH/PDL, or Equal Highs/Lows (EQH/EQL) to trap retail breakouts.</div>
+            <div><strong>3. Displacement + MSS:</strong> Impulsive candle shift breaking swing structure with an institutional Fair Value Gap (FVG) / Order Block (OB).</div>
+            <div><strong>4. Killzone &amp; Target Locks:</strong> Execute on FVG/OTE (0.618–0.786) retest during 09:15–11:00 AM or 01:30–03:00 PM Killzone; BE at 1R, target opposing BSL/SSL.</div>
           </div>
         </div>
       </div>
@@ -303,41 +321,61 @@
     <div id="signalBoxesGrid" class="grid-2" style="margin-bottom:0;"></div>
   </section>
 
-  <!-- LOG NEW SIGNAL TRADE -->
+  <!-- LOG NEW ICT SIGNAL TRADE -->
   <section class="card" style="margin-bottom:0;">
-    <div class="card-label">Log New Signal (Syncs Win % &amp; P&amp;L to Dashboard)</div>
-    <form onsubmit="addNewSignal(event)" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap:10px; margin-top:12px;">
+    <div class="card-label">Log New ICT Setup (Syncs Win % &amp; P&amp;L to Dashboard)</div>
+    <form onsubmit="addNewSignal(event)" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap:10px; margin-top:12px;">
       <div>
-        <label style="font-size:11.5px; color:var(--text-secondary);">Industry</label>
+        <label style="font-size:11.5px; color:var(--text-secondary);">Index / Sector</label>
         <select id="sigIndustry">
+          <option value="NIFTY 50">NIFTY 50</option>
+          <option value="BANKNIFTY">BANKNIFTY</option>
           <option value="Banking">Banking</option>
           <option value="Auto & EV">Auto &amp; EV</option>
-          <option value="Capital Goods & Defence">Capital Goods &amp; Defence</option>
           <option value="IT Services">IT Services</option>
         </select>
       </div>
       <div>
         <label style="font-size:11.5px; color:var(--text-secondary);">Option Contract</label>
-        <input type="text" id="sigOption" placeholder="HDFCBANK 1750 CE" required />
+        <input type="text" id="sigOption" placeholder="NIFTY 24500 CE" required />
+      </div>
+      <div>
+        <label style="font-size:11.5px; color:var(--text-secondary);">Liquidity Swept</label>
+        <select id="sigLiquidity">
+          <option value="SSL / Asian Low">SSL / Asian Low</option>
+          <option value="BSL / Asian High">BSL / Asian High</option>
+          <option value="PDL Sweep">PDL Sweep</option>
+          <option value="PDH Sweep">PDH Sweep</option>
+          <option value="EQL / EQH Raid">EQL / EQH Raid</option>
+        </select>
+      </div>
+      <div>
+        <label style="font-size:11.5px; color:var(--text-secondary);">PD Array Entry</label>
+        <select id="sigPdArray">
+          <option value="5m FVG + MSS">5m FVG + MSS</option>
+          <option value="15m Order Block">15m Order Block</option>
+          <option value="OTE (0.62-0.79)">OTE (0.62–0.79)</option>
+          <option value="Breaker Block">Breaker Block</option>
+        </select>
       </div>
       <div>
         <label style="font-size:11.5px; color:var(--text-secondary);">Entry (₹)</label>
-        <input type="number" step="0.05" id="sigEntry" placeholder="28.50" required />
+        <input type="number" step="0.05" id="sigEntry" placeholder="85.00" required />
       </div>
       <div>
-        <label style="font-size:11.5px; color:var(--text-secondary);">SL (₹)</label>
-        <input type="number" step="0.05" id="sigSl" placeholder="21.00" required />
+        <label style="font-size:11.5px; color:var(--text-secondary);">SL (OB/Sweep) (₹)</label>
+        <input type="number" step="0.05" id="sigSl" placeholder="64.00" required />
       </div>
       <div>
         <label style="font-size:11.5px; color:var(--text-secondary);">Exit (₹)</label>
         <input type="number" step="0.05" id="sigExit" placeholder="Blank if Open" />
       </div>
       <div>
-        <label style="font-size:11.5px; color:var(--text-secondary);">TP (₹)</label>
-        <input type="number" step="0.05" id="sigTp" placeholder="39.75" required />
+        <label style="font-size:11.5px; color:var(--text-secondary);">TP (Opposing Liq) (₹)</label>
+        <input type="number" step="0.05" id="sigTp" placeholder="140.00" required />
       </div>
       <div>
-        <label style="font-size:11.5px; color:var(--text-secondary);">Entered Time</label>
+        <label style="font-size:11.5px; color:var(--text-secondary);">Killzone Time</label>
         <input type="text" id="sigEntryTime" placeholder="09:45 AM" required />
       </div>
       <div>
@@ -352,12 +390,12 @@
         <label style="font-size:11.5px; color:var(--text-secondary);">Status</label>
         <select id="sigStatus">
           <option value="OPEN">OPEN</option>
-          <option value="WIN_TP1">WIN (TP)</option>
+          <option value="WIN_TP1">WIN (BSL/SSL HIT)</option>
           <option value="LOSS_SL">LOSS (SL)</option>
         </select>
       </div>
       <div style="display:flex; align-items:flex-end;">
-        <button type="submit" class="btn btn-primary" style="width:100%;">+ Add Signal</button>
+        <button type="submit" class="btn btn-primary" style="width:100%;">+ Add ICT Setup</button>
       </div>
     </form>
   </section>
@@ -366,11 +404,39 @@
 
 <script>
 
-  const DEFAULT_TIMINGS = {
-    'SIG-101': { entryTime: '09:40 AM', exitTime: '11:15 AM', exitPrice: 41.00 },
-    'SIG-102': { entryTime: '09:50 AM', exitTime: '10:45 AM', exitPrice: 70.00 },
-    'SIG-103': { entryTime: '10:05 AM', exitTime: '10:25 AM', exitPrice: 6.20 },
-    'SIG-104': { entryTime: '09:45 AM', exitTime: 'Active', exitPrice: null }
+  const DEFAULT_ICT_META = {
+    'SIG-101': {
+      entryTime: '09:35 AM',
+      exitTime: '10:50 AM',
+      exitPrice: 41.00,
+      liquidity: 'SSL / Asian Low',
+      pdArray: '5m FVG + MSS',
+      zone: 'DISCOUNT'
+    },
+    'SIG-102': {
+      entryTime: '09:50 AM',
+      exitTime: '10:40 AM',
+      exitPrice: 70.00,
+      liquidity: 'PDL Sweep',
+      pdArray: 'OTE (0.62–0.79)',
+      zone: 'DISCOUNT'
+    },
+    'SIG-103': {
+      entryTime: '10:05 AM',
+      exitTime: '10:25 AM',
+      exitPrice: 6.20,
+      liquidity: 'BSL / Asian High',
+      pdArray: '5m FVG + MSS',
+      zone: 'PREMIUM'
+    },
+    'SIG-104': {
+      entryTime: '09:42 AM',
+      exitTime: 'Killzone Active',
+      exitPrice: null,
+      liquidity: 'EQL / PDL Raid',
+      pdArray: '15m OB + FVG',
+      zone: 'DISCOUNT'
+    }
   };
 
   const livePriceMap = {};
@@ -517,19 +583,26 @@
       const actualIdx = st.signals.length - 1 - revIdx;
       const isWin = sig.status.startsWith('WIN');
       const isOpen = sig.status === 'OPEN';
-      const fallback = DEFAULT_TIMINGS[sig.id] || {};
+      const fallback = DEFAULT_ICT_META[sig.id] || {};
 
       const entryVal = Number(sig.entry);
       const slVal = Number(sig.sl);
       const tpVal = Number(sig.tp || sig.tp1 || 0);
       const side = (sig.side || (sig.option.endsWith('PE') ? 'PE' : 'CE')).toUpperCase();
+      const rrRatio = Math.abs(entryVal - slVal) > 0
+        ? (Math.abs(tpVal - entryVal) / Math.abs(entryVal - slVal)).toFixed(1)
+        : '2.5';
+
+      const liquidityTag = sig.liquidity || fallback.liquidity || (side === 'PE' ? 'BSL / PDH Sweep' : 'SSL / PDL Sweep');
+      const pdArrayTag = sig.pdArray || fallback.pdArray || '5m FVG + MSS';
+      const zoneTag = sig.zone || fallback.zone || (side === 'PE' ? 'PREMIUM' : 'DISCOUNT');
 
       const exitVal = sig.exitPrice !== undefined && sig.exitPrice !== null && sig.exitPrice !== ''
         ? Number(sig.exitPrice)
         : (isOpen ? null : (fallback.exitPrice !== undefined ? fallback.exitPrice : (isWin ? tpVal : slVal)));
 
       if (isOpen && livePriceMap[sig.id] === undefined) {
-        livePriceMap[sig.id] = Number((entryVal + (tpVal - entryVal) * 0.32).toFixed(2));
+        livePriceMap[sig.id] = Number((entryVal + (tpVal - entryVal) * 0.34).toFixed(2));
       }
 
       const targetDisplayPrice = isOpen ? livePriceMap[sig.id] : (exitVal !== null ? exitVal : entryVal);
@@ -543,12 +616,12 @@
 
       const initPos = computeTrackPct(slVal, entryVal, tpVal, entryVal);
       const enteredTime = sig.entryTime || fallback.entryTime || '09:45 AM';
-      const exitedTime = isOpen ? 'Active' : (sig.exitTime || fallback.exitTime || '10:30 AM');
+      const exitedTime = isOpen ? 'Killzone Live' : (sig.exitTime || fallback.exitTime || '10:30 AM');
 
-      const goldBadgeText = isOpen ? 'BOOK PROFIT' : (isWin ? 'TP BOOKED' : 'SL EXITED');
+      const goldBadgeText = isOpen ? 'DISPLACEMENT ACTIVE' : (isWin ? 'BSL/SSL TARGET HIT' : 'OB SL HIT');
       const footerStatusText = isOpen
-        ? 'In profit • Trail 9 EMA'
-        : (isWin ? `Booked (${formatINR(sig.pnl, true)})` : `Stopped (${formatINR(sig.pnl, true)})`);
+        ? `FVG Filled • BE at 1R • Target ${side === 'PE' ? 'SSL' : 'BSL'}`
+        : (isWin ? `Liquidity Taken (${formatINR(sig.pnl, true)})` : `Invalidated (${formatINR(sig.pnl, true)})`);
 
       const card = document.createElement('div');
       card.className = 'card';
@@ -561,9 +634,9 @@
         <div class="sig-top-row">
           <div class="sig-badges-left">
             <span class="sig-symbol-title">${sig.symbol}</span>
-            <span class="sig-circle-tag">1O</span>
+            <span class="sig-circle-tag">${zoneTag}</span>
             <span class="tag ${side === 'PE' ? 'tag-bear' : 'tag-bull'}">${side}</span>
-            <span class="tag tag-accent">${sig.industry.split(' ')[0].toUpperCase()}</span>
+            <span class="tag tag-accent">1:${rrRatio} RR</span>
             <span class="gold-pill">${goldBadgeText}</span>
           </div>
         </div>
@@ -573,30 +646,35 @@
           <span class="sig-big-pct pos" id="sigPct-${actualIdx}">+0.00%</span>
         </div>
 
+        <div class="sig-ict-strip">
+          <span class="ict-pill">Sweep: ${liquidityTag}</span>
+          <span class="ict-pill">Entry: ${pdArrayTag}</span>
+        </div>
+
         <div class="sig-mid-split">
           <div class="sig-stats-grid">
             <div class="sig-stat-item">
-              <div class="lbl">ENTRY</div>
+              <div class="lbl">FVG / OTE ENTRY</div>
               <div class="val">₹${entryVal.toFixed(2)}</div>
             </div>
             <div class="sig-stat-item">
-              <div class="lbl">TP</div>
+              <div class="lbl">TP (${side === 'PE' ? 'SSL' : 'BSL'})</div>
               <div class="val pos">₹${tpVal.toFixed(2)}</div>
             </div>
             <div class="sig-stat-item">
-              <div class="lbl">EXIT</div>
+              <div class="lbl">LTP / EXIT</div>
               <div class="val" id="sigExitVal-${actualIdx}">${exitVal !== null ? '₹' + exitVal.toFixed(2) : '₹' + targetDisplayPrice.toFixed(2)}</div>
             </div>
             <div class="sig-stat-item">
-              <div class="lbl">ENTERED</div>
+              <div class="lbl">KILLZONE</div>
               <div class="val">${enteredTime}</div>
             </div>
             <div class="sig-stat-item">
-              <div class="lbl">SL</div>
+              <div class="lbl">SL (SWEEP/OB)</div>
               <div class="val neg">₹${slVal.toFixed(2)}</div>
             </div>
             <div class="sig-stat-item">
-              <div class="lbl">EXIT TIME</div>
+              <div class="lbl">STATUS TIME</div>
               <div class="val" style="color:${isOpen ? 'var(--bull)' : 'var(--text-primary)'};">${exitedTime}</div>
             </div>
           </div>
@@ -610,16 +688,16 @@
           <div class="pro-track-rail"
                onclick="scrubSignalTrack(event, ${actualIdx})"
                ontouchmove="scrubSignalTrack(event, ${actualIdx})"
-               title="${isOpen ? 'Touch or drag along line to move price dot' : 'Recorded Entry to Exit position'}">
+               title="${isOpen ? 'Touch or drag along line to simulate price delivery' : 'Recorded OB/SL to Liquidity Target'}">
             <span class="pro-node-dot" style="left:${initPos.slPct.toFixed(1)}%; background:#ff4d6d;"></span>
             <span class="pro-node-dot" style="left:${initPos.entryPct.toFixed(1)}%; background:#c084fc;"></span>
             <span class="pro-node-dot" style="left:${initPos.tpPct.toFixed(1)}%; background:#10b981;"></span>
             <span id="moveThumb-${actualIdx}" class="pro-live-thumb" style="left:${initPos.entryPct.toFixed(1)}%;"></span>
           </div>
           <div class="pro-track-labels">
-            <span>SL ₹${slVal.toFixed(0)}</span>
-            <span>Entry ₹${entryVal.toFixed(0)}</span>
-            <span>TP ₹${tpVal.toFixed(0)}</span>
+            <span>SL (OB) ₹${slVal.toFixed(0)}</span>
+            <span>FVG ₹${entryVal.toFixed(0)}</span>
+            <span>${side === 'PE' ? 'SSL' : 'BSL'} ₹${tpVal.toFixed(0)}</span>
           </div>
         </div>
 
@@ -631,7 +709,7 @@
             <span>${footerStatusText}</span>
           </div>
           <div class="sig-action-pills">
-            <button type="button" class="btn btn-sm" onclick="closeSignal(${actualIdx}, 'WIN_TP1')">Book TP</button>
+            <button type="button" class="btn btn-sm" onclick="closeSignal(${actualIdx}, 'WIN_TP1')">Book ${side === 'PE' ? 'SSL' : 'BSL'}</button>
             <button type="button" class="btn btn-sm" onclick="closeSignal(${actualIdx}, 'LOSS_SL')">Stop ${slVal.toFixed(0)}</button>
           </div>
         </div>
@@ -694,6 +772,8 @@
     e.preventDefault();
     const industry = document.getElementById('sigIndustry').value;
     const option = document.getElementById('sigOption').value.trim().toUpperCase();
+    const liquidity = document.getElementById('sigLiquidity').value;
+    const pdArray = document.getElementById('sigPdArray').value;
     const entry = parseFloat(document.getElementById('sigEntry').value);
     const sl = parseFloat(document.getElementById('sigSl').value);
     const exitRaw = document.getElementById('sigExit').value;
@@ -703,6 +783,8 @@
     const pnl = parseFloat(document.getElementById('sigPnl').value) || 0;
     const status = document.getElementById('sigStatus').value;
 
+    const side = option.endsWith('PE') ? 'PE' : 'CE';
+    const zone = side === 'PE' ? 'PREMIUM' : 'DISCOUNT';
     const exitPrice = exitRaw !== '' ? parseFloat(exitRaw) : (status === 'OPEN' ? null : (status.startsWith('WIN') ? tp : sl));
     const exitTime = exitTimeRaw !== '' ? exitTimeRaw : (status === 'OPEN' ? '' : getNowTimeIST());
 
@@ -718,7 +800,10 @@
       industry,
       symbol: option.split(' ')[0] || option,
       option,
-      side: option.endsWith('PE') ? 'PE' : 'CE',
+      side,
+      zone,
+      liquidity,
+      pdArray,
       entry,
       sl,
       exitPrice,
