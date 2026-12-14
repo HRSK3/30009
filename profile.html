@@ -6,7 +6,6 @@
 <title>Profile — SNIPER A+ Institutional Terminal</title>
 <style>
   body { background: #090612; color: #f8fafc; margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif; }
-
 </style>
 </head>
 <body>
@@ -34,14 +33,17 @@
         </div>
 
         <p style="font-size:12px; color:var(--text-secondary); margin-bottom:12px;">
-          Active mode is displayed in the micro-bar above every page. Enter password to unlock your FYERS live market data pulling credentials.
+          Your Cloudflare Worker URL, secret, and FYERS token stay stored in your Owner Vault. Entering your password unlocks Owner Mode and connects directly to FYERS Live Mode.
         </p>
 
         <div id="unlockFormBox">
-          <label style="font-size:11.5px; color:var(--text-secondary); font-weight:700;">Enter Access Password</label>
+          <label style="font-size:11.5px; color:var(--text-secondary); font-weight:700;">Enter Owner Password</label>
           <div style="display:flex; gap:8px; margin-top:6px;">
             <input type="password" id="profilePasswordInput" placeholder="Enter password..." onkeydown="if(event.key==='Enter') unlockProfile()" />
             <button class="btn btn-primary" onclick="unlockProfile()">Unlock</button>
+          </div>
+          <div id="savedVaultHint" style="font-size:11.5px; color:var(--bull); margin-top:8px; display:none;">
+            ✓ Saved FYERS credentials detected in Owner Vault (auto-connects on unlock)
           </div>
           <div id="unlockErrorMsg" style="color:var(--bear); font-size:12px; margin-top:8px; display:none;">
             Incorrect password. Please try again.
@@ -50,7 +52,7 @@
 
         <div id="unlockedBanner" style="display:none; margin-top:12px; padding:12px; border-radius:12px; background:var(--bull-soft); border:1px solid rgba(16,185,129,0.38);">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-            <span style="color:var(--bull); font-weight:800; font-size:13px;">✓ Pro Live Mode Unlocked</span>
+            <span style="color:var(--bull); font-weight:800; font-size:13px;">✓ Owner Pro Live Mode Active</span>
             <button class="btn btn-sm" onclick="lockBackToGuest()">Lock to Guest</button>
           </div>
         </div>
@@ -65,14 +67,14 @@
               <div style="font-size:15.5px; font-weight:800;">Live Data Credentials</div>
             </div>
           </div>
-          <span id="vaultFyersPill" class="pill-badge pill-fyers-off"><span class="dot"></span> Disconnected</span>
+          <span id="vaultFyersPill" class="pill-badge pill-fyers-off"><span class="dot"></span> Simulated</span>
         </div>
 
         <div id="vaultLockedOverlay" style="padding:20px 14px; text-align:center; background:rgba(12,8,24,0.65); border-radius:12px; border:1px dashed var(--border-glow);">
           <div style="font-size:22px; margin-bottom:6px;">🔒</div>
           <div style="font-weight:800; font-size:14px;">Credentials Locked in Guest Mode</div>
           <div style="font-size:12px; color:var(--text-secondary); margin-top:4px;">
-            Enter your password to reveal Cloudflare Worker URL, Worker Password, and FYERS Access Token.
+            Enter your password to reveal and auto-connect your saved Cloudflare Worker URL and FYERS Access Token.
           </div>
         </div>
 
@@ -87,7 +89,7 @@
               <input type="password" id="cfWorkerPass" placeholder="Password set in Cloudflare Worker" />
             </div>
             <div>
-              <label style="font-size:11.5px; color:var(--text-secondary);">FYERS API v3 Access Token (15-Day Auto Token)</label>
+              <label style="font-size:11.5px; color:var(--text-secondary);">FYERS API v3 Access Token (Auto Token)</label>
               <input type="password" id="fyersAccessToken" placeholder="Paste FYERS access_token here..." />
             </div>
             <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:4px;">
@@ -133,50 +135,80 @@
     const vaultLocked = document.getElementById('vaultLockedOverlay');
     const vaultForm = document.getElementById('vaultUnlockedForm');
     const vaultFyersPill = document.getElementById('vaultFyersPill');
+    const savedHint = document.getElementById('savedVaultHint');
+
+    const hasSavedCreds = Boolean(st.savedFyersToken || st.fyersToken || st.savedWorkerPassword || st.workerPassword || st.savedWorkerUrl);
 
     if (st.isUnlocked) {
       modePill.className = 'pill-badge pill-pro';
-      modePill.innerHTML = '<span class="dot pulse"></span> PRO LIVE';
-      modeText.textContent = 'Pro Live Mode';
+      modePill.innerHTML = '<span class="dot pulse"></span> OWNER PRO LIVE';
+      modeText.textContent = 'Owner Pro Live Mode';
       unlockForm.style.display = 'none';
       unlockedBanner.style.display = 'block';
       vaultLocked.style.display = 'none';
       vaultForm.style.display = 'block';
 
-      document.getElementById('cfWorkerUrl').value = st.workerUrl || '';
-      document.getElementById('cfWorkerPass').value = st.workerPassword || '';
-      document.getElementById('fyersAccessToken').value = st.fyersToken || '';
+      document.getElementById('cfWorkerUrl').value = st.workerUrl || st.savedWorkerUrl || '';
+      document.getElementById('cfWorkerPass').value = st.workerPassword || st.savedWorkerPassword || '';
+      document.getElementById('fyersAccessToken').value = st.fyersToken || st.savedFyersToken || '';
     } else {
       modePill.className = 'pill-badge pill-guest';
       modePill.innerHTML = '<span class="dot"></span> GUEST';
-      modeText.textContent = 'Guest Mode';
+      modeText.textContent = 'Guest Mode (Simulated Prices)';
       unlockForm.style.display = 'block';
       unlockedBanner.style.display = 'none';
       vaultLocked.style.display = 'block';
       vaultForm.style.display = 'none';
+      if (savedHint) savedHint.style.display = hasSavedCreds ? 'block' : 'none';
     }
 
     if (st.isUnlocked && st.fyersConnected) {
       vaultFyersPill.className = 'pill-badge pill-fyers-on';
-      vaultFyersPill.innerHTML = '<span class="dot pulse"></span> Connected';
+      vaultFyersPill.innerHTML = '<span class="dot pulse"></span> Live API Connected';
     } else {
       vaultFyersPill.className = 'pill-badge pill-fyers-off';
-      vaultFyersPill.innerHTML = '<span class="dot"></span> Disconnected';
+      vaultFyersPill.innerHTML = '<span class="dot"></span> Simulated';
     }
 
     document.getElementById('customBgInput').value = st.customBgUrl || '';
   }
 
-  function unlockProfile() {
+  async function unlockProfile() {
     const val = document.getElementById('profilePasswordInput').value.trim();
     const err = document.getElementById('unlockErrorMsg');
-    if (val === 'hrsk') {
+    const st = getState();
+    const validPass = st.savedOwnerPassword || 'hrsk';
+
+    if (val === validPass) {
       err.style.display = 'none';
       document.getElementById('profilePasswordInput').value = '';
-      const st = getState();
+
+      st.savedOwnerPassword = validPass;
       st.isUnlocked = true;
+
+      /* RESTORE SAVED API CREDENTIALS & AUTO-CONNECT DIRECTLY TO FYERS LIVE MODE */
+      st.workerUrl = st.savedWorkerUrl || st.workerUrl || 'https://stranger-fyers.workers.dev';
+      st.workerPassword = st.savedWorkerPassword || st.workerPassword || '';
+      st.fyersToken = st.savedFyersToken || st.fyersToken || '';
+
+      if (st.fyersToken || st.workerPassword || st.workerUrl) {
+        st.fyersConnected = true;
+      }
+
       saveState(st);
       renderProfile();
+
+      const note = document.getElementById('fyersStatusNote');
+      if (st.fyersConnected && note) {
+        note.style.color = 'var(--bull)';
+        note.textContent = '✓ Auto-connected using saved Owner Vault credentials. Pulling live FYERS prices...';
+        if (typeof window.fetchFyersLiveQuotes === 'function') {
+          const quotes = await window.fetchFyersLiveQuotes();
+          if (quotes) {
+            note.textContent = '✓ Live FYERS Quotes active across Dashboard, Industries & Signals!';
+          }
+        }
+      }
     } else {
       err.style.display = 'block';
     }
@@ -184,7 +216,12 @@
 
   function lockBackToGuest() {
     const st = getState();
+    /* KEEP SAVED CREDENTIALS INTACT IN STORAGE FOR NEXT UNLOCK */
+    if (st.workerUrl) st.savedWorkerUrl = st.workerUrl;
+    if (st.workerPassword) st.savedWorkerPassword = st.workerPassword;
+    if (st.fyersToken) st.savedFyersToken = st.fyersToken;
     st.isUnlocked = false;
+    st.fyersConnected = false;
     saveState(st);
     renderProfile();
   }
@@ -195,9 +232,9 @@
     const token = document.getElementById('fyersAccessToken').value.trim();
     const note = document.getElementById('fyersStatusNote');
 
-    if (!url || (!token && !pass)) {
+    if (!url && !token) {
       note.style.color = 'var(--bear)';
-      note.textContent = 'Please enter your Cloudflare Worker URL and Access Token / Password.';
+      note.textContent = 'Please enter your Cloudflare Worker URL or FYERS Access Token.';
       return;
     }
 
@@ -205,25 +242,25 @@
     st.workerUrl = url;
     st.workerPassword = pass;
     st.fyersToken = token;
+    st.savedWorkerUrl = url;
+    st.savedWorkerPassword = pass;
+    st.savedFyersToken = token;
     st.fyersConnected = true;
     saveState(st);
     renderProfile();
 
     note.style.color = 'var(--bull)';
-    note.textContent = 'Credentials saved & FYERS Live Indicator set to Connected across all 4 pages.';
+    note.textContent = 'Credentials saved to Owner Vault & FYERS Live Mode activated across all pages...';
 
-    try {
-      const res = await fetch(url, {
-        method: 'GET',
-        headers: {
-          'Authorization': token ? `Bearer ${token}` : '',
-          'X-Worker-Password': pass || ''
-        }
-      });
-      if (res.ok) {
-        note.textContent = 'Live Cloudflare Worker verified (HTTP 200) — FYERS Connected!';
+    if (typeof window.fetchFyersLiveQuotes === 'function') {
+      const quotes = await window.fetchFyersLiveQuotes();
+      if (quotes) {
+        note.textContent = '✓ Verified Live FYERS Feed — Real-time prices active across all 4 pages!';
+      } else {
+        note.style.color = 'var(--warn)';
+        note.textContent = 'Saved & Connected. Waiting for worker/API quote response (check token expiry if prices stay static).';
       }
-    } catch (e) {}
+    }
   }
 
   function disconnectFyersLive() {
@@ -233,7 +270,7 @@
     renderProfile();
     const note = document.getElementById('fyersStatusNote');
     note.style.color = 'var(--warn)';
-    note.textContent = 'FYERS live feed disconnected.';
+    note.textContent = 'FYERS live feed paused (saved credentials kept in vault).';
   }
 
   function saveCustomBg() {
