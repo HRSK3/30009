@@ -198,6 +198,26 @@
     }
   }
 
+  function getSignalEffectivePnl(sig) {
+    if (sig.status !== 'OPEN' && sig.exitPrice !== null && sig.exitPrice !== undefined) {
+      return Number(sig.pnl) || 0;
+    }
+    const sym = sig.symbol || (sig.option ? sig.option.split(' ')[0] : '');
+    const lot = Number(sig.lotSize) || 500;
+    const entry = Number(sig.entry) || 10;
+    let chp = 0;
+    if (typeof window.getLiveQuote === 'function') {
+      const q = window.getLiveQuote(sym);
+      if (q && Number.isFinite(Number(q.chp))) {
+        chp = Number(q.chp);
+      }
+    }
+    const signedMove = sig.side === 'PE' ? -chp : chp;
+    const pnlPct = signedMove * 2.8;
+    const currentOptPx = Math.max(0.5, Number((entry * (1 + pnlPct / 100)).toFixed(2)));
+    return Math.round((currentOptPx - entry) * lot);
+  }
+
   function updateIndexCards() {
     const map = [
       { sym: 'NIFTY', pxId: 'idxNiftyPx', chgId: 'idxNiftyChg', fallback: 25858.15, fChg: -0.25 },
@@ -231,7 +251,7 @@
       if (!byDate[d]) {
         byDate[d] = { date: d, pnl: 0, wins: 0, losses: 0, sources: [] };
       }
-      const p = Number(sig.pnl) || 0;
+      const p = getSignalEffectivePnl(sig);
       byDate[d].pnl += p;
       if (sig.status && sig.status !== 'OPEN') {
         if (p >= 0) byDate[d].wins += 1;
