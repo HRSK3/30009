@@ -6,7 +6,6 @@
 <title>Industries — SNIPER A+ Institutional Terminal</title>
 <style>
   body { background: #090612; color: #f8fafc; margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif; }
-
 </style>
 </head>
 <body>
@@ -35,11 +34,11 @@
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
           <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
         </svg>
-        <span>8 Core Industries • Live Feed</span>
+        <span>8 Core Industries • <span id="feedSourceLabel">Guest Simulated</span></span>
       </div>
       <div style="display:flex; gap:6px; align-items:center;">
-        <span id="liveTickStatusPill" class="pill-badge pill-pro">
-          <span class="dot pulse"></span> LIVE ON
+        <span id="liveTickStatusPill" class="pill-badge pill-guest">
+          <span class="dot"></span> SIMULATED
         </span>
         <button class="btn btn-sm" id="toggleTickBtn" onclick="toggleLiveTick()">Pause</button>
       </div>
@@ -57,104 +56,112 @@
       id: 'banking',
       name: 'Banking',
       index: 'NIFTY BANK',
+      fyersIndex: 'NSE:NIFTYBANK-INDEX',
       changePct: 1.48,
       prevChangePct: 1.48,
       adx: 31.4,
       stocks: [
-        { rank: '#1 Liquidity', symbol: 'HDFCBANK', ltp: 1742.50, prevLtp: 1742.50, chgPct: 1.65, orbHigh: 1734.00, orbLow: 1718.00, vwap: 'Above VWAP', adx: 32.1, strike: '1750 CE', setupReady: true },
-        { rank: '#2 Liquidity', symbol: 'ICICIBANK', ltp: 1326.80, prevLtp: 1326.80, chgPct: 1.52, orbHigh: 1319.50, orbLow: 1306.00, vwap: 'Above VWAP', adx: 30.8, strike: '1330 CE', setupReady: true },
-        { rank: '#3 Liquidity', symbol: 'SBIN', ltp: 864.20, prevLtp: 864.20, chgPct: 1.10, orbHigh: 861.00, orbLow: 852.40, vwap: 'Above VWAP', adx: 27.4, strike: '870 CE', setupReady: false }
+        { rank: '#1 Liquidity', symbol: 'HDFCBANK', ltp: 1742.50, prevLtp: 1742.50, chgPct: 1.65, orbHigh: 1734.00, orbLow: 1718.00, vwap: 'Discount FVG + MSS', adx: 32.1, strike: '1750 CE', setupReady: true },
+        { rank: '#2 Liquidity', symbol: 'ICICIBANK', ltp: 1326.80, prevLtp: 1326.80, chgPct: 1.52, orbHigh: 1319.50, orbLow: 1306.00, vwap: 'SSL Sweep + OB', adx: 30.8, strike: '1330 CE', setupReady: true },
+        { rank: '#3 Liquidity', symbol: 'SBIN', ltp: 864.20, prevLtp: 864.20, chgPct: 1.10, orbHigh: 861.00, orbLow: 852.40, vwap: 'Discount OTE', adx: 27.4, strike: '870 CE', setupReady: false }
       ]
     },
     {
       id: 'auto',
       name: 'Auto & EV',
       index: 'NIFTY AUTO',
+      fyersIndex: 'NSE:NIFTYAUTO-INDEX',
       changePct: 1.31,
       prevChangePct: 1.31,
       adx: 29.6,
       stocks: [
-        { rank: '#1 Liquidity', symbol: 'M&M', ltp: 3068.00, prevLtp: 3068.00, chgPct: 1.84, orbHigh: 3048.00, orbLow: 3015.00, vwap: 'Above VWAP', adx: 33.0, strike: '3080 CE', setupReady: true },
-        { rank: '#2 Liquidity', symbol: 'MARUTI', ltp: 11420.00, prevLtp: 11420.00, chgPct: 1.18, orbHigh: 11365.00, orbLow: 11280.00, vwap: 'Above VWAP', adx: 28.2, strike: '11500 CE', setupReady: true },
-        { rank: '#3 Liquidity', symbol: 'BAJAJ-AUTO', ltp: 9185.00, prevLtp: 9185.00, chgPct: 0.82, orbHigh: 9160.00, orbLow: 9090.00, vwap: 'Above VWAP', adx: 24.5, strike: '9200 CE', setupReady: false }
+        { rank: '#1 Liquidity', symbol: 'M&M', ltp: 3068.00, prevLtp: 3068.00, chgPct: 1.84, orbHigh: 3048.00, orbLow: 3015.00, vwap: 'PDL Sweep + FVG', adx: 33.0, strike: '3080 CE', setupReady: true },
+        { rank: '#2 Liquidity', symbol: 'MARUTI', ltp: 11420.00, prevLtp: 11420.00, chgPct: 1.18, orbHigh: 11365.00, orbLow: 11280.00, vwap: 'Discount MSS', adx: 28.2, strike: '11500 CE', setupReady: true },
+        { rank: '#3 Liquidity', symbol: 'BAJAJ-AUTO', ltp: 9185.00, prevLtp: 9185.00, chgPct: 0.82, orbHigh: 9160.00, orbLow: 9090.00, vwap: 'Equilibrium', adx: 24.5, strike: '9200 CE', setupReady: false }
       ]
     },
     {
       id: 'defence',
       name: 'Defence & Infra',
       index: 'NIFTY INFRA',
+      fyersIndex: 'NSE:NIFTYINFRA-INDEX',
       changePct: -1.19,
       prevChangePct: -1.19,
       adx: 28.9,
       stocks: [
-        { rank: '#1 Liquidity', symbol: 'BEL', ltp: 307.40, prevLtp: 307.40, chgPct: -1.62, orbHigh: 313.20, orbLow: 309.50, vwap: 'Below VWAP', adx: 30.2, strike: '305 PE', setupReady: true },
-        { rank: '#2 Liquidity', symbol: 'HAL', ltp: 4412.00, prevLtp: 4412.00, chgPct: -1.34, orbHigh: 4475.00, orbLow: 4430.00, vwap: 'Below VWAP', adx: 27.9, strike: '4400 PE', setupReady: true },
-        { rank: '#3 Liquidity', symbol: 'LT', ltp: 3685.00, prevLtp: 3685.00, chgPct: -0.75, orbHigh: 3715.00, orbLow: 3690.00, vwap: 'Below VWAP', adx: 23.1, strike: '3660 PE', setupReady: false }
+        { rank: '#1 Liquidity', symbol: 'BEL', ltp: 307.40, prevLtp: 307.40, chgPct: -1.62, orbHigh: 313.20, orbLow: 309.50, vwap: 'Premium BSL Raid', adx: 30.2, strike: '305 PE', setupReady: true },
+        { rank: '#2 Liquidity', symbol: 'HAL', ltp: 4412.00, prevLtp: 4412.00, chgPct: -1.34, orbHigh: 4475.00, orbLow: 4430.00, vwap: 'Bearish OB + FVG', adx: 27.9, strike: '4400 PE', setupReady: true },
+        { rank: '#3 Liquidity', symbol: 'LT', ltp: 3685.00, prevLtp: 3685.00, chgPct: -0.75, orbHigh: 3715.00, orbLow: 3690.00, vwap: 'Premium OTE', adx: 23.1, strike: '3660 PE', setupReady: false }
       ]
     },
     {
       id: 'it',
       name: 'IT Services',
       index: 'NIFTY IT',
+      fyersIndex: 'NSE:NIFTYIT-INDEX',
       changePct: 0.94,
       prevChangePct: 0.94,
       adx: 26.8,
       stocks: [
-        { rank: '#1 Liquidity', symbol: 'INFY', ltp: 1928.40, prevLtp: 1928.40, chgPct: 1.25, orbHigh: 1918.00, orbLow: 1901.00, vwap: 'Above VWAP', adx: 28.7, strike: '1940 CE', setupReady: true },
-        { rank: '#2 Liquidity', symbol: 'TCS', ltp: 4185.00, prevLtp: 4185.00, chgPct: 0.88, orbHigh: 4168.00, orbLow: 4135.00, vwap: 'Above VWAP', adx: 25.6, strike: '4200 CE', setupReady: false },
-        { rank: '#3 Liquidity', symbol: 'HCLTECH', ltp: 1864.00, prevLtp: 1864.00, chgPct: 0.71, orbHigh: 1858.00, orbLow: 1842.00, vwap: 'Above VWAP', adx: 24.0, strike: '1880 CE', setupReady: false }
+        { rank: '#1 Liquidity', symbol: 'INFY', ltp: 1928.40, prevLtp: 1928.40, chgPct: 1.25, orbHigh: 1918.00, orbLow: 1901.00, vwap: 'Asian Low Sweep', adx: 28.7, strike: '1940 CE', setupReady: true },
+        { rank: '#2 Liquidity', symbol: 'TCS', ltp: 4185.00, prevLtp: 4185.00, chgPct: 0.88, orbHigh: 4168.00, orbLow: 4135.00, vwap: 'Discount FVG', adx: 25.6, strike: '4200 CE', setupReady: false },
+        { rank: '#3 Liquidity', symbol: 'HCLTECH', ltp: 1864.00, prevLtp: 1864.00, chgPct: 0.71, orbHigh: 1858.00, orbLow: 1842.00, vwap: 'Equilibrium', adx: 24.0, strike: '1880 CE', setupReady: false }
       ]
     },
     {
       id: 'metals',
       name: 'Metals & Mining',
       index: 'NIFTY METAL',
+      fyersIndex: 'NSE:NIFTYMETAL-INDEX',
       changePct: -0.78,
       prevChangePct: -0.78,
       adx: 25.4,
       stocks: [
-        { rank: '#1 Liquidity', symbol: 'TATASTEEL', ltp: 148.60, prevLtp: 148.60, chgPct: -1.05, orbHigh: 151.10, orbLow: 149.40, vwap: 'Below VWAP', adx: 26.9, strike: '147 PE', setupReady: false },
-        { rank: '#2 Liquidity', symbol: 'HINDALCO', ltp: 654.20, prevLtp: 654.20, chgPct: -0.84, orbHigh: 662.00, orbLow: 656.50, vwap: 'Below VWAP', adx: 25.1, strike: '650 PE', setupReady: false },
-        { rank: '#3 Liquidity', symbol: 'VEDL', ltp: 468.90, prevLtp: 468.90, chgPct: -0.52, orbHigh: 474.00, orbLow: 469.80, vwap: 'Below VWAP', adx: 22.8, strike: '465 PE', setupReady: false }
+        { rank: '#1 Liquidity', symbol: 'TATASTEEL', ltp: 148.60, prevLtp: 148.60, chgPct: -1.05, orbHigh: 151.10, orbLow: 149.40, vwap: 'Premium FVG', adx: 26.9, strike: '147 PE', setupReady: false },
+        { rank: '#2 Liquidity', symbol: 'HINDALCO', ltp: 654.20, prevLtp: 654.20, chgPct: -0.84, orbHigh: 662.00, orbLow: 656.50, vwap: 'PDH Rejection', adx: 25.1, strike: '650 PE', setupReady: false },
+        { rank: '#3 Liquidity', symbol: 'VEDL', ltp: 468.90, prevLtp: 468.90, chgPct: -0.52, orbHigh: 474.00, orbLow: 469.80, vwap: 'Equilibrium', adx: 22.8, strike: '465 PE', setupReady: false }
       ]
     },
     {
       id: 'energy',
       name: 'Oil & Power',
       index: 'NIFTY ENERGY',
+      fyersIndex: 'NSE:NIFTYENERGY-INDEX',
       changePct: 0.42,
       prevChangePct: 0.42,
       adx: 19.8,
       stocks: [
-        { rank: '#1 Liquidity', symbol: 'RELIANCE', ltp: 1312.00, prevLtp: 1312.00, chgPct: 0.48, orbHigh: 1316.00, orbLow: 1304.00, vwap: 'Inside ORB', adx: 19.2, strike: '1320 CE', setupReady: false },
-        { rank: '#2 Liquidity', symbol: 'TATAPOWER', ltp: 418.50, prevLtp: 418.50, chgPct: 0.39, orbHigh: 421.00, orbLow: 415.20, vwap: 'Inside ORB', adx: 20.1, strike: '420 CE', setupReady: false },
-        { rank: '#3 Liquidity', symbol: 'NTPC', ltp: 364.80, prevLtp: 364.80, chgPct: 0.31, orbHigh: 367.00, orbLow: 362.50, vwap: 'Inside ORB', adx: 18.7, strike: '370 CE', setupReady: false }
+        { rank: '#1 Liquidity', symbol: 'RELIANCE', ltp: 1312.00, prevLtp: 1312.00, chgPct: 0.48, orbHigh: 1316.00, orbLow: 1304.00, vwap: 'Range Bound', adx: 19.2, strike: '1320 CE', setupReady: false },
+        { rank: '#2 Liquidity', symbol: 'TATAPOWER', ltp: 418.50, prevLtp: 418.50, chgPct: 0.39, orbHigh: 421.00, orbLow: 415.20, vwap: 'Range Bound', adx: 20.1, strike: '420 CE', setupReady: false },
+        { rank: '#3 Liquidity', symbol: 'NTPC', ltp: 364.80, prevLtp: 364.80, chgPct: 0.31, orbHigh: 367.00, orbLow: 362.50, vwap: 'Range Bound', adx: 18.7, strike: '370 CE', setupReady: false }
       ]
     },
     {
       id: 'pharma',
       name: 'Pharma',
       index: 'NIFTY PHARMA',
+      fyersIndex: 'NSE:NIFTYPHARMA-INDEX',
       changePct: 0.28,
       prevChangePct: 0.28,
       adx: 18.4,
       stocks: [
-        { rank: '#1 Liquidity', symbol: 'SUNPHARMA', ltp: 1812.00, prevLtp: 1812.00, chgPct: 0.34, orbHigh: 1818.00, orbLow: 1802.00, vwap: 'Inside ORB', adx: 18.9, strike: '1820 CE', setupReady: false },
-        { rank: '#2 Liquidity', symbol: 'CIPLA', ltp: 1495.00, prevLtp: 1495.00, chgPct: 0.22, orbHigh: 1502.00, orbLow: 1488.00, vwap: 'Inside ORB', adx: 17.6, strike: '1500 CE', setupReady: false },
-        { rank: '#3 Liquidity', symbol: 'DRREDDY', ltp: 1248.00, prevLtp: 1248.00, chgPct: 0.19, orbHigh: 1255.00, orbLow: 1241.00, vwap: 'Inside ORB', adx: 18.1, strike: '1260 CE', setupReady: false }
+        { rank: '#1 Liquidity', symbol: 'SUNPHARMA', ltp: 1812.00, prevLtp: 1812.00, chgPct: 0.34, orbHigh: 1818.00, orbLow: 1802.00, vwap: 'Consolidation', adx: 18.9, strike: '1820 CE', setupReady: false },
+        { rank: '#2 Liquidity', symbol: 'CIPLA', ltp: 1495.00, prevLtp: 1495.00, chgPct: 0.22, orbHigh: 1502.00, orbLow: 1488.00, vwap: 'Consolidation', adx: 17.6, strike: '1500 CE', setupReady: false },
+        { rank: '#3 Liquidity', symbol: 'DRREDDY', ltp: 1248.00, prevLtp: 1248.00, chgPct: 0.19, orbHigh: 1255.00, orbLow: 1241.00, vwap: 'Consolidation', adx: 18.1, strike: '1260 CE', setupReady: false }
       ]
     },
     {
       id: 'fmcg',
       name: 'FMCG',
       index: 'NIFTY FMCG',
+      fyersIndex: 'NSE:NIFTYFMCG-INDEX',
       changePct: -0.18,
       prevChangePct: -0.18,
       adx: 16.9,
       stocks: [
-        { rank: '#1 Liquidity', symbol: 'ITC', ltp: 472.40, prevLtp: 472.40, chgPct: -0.21, orbHigh: 475.00, orbLow: 471.20, vwap: 'Inside ORB', adx: 16.4, strike: '470 PE', setupReady: false },
-        { rank: '#2 Liquidity', symbol: 'HINDUNILVR', ltp: 2418.00, prevLtp: 2418.00, chgPct: -0.15, orbHigh: 2430.00, orbLow: 2410.00, vwap: 'Inside ORB', adx: 17.2, strike: '2400 PE', setupReady: false },
-        { rank: '#3 Liquidity', symbol: 'ETERNAL', ltp: 284.50, prevLtp: 284.50, chgPct: 0.12, orbHigh: 287.00, orbLow: 281.50, vwap: 'Inside ORB', adx: 20.5, strike: '290 CE', setupReady: false }
+        { rank: '#1 Liquidity', symbol: 'ITC', ltp: 472.40, prevLtp: 472.40, chgPct: -0.21, orbHigh: 475.00, orbLow: 471.20, vwap: 'Consolidation', adx: 16.4, strike: '470 PE', setupReady: false },
+        { rank: '#2 Liquidity', symbol: 'HINDUNILVR', ltp: 2418.00, prevLtp: 2418.00, chgPct: -0.15, orbHigh: 2430.00, orbLow: 2410.00, vwap: 'Consolidation', adx: 17.2, strike: '2400 PE', setupReady: false },
+        { rank: '#3 Liquidity', symbol: 'ETERNAL', ltp: 284.50, prevLtp: 284.50, chgPct: 0.12, orbHigh: 287.00, orbLow: 281.50, vwap: 'Consolidation', adx: 20.5, strike: '290 CE', setupReady: false }
       ]
     }
   ];
@@ -162,13 +169,102 @@
   let selectedIndustryId = 'banking';
   let liveTickEnabled = true;
 
+  function getAllTrackedFyersSymbols() {
+    const syms = [];
+    INDUSTRIES_DATA.forEach(ind => {
+      if (ind.fyersIndex) syms.push(ind.fyersIndex);
+      ind.stocks.forEach(st => syms.push(window.toFyersSymbol(st.symbol)));
+    });
+    return syms;
+  }
+
+  function applyRealFyersQuotesToIndustries() {
+    if (!window.isFyersLiveActive || !window.isFyersLiveActive()) return false;
+    let updatedAny = false;
+
+    INDUSTRIES_DATA.forEach(ind => {
+      const idxQuote = window.getLiveQuote(ind.fyersIndex);
+      if (idxQuote && typeof idxQuote.chp === 'number') {
+        ind.prevChangePct = ind.changePct;
+        ind.changePct = Number(idxQuote.chp.toFixed(2));
+        updatedAny = true;
+      }
+
+      let stockChgSum = 0;
+      let stockCount = 0;
+
+      ind.stocks.forEach(st => {
+        const q = window.getLiveQuote(st.symbol);
+        if (q && q.ltp > 0) {
+          st.prevLtp = st.ltp;
+          st.ltp = Number(q.ltp.toFixed(2));
+          st.chgPct = Number(q.chp.toFixed(2));
+          stockChgSum += st.chgPct;
+          stockCount += 1;
+          updatedAny = true;
+        }
+      });
+
+      /* If sector index quote wasn't returned, compute live sector % from its top liquid stocks */
+      if (!idxQuote && stockCount > 0) {
+        ind.prevChangePct = ind.changePct;
+        ind.changePct = Number((stockChgSum / stockCount).toFixed(2));
+      }
+    });
+
+    return updatedAny;
+  }
+
+  function updateFeedBadges() {
+    const pill = document.getElementById('liveTickStatusPill');
+    const lbl = document.getElementById('feedSourceLabel');
+    const isLive = window.isFyersLiveActive && window.isFyersLiveActive();
+
+    if (!liveTickEnabled) {
+      if (pill) {
+        pill.className = 'pill-badge pill-guest';
+        pill.innerHTML = '<span class="dot"></span> PAUSED';
+      }
+      return;
+    }
+
+    if (isLive) {
+      if (lbl) lbl.textContent = 'FYERS Real-Time API';
+      if (pill) {
+        pill.className = 'pill-badge pill-fyers-on';
+        pill.innerHTML = '<span class="dot pulse"></span> FYERS LIVE';
+      }
+    } else {
+      if (lbl) lbl.textContent = 'Guest Simulated';
+      if (pill) {
+        pill.className = 'pill-badge pill-guest';
+        pill.innerHTML = '<span class="dot"></span> SIMULATED';
+      }
+    }
+  }
+
   function getRankedIndustries() {
     return [...INDUSTRIES_DATA].sort((a, b) => Math.abs(b.changePct) - Math.abs(a.changePct));
   }
 
-  function simulateLiveMarketTick() {
+  async function refreshMarketCycle() {
+    updateFeedBadges();
     if (!liveTickEnabled) return;
 
+    /* 1. IF FYERS IS CONNECTED: PULL REAL PRICES AND NEVER RUN RANDOM SIMULATION */
+    if (window.isFyersLiveActive && window.isFyersLiveActive()) {
+      await window.fetchFyersLiveQuotes(getAllTrackedFyersSymbols());
+      applyRealFyersQuotesToIndustries();
+      renderIndustries(true);
+      if (selectedIndustryId) {
+        const ranked = getRankedIndustries();
+        const idx = ranked.findIndex(x => x.id === selectedIndustryId);
+        if (idx !== -1) openIndustryDetail(ranked[idx], idx + 1, false, true);
+      }
+      return;
+    }
+
+    /* 2. ONLY IN GUEST MODE: RUN SIMULATED TICKS */
     INDUSTRIES_DATA.forEach(ind => {
       ind.prevChangePct = ind.changePct;
       const deltaPct = (Math.random() - 0.47) * 0.09;
@@ -269,7 +365,7 @@
       box.innerHTML = `
         <div style="display:flex; justify-content:space-between; align-items:center;">
           <span class="tag tag-accent">${st.rank}</span>
-          ${st.setupReady ? '<span class="gold-pill">A+ READY</span>' : '<span class="tag tag-warn">MONITOR</span>'}
+          ${st.setupReady ? '<span class="gold-pill">ICT A+ READY</span>' : '<span class="tag tag-warn">MONITOR</span>'}
         </div>
         <div style="display:flex; justify-content:space-between; align-items:baseline; margin-top:10px; gap:8px;">
           <h4 style="font-size:18px; font-weight:900;">${st.symbol}</h4>
@@ -278,8 +374,8 @@
           </span>
         </div>
         <div style="font-size:12px; color:var(--text-secondary); margin-top:8px; display:grid; gap:4px;">
-          <div>15m ORB: <strong>${st.orbLow.toFixed(2)} – ${st.orbHigh.toFixed(2)}</strong></div>
-          <div>Structure: <strong>${st.vwap}</strong> • ADX: <strong>${st.adx}</strong></div>
+          <div>Liquidity Pool: <strong>${st.orbLow.toFixed(2)} – ${st.orbHigh.toFixed(2)}</strong></div>
+          <div>ICT Structure: <strong>${st.vwap}</strong> • ADX: <strong>${st.adx}</strong></div>
           <div>1 OTM Contract: <strong>${st.symbol} ${st.strike}</strong></div>
         </div>
         <div style="margin-top:12px;">
@@ -303,24 +399,29 @@
 
   function toggleLiveTick() {
     liveTickEnabled = !liveTickEnabled;
-    const pill = document.getElementById('liveTickStatusPill');
     const btn = document.getElementById('toggleTickBtn');
-    if (liveTickEnabled) {
-      pill.className = 'pill-badge pill-pro';
-      pill.innerHTML = '<span class="dot pulse"></span> LIVE ON';
-      btn.textContent = 'Pause';
-    } else {
-      pill.className = 'pill-badge pill-guest';
-      pill.innerHTML = '<span class="dot"></span> PAUSED';
-      btn.textContent = 'Resume';
-    }
+    btn.textContent = liveTickEnabled ? 'Pause' : 'Resume';
+    updateFeedBadges();
   }
 
+  window.addEventListener('fyersQuotesUpdated', () => {
+    if (applyRealFyersQuotesToIndustries()) {
+      renderIndustries(true);
+      if (selectedIndustryId) {
+        const ranked = getRankedIndustries();
+        const idx = ranked.findIndex(x => x.id === selectedIndustryId);
+        if (idx !== -1) openIndustryDetail(ranked[idx], idx + 1, false, true);
+      }
+    }
+  });
+
   window.onCommonReady = function() {
+    updateFeedBadges();
     renderIndustries(false);
     const ranked = getRankedIndustries();
     openIndustryDetail(ranked[0], 1, false, false);
-    setInterval(simulateLiveMarketTick, 1600);
+    refreshMarketCycle();
+    setInterval(refreshMarketCycle, 2200);
   };
 
 </script>
