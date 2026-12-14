@@ -7,12 +7,12 @@
   <style>
     .top3-kpi-grid {
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 12px;
       margin-bottom: 16px;
     }
-    @media (max-width: 900px) {
-      .top3-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    @media (max-width: 640px) {
+      .top3-kpi-grid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
     }
     .live-trade-card {
       background: var(--card-radial);
@@ -105,11 +105,51 @@
     @media (max-width: 800px) {
       .entry-strip-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
+    .below-dot-bar {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .manual-dot-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--bg-surface-solid);
+      border: 1px solid var(--border-color);
+      color: var(--text-secondary);
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .manual-dot-btn:hover,
+    .manual-dot-btn.open {
+      border-color: var(--border-glow);
+      color: var(--text-primary);
+      background: var(--accent-soft);
+    }
+    .manual-dot-btn .mini-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 8px var(--accent);
+    }
+    #top3EntryBox {
+      display: none;
+    }
+    #top3EntryBox.open {
+      display: block;
+    }
   </style>
 </head>
 <body>
 
 <div id="pageContent">
+  <!-- TOP 2 KPI CARDS ONLY (DIRECTION RULE & STOCK ZONE REMOVED) -->
   <div class="top3-kpi-grid">
     <div class="card">
       <div class="card-label">Top 3 Signals Today</div>
@@ -119,27 +159,37 @@
     <div class="card">
       <div class="card-label">Live Top-3 P&L</div>
       <div class="card-value" id="sigLivePnl">₹0.00</div>
-      <div class="card-foot" id="sigLivePnlSub">Strict Direction Verified</div>
-    </div>
-    <div class="card">
-      <div class="card-label">Direction Rule</div>
-      <div class="card-value" style="font-size:16px; color:var(--bull);">STRICT CE / PE</div>
-      <div class="card-foot">CE ↑ Up Only • PE ↓ Down Only</div>
-    </div>
-    <div class="card">
-      <div class="card-label">Stock Zone & Setup Info</div>
-      <div class="card-value" style="font-size:16px; color:var(--accent);"><a href="info.html" style="color:var(--accent); text-decoration:none;">Open Info Page →</a></div>
-      <div class="card-foot">Premium/Discount Ranges & FVG</div>
+      <div class="card-foot" id="sigLivePnlSub">Live Stock &amp; Option Tracking</div>
     </div>
   </div>
 
-  <!-- COMPACT SIGNAL ENTRY BAR (MAX 3 PER DAY) -->
+  <!-- TOP 3 SIGNALS OF THE DAY -->
+  <div class="section-shell">
+    <div class="section-shell-head">
+      <div class="section-shell-title">
+        <span>🏆 Top 3 Signals of the Day (Live P&amp;L + Entry/Exit + Range)</span>
+      </div>
+      <span class="tag tag-bull" id="liveTickStatus">LIVE STREAMING</span>
+    </div>
+
+    <div id="top3ListContainer"></div>
+  </div>
+
+  <!-- SMALL DOT TOGGLE BELOW SIGNALS BOX TO OPEN MANUAL ENTRY -->
+  <div class="below-dot-bar">
+    <button type="button" id="manualDotBtn" class="manual-dot-btn" onclick="toggleManualSignalBox()" aria-expanded="false" aria-controls="top3EntryBox">
+      <span class="mini-dot"></span>
+      <span id="manualDotLabel">Add Signal</span>
+    </button>
+  </div>
+
+  <!-- COLLAPSIBLE MANUAL SIGNAL ENTRY BOX (HIDDEN UNTIL DOT IS CLICKED) -->
   <div class="section-shell" id="top3EntryBox">
     <div class="section-shell-head">
       <div class="section-shell-title">
-        <span>⚡ Add Signal to Top 3 (Strict Direction)</span>
+        <span>⚡ Manual Signal Entry (Top 3 Max)</span>
       </div>
-      <span class="tag tag-accent" id="dirRuleHint">CE = Bullish Move Only • PE = Bearish Move Only</span>
+      <button type="button" class="btn btn-sm" onclick="toggleManualSignalBox(false)">Hide</button>
     </div>
 
     <div class="entry-strip-grid">
@@ -151,16 +201,16 @@
           <option value="SBIN">SBIN (Lot 750 • 1:2.0 RR)</option>
           <option value="AXISBANK">AXISBANK (Lot 625 • 1:2.0 RR)</option>
           <option value="RELIANCE">RELIANCE (Lot 500 • 1:2.0 RR)</option>
-          <option value="M&M">M&M (Lot 175 • 1:2.5 RR)</option>
+          <option value="M&M">M&amp;M (Lot 175 • 1:2.5 RR)</option>
           <option value="BEL">BEL (Lot 1425 • 1:1.5 RR)</option>
         </select>
       </div>
 
       <div>
-        <label style="display:block; font-size:10px; font-weight:700; color:var(--text-secondary); text-transform:uppercase; margin-bottom:4px;">Direction (Strict)</label>
+        <label style="display:block; font-size:10px; font-weight:700; color:var(--text-secondary); text-transform:uppercase; margin-bottom:4px;">Direction</label>
         <select id="inSide" onchange="syncDefaults()">
-          <option value="CE">CE (Strict Bullish ↑)</option>
-          <option value="PE">PE (Strict Bearish ↓)</option>
+          <option value="CE">CE (Bullish ↑)</option>
+          <option value="PE">PE (Bearish ↓)</option>
         </select>
       </div>
 
@@ -187,20 +237,7 @@
 
     <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
       <button type="button" class="btn btn-primary" onclick="addTop3Signal()">+ Lock Signal (Top 3 Max)</button>
-      <a href="info.html" class="btn btn-sm">View Stock Ranges & Zones on Info Page →</a>
     </div>
-  </div>
-
-  <!-- TOP 3 SIGNALS OF THE DAY -->
-  <div class="section-shell">
-    <div class="section-shell-head">
-      <div class="section-shell-title">
-        <span>🏆 Top 3 Signals of the Day (Live P&L + Entry/Exit + Range)</span>
-      </div>
-      <span class="tag tag-bull" id="liveTickStatus">LIVE STREAMING</span>
-    </div>
-
-    <div id="top3ListContainer"></div>
   </div>
 </div>
 
@@ -214,6 +251,24 @@
     'M&M':       { lot: 175,  rr: 2.5, ltp: 3025.00 },
     'BEL':       { lot: 1425, rr: 1.5, ltp: 314.50 }
   };
+
+  let manualBoxOpen = false;
+
+  function toggleManualSignalBox(forceState) {
+    manualBoxOpen = typeof forceState === 'boolean' ? forceState : !manualBoxOpen;
+    const box = document.getElementById('top3EntryBox');
+    const btn = document.getElementById('manualDotBtn');
+    const lbl = document.getElementById('manualDotLabel');
+    if (box) box.classList.toggle('open', manualBoxOpen);
+    if (btn) {
+      btn.classList.toggle('open', manualBoxOpen);
+      btn.setAttribute('aria-expanded', manualBoxOpen ? 'true' : 'false');
+    }
+    if (lbl) lbl.textContent = manualBoxOpen ? 'Hide Add Signal' : 'Add Signal';
+    if (manualBoxOpen && box) {
+      box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+  }
 
   function getLiveSpot(sym) {
     if (typeof window.getLiveQuote === 'function') {
@@ -250,8 +305,15 @@
       const params = new URLSearchParams(window.location.search);
       const qSym = (params.get('sym') || '').toUpperCase();
       const qSide = (params.get('side') || '').toUpperCase();
-      if (qSym && LOT_MAP[qSym]) document.getElementById('inSym').value = qSym;
-      if (qSide === 'CE' || qSide === 'PE') document.getElementById('inSide').value = qSide;
+      let openedFromPrefill = false;
+      if (qSym && LOT_MAP[qSym]) {
+        document.getElementById('inSym').value = qSym;
+        openedFromPrefill = true;
+      }
+      if (qSide === 'CE' || qSide === 'PE') {
+        document.getElementById('inSide').value = qSide;
+        openedFromPrefill = true;
+      }
       syncDefaults();
 
       const raw = sessionStorage.getItem('ict_prefill_signal');
@@ -262,13 +324,16 @@
           if (pf.side === 'CE' || pf.side === 'PE') document.getElementById('inSide').value = pf.side;
           syncDefaults();
           if (pf.option) document.getElementById('inOpt').value = pf.option;
+          openedFromPrefill = true;
         }
         sessionStorage.removeItem('ict_prefill_signal');
+      }
+      if (openedFromPrefill) {
+        toggleManualSignalBox(true);
       }
     } catch (e) {}
   }
 
-  // Strict direction check: CE requires positive directional move (>=0), PE requires negative directional move (<=0)
   function isStrictDirectionValid(sig, spot) {
     if (sig.side === 'CE') return spot.chp >= 0;
     return spot.chp <= 0;
@@ -291,7 +356,6 @@
       pnlINR = Number(sig.pnl) || Math.round((currentOptPx - entry) * lot);
       pnlPct = entry > 0 ? ((currentOptPx - entry) / entry) * 100 : 0;
     } else {
-      // Live movement based on underlying stock move & strict direction
       const signedMove = sig.side === 'CE' ? spot.chp : -spot.chp;
       const optDeltaFactor = 2.8;
       pnlPct = signedMove * optDeltaFactor;
@@ -352,6 +416,7 @@
     });
 
     window.saveState(st);
+    toggleManualSignalBox(false);
     renderTop3Signals();
   }
 
@@ -388,7 +453,6 @@
       daySignals = (st.signals || []).slice(0, 3);
     }
 
-    // Strictly Top 3 signals of the day
     const top3 = daySignals.slice(0, 3);
     document.getElementById('sigTop3Count').textContent = `${top3.length} / 3`;
 
@@ -396,7 +460,7 @@
     const container = document.getElementById('top3ListContainer');
 
     if (!top3.length) {
-      container.innerHTML = `<p style="color:var(--text-secondary); font-size:13px;">No signals locked yet today. Add up to Top 3 signals above.</p>`;
+      container.innerHTML = `<p style="color:var(--text-secondary); font-size:13px;">No signals locked yet today.</p>`;
       document.getElementById('sigLivePnl').textContent = '₹0.00';
       return;
     }
@@ -464,17 +528,12 @@
             </div>
           </div>
 
-          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-            <span style="font-size:11.5px; color:var(--text-secondary);">
-              Need full zone & structure details for <b>${sig.symbol}</b>? <a href="info.html" style="color:var(--accent); font-weight:700;">Open Info Page</a>
-            </span>
-            <div style="display:flex; gap:6px; flex-wrap:wrap;">
-              ${isOpen ? `
-                <button type="button" class="btn btn-sm btn-bull" onclick="exitSignalNow('${sig.id}', 'TP')">Exit at TP</button>
-                <button type="button" class="btn btn-sm btn-bear" onclick="exitSignalNow('${sig.id}', 'SL')">Exit at SL</button>
-              ` : ''}
-              <button type="button" class="btn btn-sm" onclick="removeSignal('${sig.id}')">Remove</button>
-            </div>
+          <div style="display:flex; justify-content:flex-end; align-items:center; flex-wrap:wrap; gap:6px;">
+            ${isOpen ? `
+              <button type="button" class="btn btn-sm btn-bull" onclick="exitSignalNow('${sig.id}', 'TP')">Exit at TP</button>
+              <button type="button" class="btn btn-sm btn-bear" onclick="exitSignalNow('${sig.id}', 'SL')">Exit at SL</button>
+            ` : ''}
+            <button type="button" class="btn btn-sm" onclick="removeSignal('${sig.id}')">Remove</button>
           </div>
         </div>
       `;
