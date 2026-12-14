@@ -6,11 +6,60 @@
 <title>Dashboard — SNIPER A+ Institutional Terminal</title>
 <style>
   body { background: #090612; color: #f8fafc; margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif; }
-
+  .index-strip {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  @media (max-width: 768px) {
+    .index-strip { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  }
+  .idx-mini-card {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-color);
+    border-radius: 13px;
+    padding: 10px 13px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
 </style>
 </head>
 <body>
 <div id="pageContent" style="display:none;">
+
+  <!-- LIVE INDICES BAR (REAL FYERS QUOTES WHEN CONNECTED, SIMULATED ONLY IN GUEST MODE) -->
+  <section class="section-shell" style="padding:12px 16px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:6px;">
+      <span style="font-size:12px; font-weight:800; letter-spacing:0.5px; color:var(--text-secondary);">MARKET INDICES (EDUCATIONAL ICT BIAS)</span>
+      <span id="dashFeedBadge" class="pill-badge pill-guest"><span class="dot"></span> GUEST SIMULATED</span>
+    </div>
+    <div class="index-strip" style="margin-bottom:0;">
+      <div class="idx-mini-card">
+        <div>
+          <div class="card-label">NIFTY 50</div>
+          <div style="font-size:16px; font-weight:900; font-variant-numeric:tabular-nums;" id="idxNiftyLtp">24,485.00</div>
+        </div>
+        <span class="tag tag-bull" id="idxNiftyChg">+0.45%</span>
+      </div>
+      <div class="idx-mini-card">
+        <div>
+          <div class="card-label">BANKNIFTY</div>
+          <div style="font-size:16px; font-weight:900; font-variant-numeric:tabular-nums;" id="idxBankLtp">52,640.00</div>
+        </div>
+        <span class="tag tag-bull" id="idxBankChg">+0.72%</span>
+      </div>
+      <div class="idx-mini-card">
+        <div>
+          <div class="card-label">SENSEX</div>
+          <div style="font-size:16px; font-weight:900; font-variant-numeric:tabular-nums;" id="idxSensexLtp">80,720.00</div>
+        </div>
+        <span class="tag tag-bull" id="idxSensexChg">+0.38%</span>
+      </div>
+    </div>
+  </section>
 
   <section class="section-shell">
     <div class="section-shell-head">
@@ -137,7 +186,7 @@
         </div>
         <div>
           <label style="font-size:11.5px; color:var(--text-secondary);">Session Note</label>
-          <input type="text" id="adjNote" placeholder="e.g. 1 A+ Trade on HDFCBANK CE" />
+          <input type="text" id="adjNote" placeholder="e.g. 1 ICT A+ Trade on HDFCBANK CE" />
         </div>
         <button type="submit" class="btn btn-primary">Update Daily Capital</button>
       </form>
@@ -169,6 +218,53 @@
 </div>
 
 <script>
+
+  const DASH_INDICES = {
+    nifty: { sym: 'NSE:NIFTY50-INDEX', base: 24485.00, chp: 0.45, ltpId: 'idxNiftyLtp', chgId: 'idxNiftyChg' },
+    bank: { sym: 'NSE:NIFTYBANK-INDEX', base: 52640.00, chp: 0.72, ltpId: 'idxBankLtp', chgId: 'idxBankChg' },
+    sensex: { sym: 'BSE:SENSEX-INDEX', base: 80720.00, chp: 0.38, ltpId: 'idxSensexLtp', chgId: 'idxSensexChg' }
+  };
+
+  function updateDashboardIndices() {
+    const isLive = window.isFyersLiveActive && window.isFyersLiveActive();
+    const badge = document.getElementById('dashFeedBadge');
+    if (badge) {
+      if (isLive) {
+        badge.className = 'pill-badge pill-fyers-on';
+        badge.innerHTML = '<span class="dot pulse"></span> FYERS LIVE API';
+      } else {
+        badge.className = 'pill-badge pill-guest';
+        badge.innerHTML = '<span class="dot"></span> GUEST SIMULATED';
+      }
+    }
+
+    Object.values(DASH_INDICES).forEach(item => {
+      const ltpEl = document.getElementById(item.ltpId);
+      const chgEl = document.getElementById(item.chgId);
+      if (!ltpEl || !chgEl) return;
+
+      let ltp = item.base;
+      let chp = item.chp;
+
+      if (isLive) {
+        const q = window.getLiveQuote(item.sym);
+        if (q && q.ltp > 0) {
+          ltp = q.ltp;
+          chp = q.chp;
+        }
+      } else {
+        const tick = (Math.random() - 0.48) * 0.06;
+        item.base = Number((item.base * (1 + tick / 100)).toFixed(2));
+        item.chp = Number((item.chp + tick).toFixed(2));
+        ltp = item.base;
+        chp = item.chp;
+      }
+
+      ltpEl.textContent = ltp.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      chgEl.textContent = `${chp >= 0 ? '+' : ''}${chp.toFixed(2)}%`;
+      chgEl.className = 'tag ' + (chp >= 0 ? 'tag-bull' : 'tag-bear');
+    });
+  }
 
   function renderDashboard(animateFromZero = true) {
     const st = getState();
@@ -380,9 +476,16 @@
     renderDashboard(true);
   }
 
+  window.addEventListener('fyersQuotesUpdated', updateDashboardIndices);
+
   window.onCommonReady = function() {
     document.getElementById('adjDate').value = new Date().toISOString().slice(0, 10);
     renderDashboard(true);
+    updateDashboardIndices();
+    if (window.isFyersLiveActive && window.isFyersLiveActive()) {
+      window.fetchFyersLiveQuotes(['NSE:NIFTY50-INDEX', 'NSE:NIFTYBANK-INDEX', 'BSE:SENSEX-INDEX']);
+    }
+    setInterval(updateDashboardIndices, 2200);
   };
 
   document.addEventListener('visibilitychange', () => {
