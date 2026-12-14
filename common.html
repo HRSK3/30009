@@ -1040,6 +1040,7 @@
 
 <script id="commonScript">
   window.STORAGE_KEY = 'sniper_terminal_v4';
+  window.DEFAULT_WORKER_URL = 'https://stranger-fyers.hrithikrainask0048.workers.dev';
   window.STARTING_CAPITAL = 30000;
   window.LIVE_QUOTES_CACHE = {};
   window.LIVE_FEED_TIMER = null;
@@ -1113,10 +1114,10 @@
     isUnlocked: false,
     fyersConnected: false,
     savedOwnerPassword: '',
-    savedWorkerUrl: 'https://stranger-fyers.workers.dev',
+    savedWorkerUrl: window.DEFAULT_WORKER_URL,
     savedWorkerPassword: '',
     savedFyersToken: '',
-    workerUrl: 'https://stranger-fyers.workers.dev',
+    workerUrl: window.DEFAULT_WORKER_URL,
     workerPassword: '',
     fyersToken: '',
     customBgUrl: '',
@@ -1234,6 +1235,13 @@
     }
   };
 
+  window.fixLegacyWorkerUrl = function(url) {
+    if (!url || url === 'https://stranger-fyers.workers.dev') {
+      return window.DEFAULT_WORKER_URL;
+    }
+    return url;
+  };
+
   window.getState = function() {
     try {
       const raw = localStorage.getItem(window.STORAGE_KEY);
@@ -1243,7 +1251,7 @@
         if (oldRaw) {
           const old = JSON.parse(oldRaw);
           base.savedOwnerPassword = old.savedOwnerPassword || '';
-          base.savedWorkerUrl = old.savedWorkerUrl || old.workerUrl || base.savedWorkerUrl;
+          base.savedWorkerUrl = window.fixLegacyWorkerUrl(old.savedWorkerUrl || old.workerUrl);
           base.savedWorkerPassword = old.savedWorkerPassword || old.workerPassword || '';
           base.savedFyersToken = old.savedFyersToken || old.fyersToken || '';
           base.workerUrl = base.savedWorkerUrl;
@@ -1256,13 +1264,17 @@
         localStorage.setItem(window.STORAGE_KEY, JSON.stringify(base));
         return base;
       }
-      return { ...JSON.parse(JSON.stringify(window.DEFAULT_STATE)), ...JSON.parse(raw) };
+      const parsed = { ...JSON.parse(JSON.stringify(window.DEFAULT_STATE)), ...JSON.parse(raw) };
+      parsed.workerUrl = window.fixLegacyWorkerUrl(parsed.workerUrl);
+      parsed.savedWorkerUrl = window.fixLegacyWorkerUrl(parsed.savedWorkerUrl);
+      return parsed;
     } catch (e) {
       return JSON.parse(JSON.stringify(window.DEFAULT_STATE));
     }
   };
 
   window.saveState = function(state) {
+    state.workerUrl = window.fixLegacyWorkerUrl(state.workerUrl);
     if (state.workerUrl) state.savedWorkerUrl = state.workerUrl;
     if (state.workerPassword) state.savedWorkerPassword = state.workerPassword;
     if (state.fyersToken) state.savedFyersToken = state.fyersToken;
@@ -1318,7 +1330,6 @@
     return count;
   };
 
-  /* FETCH REAL-TIME FYERS QUOTES USING SIMPLE GET (NO CORS PREFLIGHT FAILURE) */
   window.fetchFyersLiveQuotes = async function(symbolList) {
     const st = window.getState();
     if (!window.isFyersLiveActive()) return null;
@@ -1335,18 +1346,17 @@
     const rawPwd = (st.workerPassword || '').trim();
 
     const endpoints = [];
-    if (st.workerUrl && st.workerUrl.trim()) {
-      const cleanBase = st.workerUrl.trim().replace(/\/+$/, '');
+    const workerBase = window.fixLegacyWorkerUrl(st.workerUrl).trim().replace(/\/+$/, '');
+    if (workerBase) {
       const authParams =
         (rawToken ? `&token=${encodeURIComponent(rawToken)}` : '') +
         (rawPwd ? `&pwd=${encodeURIComponent(rawPwd)}` : '');
-      endpoints.push(`${cleanBase}/quotes?symbols=${encodedSyms}${authParams}`);
-      endpoints.push(`${cleanBase}?symbols=${encodedSyms}${authParams}`);
+      endpoints.push(`${workerBase}/quotes?symbols=${encodedSyms}${authParams}`);
+      endpoints.push(`${workerBase}?symbols=${encodedSyms}${authParams}`);
     }
 
     for (const url of endpoints) {
       try {
-        /* Plain GET with no custom headers avoids CORS preflight OPTIONS blocks */
         const res = await fetch(url, { method: 'GET', cache: 'no-store' });
         if (!res.ok) continue;
         const json = await res.json();
