@@ -67,34 +67,67 @@
       background: var(--bg-elevated);
       border: 1px solid var(--border-color);
       border-radius: 12px;
-      padding: 10px 12px;
+      padding: 12px 14px 28px;
       margin-bottom: 12px;
     }
     .range-labels {
       display: flex;
       justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
       font-size: 11px;
       color: var(--text-secondary);
-      margin-bottom: 6px;
+      margin-bottom: 18px;
       font-variant-numeric: tabular-nums;
     }
     .range-bar {
       position: relative;
       height: 8px;
+      margin: 0 12px;
       border-radius: 999px;
       background: linear-gradient(90deg, var(--bear), var(--warn) 45%, var(--bull));
     }
+    .lvl-pin {
+      position: absolute;
+      top: 50%;
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      transform: translate(-50%, -50%) rotate(45deg);
+      z-index: 2;
+    }
+    .lvl-pin.sl-pin { background: var(--bear); box-shadow: 0 0 6px var(--bear); }
+    .lvl-pin.en-pin { background: #38bdf8; border-radius: 50%; transform: translate(-50%, -50%); box-shadow: 0 0 7px #38bdf8; }
+    .lvl-pin.tp-pin { background: var(--bull); box-shadow: 0 0 6px var(--bull); }
+    .lvl-tag {
+      position: absolute;
+      top: 15px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 10px;
+      font-weight: 800;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+      padding: 1px 5px;
+      border-radius: 6px;
+      background: rgba(9, 6, 18, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    .lvl-tag.sl-tag { color: var(--bear); }
+    .lvl-tag.en-tag { color: #7dd3fc; }
+    .lvl-tag.tp-tag { color: var(--bull); }
     .range-marker {
       position: absolute;
       top: 50%;
-      width: 14px;
-      height: 14px;
+      width: 15px;
+      height: 15px;
       border-radius: 50%;
       background: #ffffff;
       border: 3px solid var(--accent);
       transform: translate(-50%, -50%);
-      box-shadow: 0 0 10px var(--accent);
+      box-shadow: 0 0 12px var(--accent);
       transition: left 0.3s ease;
+      z-index: 4;
     }
     .entry-strip-grid {
       display: grid;
@@ -149,7 +182,7 @@
 <body>
 
 <div id="pageContent">
-  <!-- TOP 2 KPI CARDS ONLY (DIRECTION RULE & STOCK ZONE REMOVED) -->
+  <!-- TOP 2 KPI CARDS ONLY -->
   <div class="top3-kpi-grid">
     <div class="card">
       <div class="card-label">Top 3 Signals Today</div>
@@ -363,14 +396,23 @@
       pnlINR = Math.round((currentOptPx - entry) * lot);
     }
 
-    const span = Math.max(0.05, tp - sl);
-    const rawPos = ((currentOptPx - sl) / span) * 100;
-    const markerPos = Math.max(0, Math.min(100, rawPos));
+    const minVal = Math.min(sl, entry, tp, currentOptPx);
+    const maxVal = Math.max(sl, entry, tp, currentOptPx);
+    const span = Math.max(0.05, maxVal - minVal);
+    const toPct = val => Math.max(0, Math.min(100, ((val - minVal) / span) * 100));
 
-    const rangeLow = Math.min(sl, currentOptPx).toFixed(2);
-    const rangeHigh = Math.max(tp, currentOptPx).toFixed(2);
+    const slPos = toPct(sl);
+    const enPos = toPct(entry);
+    const tpPos = toPct(tp);
+    const markerPos = toPct(currentOptPx);
 
-    return { spot, lot, entry, sl, tp, dirOk, currentOptPx, pnlINR, pnlPct, markerPos, rangeLow, rangeHigh };
+    const rangeLow = minVal.toFixed(2);
+    const rangeHigh = maxVal.toFixed(2);
+
+    return {
+      spot, lot, entry, sl, tp, dirOk, currentOptPx, pnlINR, pnlPct,
+      slPos, enPos, tpPos, markerPos, rangeLow, rangeHigh
+    };
   }
 
   function addTop3Signal() {
@@ -521,10 +563,19 @@
           <div class="range-box">
             <div class="range-labels">
               <span><b>Current Range:</b> ₹${m.rangeLow} – ₹${m.rangeHigh}</span>
-              <span>SL: ₹${m.sl.toFixed(2)} • Now: <b>₹${m.currentOptPx.toFixed(2)}</b> • TP: ₹${m.tp.toFixed(2)}</span>
+              <span>Now: <b>₹${m.currentOptPx.toFixed(2)}</b></span>
             </div>
             <div class="range-bar">
-              <div class="range-marker" style="left:${m.markerPos.toFixed(1)}%;"></div>
+              <div class="lvl-pin sl-pin" style="left:${m.slPos.toFixed(1)}%;">
+                <span class="lvl-tag sl-tag">SL ₹${m.sl.toFixed(2)}</span>
+              </div>
+              <div class="lvl-pin en-pin" style="left:${m.enPos.toFixed(1)}%;">
+                <span class="lvl-tag en-tag">Entry ₹${m.entry.toFixed(2)}</span>
+              </div>
+              <div class="lvl-pin tp-pin" style="left:${m.tpPos.toFixed(1)}%;">
+                <span class="lvl-tag tp-tag">TP ₹${m.tp.toFixed(2)}</span>
+              </div>
+              <div class="range-marker" style="left:${m.markerPos.toFixed(1)}%;" title="Current Price: ₹${m.currentOptPx.toFixed(2)}"></div>
             </div>
           </div>
 
