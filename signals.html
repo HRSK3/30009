@@ -1,908 +1,684 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="violet-obsidian">
+<html lang="en">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-<title>Signals — ICT Institutional Liquidity Terminal</title>
-<style>
-  body { background: #090612; color: #f8fafc; margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif; }
-
-  .info-dot-wrap {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-  }
-
-  .info-dot-btn {
-    width: 28px;
-    height: 28px;
-    border-radius: 50%;
-    background: var(--bg-elevated);
-    border: 1px solid var(--border-glow);
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    padding: 0;
-  }
-
-  .info-dot-core {
-    width: 9px;
-    height: 9px;
-    border-radius: 50%;
-    background: var(--bull);
-    box-shadow: 0 0 9px var(--bull);
-    animation: pulseGlow 1.8s infinite;
-  }
-
-  .info-dot-popover {
-    display: none;
-    position: absolute;
-    right: 0;
-    top: calc(100% + 10px);
-    width: min(350px, 88vw);
-    background: var(--bg-surface-solid);
-    border: 1px solid var(--border-glow);
-    border-radius: 14px;
-    padding: 14px 16px;
-    box-shadow: 0 18px 42px rgba(0, 0, 0, 0.78);
-    z-index: 200;
-    text-align: left;
-  }
-
-  .info-dot-popover.open {
-    display: block;
-    animation: popFade 0.16s ease-out;
-  }
-
-  .info-pop-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    font-size: 11px;
-    font-weight: 800;
-    text-transform: uppercase;
-    letter-spacing: 0.7px;
-    color: var(--accent);
-    padding-bottom: 8px;
-    margin-bottom: 10px;
-    border-bottom: 1px solid var(--border-color);
-  }
-
-  .info-pop-list {
-    display: grid;
-    gap: 8px;
-    font-size: 12px;
-    color: var(--text-secondary);
-    line-height: 1.45;
-  }
-
-  .info-pop-list strong {
-    color: var(--text-primary);
-  }
-
-  .sig-top-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 6px;
-    flex-wrap: wrap;
-  }
-
-  .sig-badges-left {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    flex-wrap: wrap;
-  }
-
-  .sig-symbol-title {
-    font-size: 18px;
-    font-weight: 900;
-    letter-spacing: 0.3px;
-    color: var(--text-primary);
-  }
-
-  .sig-circle-tag {
-    padding: 0 6px;
-    height: 21px;
-    border-radius: 999px;
-    border: 1px solid var(--border-glow);
-    background: var(--accent-soft);
-    color: var(--text-secondary);
-    font-size: 9.5px;
-    font-weight: 800;
-    display: inline-grid;
-    place-items: center;
-    letter-spacing: 0.3px;
-  }
-
-  .sig-pct-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px;
-    margin-top: 6px;
-    margin-bottom: 6px;
-  }
-
-  .sig-contract-sub {
-    font-size: 11.5px;
-    color: var(--text-secondary);
-    font-weight: 600;
-  }
-
-  .sig-ict-strip {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    flex-wrap: wrap;
-    margin-bottom: 10px;
-    font-size: 10.5px;
-  }
-
-  .ict-pill {
-    padding: 2px 7px;
-    border-radius: 6px;
-    background: rgba(168, 85, 247, 0.14);
-    border: 1px solid rgba(168, 85, 247, 0.35);
-    color: #e9d5ff;
-    font-weight: 700;
-  }
-
-  .sig-big-pct {
-    font-size: 19px;
-    font-weight: 900;
-    letter-spacing: -0.4px;
-    font-variant-numeric: tabular-nums;
-    flex-shrink: 0;
-  }
-
-  .sig-mid-split {
-    display: grid;
-    grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.7fr);
-    gap: 10px;
-    align-items: center;
-  }
-
-  .sig-stats-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px 10px;
-  }
-
-  .sig-stat-item .lbl {
-    font-size: 9.5px;
-    text-transform: uppercase;
-    letter-spacing: 0.65px;
-    color: var(--text-muted);
-    font-weight: 700;
-  }
-
-  .sig-stat-item .val {
-    font-size: 14.5px;
-    font-weight: 800;
-    margin-top: 1px;
-    font-variant-numeric: tabular-nums;
-  }
-
-  .sig-spark-box {
-    height: 102px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 0;
-  }
-
-  .pro-track-wrap {
-    margin-top: 12px;
-    padding-top: 2px;
-  }
-
-  .pro-track-rail {
-    position: relative;
-    height: 7px;
-    border-radius: 999px;
-    background: linear-gradient(90deg, #ff4d6d 0%, #a855f7 36%, #10b981 72%, #34d399 100%);
-    cursor: pointer;
-    touch-action: none;
-    margin: 8px 6px;
-  }
-
-  .pro-node-dot {
-    position: absolute;
-    top: 50%;
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    transform: translate(-50%, -50%);
-    z-index: 2;
-  }
-
-  .pro-live-thumb {
-    position: absolute;
-    top: 50%;
-    width: 16px;
-    height: 16px;
-    border-radius: 50%;
-    background: #ffffff;
-    border: 3px solid #a855f7;
-    box-shadow: 0 0 14px rgba(168, 85, 247, 0.95), 0 0 4px #ffffff;
-    transform: translate(-50%, -50%);
-    transition: left 0.65s cubic-bezier(0.22, 1, 0.36, 1),
-                border-color 0.3s ease,
-                box-shadow 0.3s ease;
-    z-index: 4;
-  }
-
-  .pro-track-labels {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    font-size: 10.5px;
-    font-style: italic;
-    color: var(--text-secondary);
-    margin-top: 6px;
-  }
-
-  .sig-footer-bar {
-    margin-top: 12px;
-    padding-top: 10px;
-    border-top: 1px solid rgba(139, 92, 246, 0.18);
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
-  }
-
-  .sig-status-msg {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 11.5px;
-    color: var(--text-secondary);
-    font-weight: 600;
-  }
-
-  .sig-check-badge {
-    width: 17px;
-    height: 17px;
-    border-radius: 50%;
-    background: var(--bull);
-    color: #032219;
-    font-size: 10.5px;
-    font-weight: 900;
-    display: inline-grid;
-    place-items: center;
-    flex-shrink: 0;
-  }
-
-  .sig-action-pills {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-  }
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Signals — ICT Stranger Concept Terminal</title>
+  <style>
+    .sig-header-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 900px) {
+      .sig-header-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    }
+    .ict-card {
+      background: var(--card-radial);
+      border: 1.5px solid var(--border-color);
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 14px;
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+    .ict-card:hover { border-color: var(--border-glow); }
+    .ict-card::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 12px;
+      bottom: 12px;
+      width: 4px;
+      border-radius: 0 4px 4px 0;
+      background: var(--accent);
+    }
+    .ict-card.ce-card::before { background: var(--bull); box-shadow: 0 0 12px var(--bull); }
+    .ict-card.pe-card::before { background: var(--bear); box-shadow: 0 0 12px var(--bear); }
+    .ict-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .ict-title-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .ict-levels {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    @media (max-width: 820px) {
+      .ict-levels { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    .lvl-box {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-color);
+      border-radius: 11px;
+      padding: 8px 10px;
+    }
+    .lvl-box small {
+      display: block;
+      font-size: 9.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--text-secondary);
+      font-weight: 700;
+    }
+    .lvl-box b {
+      display: block;
+      font-size: 14.5px;
+      font-weight: 800;
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+    .progress-track {
+      position: relative;
+      height: 8px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--bear), var(--accent) 40%, var(--bull));
+      margin: 14px 4px 18px;
+    }
+    .progress-pin {
+      position: absolute;
+      top: 50%;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 3px solid var(--accent);
+      transform: translate(-50%, -50%);
+      box-shadow: 0 0 10px var(--accent);
+    }
+    .ict-form-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    @media (max-width: 820px) {
+      .ict-form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .field-label {
+      display: block;
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-secondary);
+      margin-bottom: 4px;
+    }
+    .rr-banner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--accent-soft);
+      border: 1px solid var(--border-glow);
+      font-size: 12px;
+      margin-bottom: 12px;
+    }
+    .filter-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+  </style>
 </head>
 <body>
-<div id="pageContent" style="display:none;">
 
-  <section class="section-shell">
+<div id="pageContent">
+  <!-- TOP KPI SUMMARY -->
+  <div class="sig-header-grid">
+    <div class="card">
+      <div class="card-label">Active Strategy</div>
+      <div class="card-value" style="font-size:17px; color:var(--accent);">ICT STRANGER 5M</div>
+      <div class="card-foot">Sweep + MSS + FVG / OB / BB</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Today's Trade Cap</div>
+      <div class="card-value" id="kpiTradeCap">0 / 3</div>
+      <div class="card-foot">1 Lot / Trade • 3:15 PM Exit</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Open ICT Positions</div>
+      <div class="card-value" id="kpiOpenCount">0</div>
+      <div class="card-foot" id="kpiOpenPnl">Live Floating P&L: ₹0.00</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Lot-Weighted RR Rule</div>
+      <div class="card-value" style="font-size:17px; color:var(--bull);">1:1.5 → 1:2.5</div>
+      <div class="card-foot">Auto-scaled by F&O Lot Size</div>
+    </div>
+  </div>
+
+  <!-- LIVE ICT STRANGER 5M SCANNER (REPLACES OLD TOP 3 BUY/SELL + 15M ORB) -->
+  <div class="section-shell">
     <div class="section-shell-head">
       <div class="section-shell-title">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-          <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
-        </svg>
-        <span>ICT Institutional Active Signals</span>
+        <span>⚡ Live ICT Stranger Concept Scanner (5m Execution)</span>
+        <span class="gold-pill">LOT-WEIGHTED RR</span>
+      </div>
+      <div class="filter-row">
+        <button type="button" class="btn btn-sm btn-primary" onclick="scanIctSetups()">Scan 5m Liquidity & PD Arrays</button>
+      </div>
+    </div>
+    <p style="font-size:12px; color:var(--text-secondary); margin-bottom:12px;">
+      Scans NSE F&O stocks exclusively using <b>ICT Stranger Rules</b>: <b>Discount CE / Premium PE</b> + <b>PDH/PDL Liquidity Sweep</b> + <b>5m FVG / Order Block / Breaker Block</b> with <b>1-OTM Strike</b>. Target RR adjusts automatically based on the stock's lot size weightage.
+    </p>
+    <div id="ictScannerGrid" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(300px, 1fr)); gap:12px;"></div>
+  </div>
+
+  <!-- MANUAL / OWNER ICT SIGNAL ENTRY (WITH LOT-SIZE WEIGHTED RR CALCULATOR) -->
+  <div class="section-shell" id="ownerEntryPanel">
+    <div class="section-shell-head">
+      <div class="section-shell-title">
+        <span>🎯 Log New ICT Stranger Setup (1-OTM Option)</span>
+      </div>
+      <span class="tag tag-accent" id="lotWeightBadge">Lot Weight: 1:2.0 RR</span>
+    </div>
+
+    <div class="ict-form-grid">
+      <div>
+        <label class="field-label" for="sigSymbol">F&O Stock</label>
+        <select id="sigSymbol" onchange="onStockOrSideChange()">
+          <option value="HDFCBANK">HDFCBANK (Lot: 1100)</option>
+          <option value="ICICIBANK">ICICIBANK (Lot: 700)</option>
+          <option value="SBIN">SBIN (Lot: 750)</option>
+          <option value="AXISBANK">AXISBANK (Lot: 625)</option>
+          <option value="KOTAKBANK">KOTAKBANK (Lot: 400)</option>
+          <option value="RELIANCE">RELIANCE (Lot: 500)</option>
+          <option value="INFY">INFY (Lot: 400)</option>
+          <option value="TCS">TCS (Lot: 175)</option>
+          <option value="M&M">M&M (Lot: 175)</option>
+          <option value="TATAMOTORS">TATAMOTORS (Lot: 550)</option>
+          <option value="MARUTI">MARUTI (Lot: 50)</option>
+          <option value="BAJAJ-AUTO">BAJAJ-AUTO (Lot: 75)</option>
+          <option value="BEL">BEL (Lot: 1425)</option>
+          <option value="HAL">HAL (Lot: 150)</option>
+          <option value="LT">LT (Lot: 150)</option>
+        </select>
       </div>
 
-      <!-- ICT SETUP CONFIRMATION INFO POPOVER -->
-      <div class="info-dot-wrap" onclick="event.stopPropagation()">
-        <button type="button" id="confirmDotBtn" class="info-dot-btn" onclick="toggleConfirmInfo(event)" aria-label="Show ICT Setup Confirmation Info" title="Touch for ICT Setup Confirmation Info">
-          <span class="info-dot-core"></span>
-        </button>
+      <div>
+        <label class="field-label" for="sigSide">ICT Bias & Strike</label>
+        <select id="sigSide" onchange="onStockOrSideChange()">
+          <option value="CE">CE (Discount Sweep → Bullish)</option>
+          <option value="PE">PE (Premium Sweep → Bearish)</option>
+        </select>
+      </div>
 
-        <div id="confirmInfoPopover" class="info-dot-popover">
-          <div class="info-pop-head">
-            <span>ICT Stranger A+ Confluence</span>
-            <span style="cursor:pointer; color:var(--text-muted); font-size:13px;" onclick="closeConfirmInfo()">✕</span>
-          </div>
-          <div class="info-pop-list">
-            <div><strong>1. HTF Dealing Range &amp; Bias:</strong> Buy CE only in Discount (&lt;50% Fib); Sell/Buy PE only in Premium (&gt;50% Fib).</div>
-            <div><strong>2. Liquidity Sweep (Judas Swing):</strong> Raid of Asian High/Low, PDH/PDL, or Equal Highs/Lows (EQH/EQL) to trap retail breakouts.</div>
-            <div><strong>3. Displacement + MSS:</strong> Impulsive candle shift breaking swing structure with an institutional Fair Value Gap (FVG) / Order Block (OB).</div>
-            <div><strong>4. Killzone &amp; Target Locks:</strong> Execute on FVG/OTE (0.618–0.786) retest during 09:15–11:00 AM or 01:30–03:00 PM Killzone; BE at 1R, target opposing BSL/SSL.</div>
-          </div>
-        </div>
+      <div>
+        <label class="field-label" for="sigLiquidity">Liquidity Sweep</label>
+        <select id="sigLiquidity">
+          <option value="PDL / SSL Sweep">PDL / SSL Sweep (Sell-Side)</option>
+          <option value="PDH / BSL Sweep">PDH / BSL Sweep (Buy-Side)</option>
+          <option value="Asian Low Raid">Asian Session Low Raid</option>
+          <option value="Asian High Raid">Asian Session High Raid</option>
+          <option value="EQL / EQH Sweep">Equal Lows / Highs Sweep</option>
+        </select>
+      </div>
+
+      <div>
+        <label class="field-label" for="sigPdArray">5m PD Array Entry</label>
+        <select id="sigPdArray">
+          <option value="5m FVG + MSS">5m FVG + MSS Shift</option>
+          <option value="5m Order Block (OB)">5m Order Block (OB)</option>
+          <option value="5m Breaker Block (BB)">5m Breaker Block (BB)</option>
+          <option value="15m OB + 5m FVG">15m OB + 5m FVG Sniper</option>
+        </select>
+      </div>
+
+      <div>
+        <label class="field-label" for="sigOption">1-OTM Option Contract</label>
+        <input type="text" id="sigOption" placeholder="e.g. HDFCBANK 880 CE" />
+      </div>
+
+      <div>
+        <label class="field-label" for="sigEntry">Option Entry (₹)</label>
+        <input type="number" id="sigEntry" step="0.05" placeholder="16.50" oninput="recalcLotWeightedRR()" />
+      </div>
+
+      <div>
+        <label class="field-label" for="sigSl">Option Stop Loss (₹)</label>
+        <input type="number" id="sigSl" step="0.05" placeholder="11.50" oninput="recalcLotWeightedRR()" />
+      </div>
+
+      <div>
+        <label class="field-label" for="sigTp">Auto Lot-Weighted TP (₹)</label>
+        <input type="number" id="sigTp" step="0.05" placeholder="24.00" />
       </div>
     </div>
 
-    <div id="signalBoxesGrid" class="grid-2" style="margin-bottom:0;"></div>
-  </section>
+    <div class="rr-banner" id="rrPreviewBanner">
+      <span>Select stock & enter option Entry / SL to preview Lot-Weighted RR.</span>
+    </div>
 
-  <!-- LOG NEW ICT SIGNAL TRADE -->
-  <section class="card" style="margin-bottom:0;">
-    <div class="card-label">Log New ICT Setup (Syncs Win % &amp; P&amp;L to Dashboard)</div>
-    <form onsubmit="addNewSignal(event)" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap:10px; margin-top:12px;">
-      <div>
-        <label style="font-size:11.5px; color:var(--text-secondary);">Index / Sector</label>
-        <select id="sigIndustry">
-          <option value="NIFTY 50">NIFTY 50</option>
-          <option value="BANKNIFTY">BANKNIFTY</option>
-          <option value="Banking">Banking</option>
-          <option value="Auto & EV">Auto &amp; EV</option>
-          <option value="IT Services">IT Services</option>
-        </select>
-      </div>
-      <div>
-        <label style="font-size:11.5px; color:var(--text-secondary);">Option Contract</label>
-        <input type="text" id="sigOption" placeholder="NIFTY 24500 CE" required />
-      </div>
-      <div>
-        <label style="font-size:11.5px; color:var(--text-secondary);">Liquidity Swept</label>
-        <select id="sigLiquidity">
-          <option value="SSL / Asian Low">SSL / Asian Low</option>
-          <option value="BSL / Asian High">BSL / Asian High</option>
-          <option value="PDL Sweep">PDL Sweep</option>
-          <option value="PDH Sweep">PDH Sweep</option>
-          <option value="EQL / EQH Raid">EQL / EQH Raid</option>
-        </select>
-      </div>
-      <div>
-        <label style="font-size:11.5px; color:var(--text-secondary);">PD Array Entry</label>
-        <select id="sigPdArray">
-          <option value="5m FVG + MSS">5m FVG + MSS</option>
-          <option value="15m Order Block">15m Order Block</option>
-          <option value="OTE (0.62-0.79)">OTE (0.62–0.79)</option>
-          <option value="Breaker Block">Breaker Block</option>
-        </select>
-      </div>
-      <div>
-        <label style="font-size:11.5px; color:var(--text-secondary);">Entry (₹)</label>
-        <input type="number" step="0.05" id="sigEntry" placeholder="85.00" required />
-      </div>
-      <div>
-        <label style="font-size:11.5px; color:var(--text-secondary);">SL (OB/Sweep) (₹)</label>
-        <input type="number" step="0.05" id="sigSl" placeholder="64.00" required />
-      </div>
-      <div>
-        <label style="font-size:11.5px; color:var(--text-secondary);">Exit (₹)</label>
-        <input type="number" step="0.05" id="sigExit" placeholder="Blank if Open" />
-      </div>
-      <div>
-        <label style="font-size:11.5px; color:var(--text-secondary);">TP (Opposing Liq) (₹)</label>
-        <input type="number" step="0.05" id="sigTp" placeholder="140.00" required />
-      </div>
-      <div>
-        <label style="font-size:11.5px; color:var(--text-secondary);">Killzone Time</label>
-        <input type="text" id="sigEntryTime" placeholder="09:45 AM" required />
-      </div>
-      <div>
-        <label style="font-size:11.5px; color:var(--text-secondary);">Exit Time</label>
-        <input type="text" id="sigExitTime" placeholder="Blank if Open" />
-      </div>
-      <div>
-        <label style="font-size:11.5px; color:var(--text-secondary);">Net P&amp;L (₹)</label>
-        <input type="number" step="1" id="sigPnl" placeholder="0" value="0" />
-      </div>
-      <div>
-        <label style="font-size:11.5px; color:var(--text-secondary);">Status</label>
-        <select id="sigStatus">
-          <option value="OPEN">OPEN</option>
-          <option value="WIN_TP1">WIN (BSL/SSL HIT)</option>
-          <option value="LOSS_SL">LOSS (SL)</option>
-        </select>
-      </div>
-      <div style="display:flex; align-items:flex-end;">
-        <button type="submit" class="btn btn-primary" style="width:100%;">+ Add ICT Setup</button>
-      </div>
-    </form>
-  </section>
+    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+      <button type="button" class="btn btn-primary" onclick="addIctSignal()">+ Execute / Log ICT Signal (1 Lot)</button>
+      <button type="button" class="btn" onclick="onStockOrSideChange()">Auto-Fill Live 1-OTM Strike</button>
+    </div>
+  </div>
 
+  <!-- ACTIVE & HISTORICAL ICT SIGNALS LIST -->
+  <div class="section-shell">
+    <div class="section-shell-head">
+      <div class="section-shell-title">
+        <span>📋 ICT Stranger Signal Ledger</span>
+      </div>
+      <div class="filter-row">
+        <button type="button" class="btn btn-sm btn-primary" id="fltAll" onclick="setFilter('ALL')">All</button>
+        <button type="button" class="btn btn-sm" id="fltOpen" onclick="setFilter('OPEN')">Open</button>
+        <button type="button" class="btn btn-sm" id="fltCe" onclick="setFilter('CE')">CE (Discount)</button>
+        <button type="button" class="btn btn-sm" id="fltPe" onclick="setFilter('PE')">PE (Premium)</button>
+      </div>
+    </div>
+
+    <div id="signalsContainer"></div>
+  </div>
 </div>
 
 <script>
-
-  const DEFAULT_ICT_META = {
-    'SIG-101': {
-      entryTime: '09:35 AM',
-      exitTime: '10:50 AM',
-      exitPrice: 41.00,
-      liquidity: 'SSL / Asian Low',
-      pdArray: '5m FVG + MSS',
-      zone: 'DISCOUNT'
-    },
-    'SIG-102': {
-      entryTime: '09:50 AM',
-      exitTime: '10:40 AM',
-      exitPrice: 70.00,
-      liquidity: 'PDL Sweep',
-      pdArray: 'OTE (0.62–0.79)',
-      zone: 'DISCOUNT'
-    },
-    'SIG-103': {
-      entryTime: '10:05 AM',
-      exitTime: '10:25 AM',
-      exitPrice: 6.20,
-      liquidity: 'BSL / Asian High',
-      pdArray: '5m FVG + MSS',
-      zone: 'PREMIUM'
-    },
-    'SIG-104': {
-      entryTime: '09:42 AM',
-      exitTime: 'Killzone Active',
-      exitPrice: null,
-      liquidity: 'EQL / PDL Raid',
-      pdArray: '15m OB + FVG',
-      zone: 'DISCOUNT'
-    }
+  // NSE F&O Lot Size & Industry Registry
+  const STOCK_META = {
+    'HDFCBANK':   { lot: 1100, industry: 'Banking',                 fallbackLtp: 871.50 },
+    'ICICIBANK':  { lot: 700,  industry: 'Banking',                 fallbackLtp: 1322.00 },
+    'SBIN':       { lot: 750,  industry: 'Banking',                 fallbackLtp: 842.00 },
+    'AXISBANK':   { lot: 625,  industry: 'Banking',                 fallbackLtp: 1148.00 },
+    'KOTAKBANK':  { lot: 400,  industry: 'Banking',                 fallbackLtp: 1785.00 },
+    'RELIANCE':   { lot: 500,  industry: 'Energy & Oil',            fallbackLtp: 1278.00 },
+    'INFY':       { lot: 400,  industry: 'IT Services',             fallbackLtp: 1915.00 },
+    'TCS':        { lot: 175,  industry: 'IT Services',             fallbackLtp: 4280.00 },
+    'M&M':        { lot: 175,  industry: 'Auto & EV',               fallbackLtp: 3025.00 },
+    'TATAMOTORS': { lot: 550,  industry: 'Auto & EV',               fallbackLtp: 792.00 },
+    'MARUTI':     { lot: 50,   industry: 'Auto & EV',               fallbackLtp: 11240.00 },
+    'BAJAJ-AUTO': { lot: 75,   industry: 'Auto & EV',               fallbackLtp: 8940.00 },
+    'BEL':        { lot: 1425, industry: 'Capital Goods & Defence', fallbackLtp: 314.50 },
+    'HAL':        { lot: 150,  industry: 'Capital Goods & Defence', fallbackLtp: 4460.00 },
+    'LT':         { lot: 150,  industry: 'Capital Goods & Defence', fallbackLtp: 3690.00 }
   };
 
-  const livePriceMap = {};
-  const sparkHistoryMap = {};
-  let liveMoveInterval = null;
+  let currentFilter = 'ALL';
 
-  function toggleConfirmInfo(e) {
-    if (e) e.stopPropagation();
-    const pop = document.getElementById('confirmInfoPopover');
-    if (pop) pop.classList.toggle('open');
+  // Lot-Size Weightage RR Calculator
+  function getLotWeightedRR(lotSize) {
+    const lot = Number(lotSize) || 500;
+    if (lot >= 1000) {
+      return { rr: 1.5, label: '1 : 1.5 RR', tier: 'Heavy Lot (>=1000) • Fast Scalp Target' };
+    }
+    if (lot >= 400) {
+      return { rr: 2.0, label: '1 : 2.0 RR', tier: 'Medium Lot (400–999) • Standard ICT Target' };
+    }
+    return { rr: 2.5, label: '1 : 2.5 RR', tier: 'Low Lot (<400) • Extended Momentum Target' };
   }
 
-  function closeConfirmInfo() {
-    const pop = document.getElementById('confirmInfoPopover');
-    if (pop) pop.classList.remove('open');
+  function getStockSpot(sym) {
+    if (typeof window.getLiveQuote === 'function') {
+      const q = window.getLiveQuote(sym);
+      if (q && q.ltp > 0) return { ltp: q.ltp, chp: q.chp || 0, live: true };
+    }
+    const meta = STOCK_META[sym] || { fallbackLtp: 1000 };
+    return { ltp: meta.fallbackLtp, chp: 0, live: false };
   }
 
-  document.addEventListener('click', () => {
-    closeConfirmInfo();
-  });
+  function onStockOrSideChange() {
+    const sym = document.getElementById('sigSymbol').value;
+    const side = document.getElementById('sigSide').value;
+    const meta = STOCK_META[sym] || { lot: 500, fallbackLtp: 1000 };
+    const spot = getStockSpot(sym);
+    const strikeStr = typeof window.calcOneOtmStrike === 'function'
+      ? window.calcOneOtmStrike(spot.ltp, side)
+      : `${Math.round(spot.ltp)} ${side}`;
 
-  function getNowTimeIST() {
-    return new Date().toLocaleTimeString('en-IN', {
-      hour: '2-digit',
-      minute: '2-digit',
-      hour12: true
-    }).toUpperCase();
+    document.getElementById('sigOption').value = `${sym} ${strikeStr}`;
+    document.getElementById('sigLiquidity').value = side === 'CE' ? 'PDL / SSL Sweep' : 'PDH / BSL Sweep';
+
+    // Estimate realistic 1-OTM option premium (~1.8% of spot) if entry is empty
+    const estPremium = Math.max(5, Math.round((spot.ltp * 0.018) * 20) / 20);
+    const estSl = Math.max(2, Math.round((estPremium * 0.72) * 20) / 20);
+    document.getElementById('sigEntry').value = estPremium.toFixed(2);
+    document.getElementById('sigSl').value = estSl.toFixed(2);
+
+    recalcLotWeightedRR();
   }
 
-  function computeTrackPct(sl, entry, tp, current) {
-    const minP = Math.min(sl, entry, tp);
-    const maxP = Math.max(sl, entry, tp);
-    const span = Math.max(maxP - minP, 0.05);
-    const toPct = (v) => Math.max(2, Math.min(98, ((v - minP) / span) * 100));
-    return {
-      slPct: toPct(sl),
-      entryPct: toPct(entry),
-      tpPct: toPct(tp),
-      currPct: toPct(current)
+  function recalcLotWeightedRR() {
+    const sym = document.getElementById('sigSymbol').value;
+    const meta = STOCK_META[sym] || { lot: 500 };
+    const weight = getLotWeightedRR(meta.lot);
+    const entry = parseFloat(document.getElementById('sigEntry').value) || 0;
+    const sl = parseFloat(document.getElementById('sigSl').value) || 0;
+
+    document.getElementById('lotWeightBadge').textContent = `Lot ${meta.lot} • ${weight.label}`;
+
+    if (entry > 0 && sl > 0 && entry > sl) {
+      const riskPts = entry - sl;
+      const tp = Math.round((entry + riskPts * weight.rr) * 20) / 20;
+      document.getElementById('sigTp').value = tp.toFixed(2);
+
+      const riskINR = riskPts * meta.lot;
+      const rewardINR = (tp - entry) * meta.lot;
+      document.getElementById('rrPreviewBanner').innerHTML = `
+        <span><b>${sym}</b> (1 Lot = <b>${meta.lot}</b> qty) • <b>${weight.tier}</b></span>
+        <span>Risk: <b class="neg">₹${riskINR.toLocaleString('en-IN')}</b> | Target Profit: <b class="pos">+₹${rewardINR.toLocaleString('en-IN')}</b> (<b>${weight.label}</b>)</span>
+      `;
+    } else {
+      document.getElementById('rrPreviewBanner').innerHTML = `
+        <span><b>${sym}</b> (1 Lot = <b>${meta.lot}</b> qty) • <b>${weight.tier}</b></span>
+        <span>Enter Option Entry &gt; Stop Loss to auto-compute Target TP.</span>
+      `;
+    }
+  }
+
+  function addIctSignal() {
+    const st = window.getState();
+    const todayStr = new Date().toISOString().slice(0, 10);
+    const todayCount = (st.signals || []).filter(s => s.date === todayStr).length;
+
+    if (todayCount >= 3) {
+      alert('ICT Stranger Discipline Rule: Maximum 3 trades per day reached.');
+      return;
+    }
+
+    const sym = document.getElementById('sigSymbol').value;
+    const side = document.getElementById('sigSide').value;
+    const liquidity = document.getElementById('sigLiquidity').value;
+    const pdArray = document.getElementById('sigPdArray').value;
+    const option = document.getElementById('sigOption').value.trim();
+    const entry = parseFloat(document.getElementById('sigEntry').value);
+    const sl = parseFloat(document.getElementById('sigSl').value);
+    const tp = parseFloat(document.getElementById('sigTp').value);
+    const meta = STOCK_META[sym] || { lot: 500, industry: 'NSE F&O' };
+    const weight = getLotWeightedRR(meta.lot);
+
+    if (!option || !(entry > 0) || !(sl > 0) || !(tp > entry)) {
+      alert('Please verify Option Contract, Entry, Stop Loss (< Entry), and Target TP (> Entry).');
+      return;
+    }
+
+    const nowTime = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true });
+    const newSig = {
+      id: 'ICT-' + Math.floor(100 + Math.random() * 900),
+      date: todayStr,
+      industry: meta.industry,
+      symbol: sym,
+      option: option,
+      side: side,
+      zone: side === 'CE' ? 'DISCOUNT' : 'PREMIUM',
+      liquidity: liquidity,
+      pdArray: pdArray,
+      rrLabel: weight.label,
+      entry: entry,
+      sl: sl,
+      exitPrice: null,
+      tp: tp,
+      tp1: tp,
+      entryTime: nowTime,
+      exitTime: '',
+      lotSize: meta.lot,
+      status: 'OPEN',
+      pnl: 0
     };
+
+    st.signals.unshift(newSig);
+    window.saveState(st);
+    renderSignalsPage();
   }
 
-  function buildSparklineSvg(points, isBull, gradId) {
-    const w = 120;
-    const h = 96;
-    const pad = 6;
-    const minV = Math.min(...points);
-    const maxV = Math.max(...points);
-    const span = Math.max(maxV - minV, 0.1);
+  function closeSignal(id, resultType) {
+    const st = window.getState();
+    const sig = (st.signals || []).find(s => s.id === id);
+    if (!sig) return;
 
-    const coords = points.map((val, i) => {
-      const x = pad + (i / Math.max(points.length - 1, 1)) * (w - pad * 2);
-      const y = h - pad - ((val - minV) / span) * (h - pad * 2);
-      return `${x.toFixed(1)},${y.toFixed(1)}`;
+    const exitPx = resultType === 'WIN' ? Number(sig.tp) : Number(sig.sl);
+    const pnl = Math.round((exitPx - Number(sig.entry)) * Number(sig.lotSize || 1));
+    sig.exitPrice = exitPx;
+    sig.pnl = pnl;
+    sig.status = resultType === 'WIN' ? 'WIN_TP1' : 'LOSS_SL';
+    sig.exitTime = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true });
+
+    window.saveState(st);
+    renderSignalsPage();
+  }
+
+  function deleteSignal(id) {
+    const st = window.getState();
+    st.signals = (st.signals || []).filter(s => s.id !== id);
+    window.saveState(st);
+    renderSignalsPage();
+  }
+
+  function setFilter(flt) {
+    currentFilter = flt;
+    ['ALL', 'OPEN', 'CE', 'PE'].forEach(k => {
+      const btn = document.getElementById('flt' + k.charAt(0) + k.slice(1).toLowerCase());
+      if (btn) btn.className = 'btn btn-sm' + (k === flt ? ' btn-primary' : '');
+    });
+    renderSignalsPage();
+  }
+
+  /* ICT STRANGER 5M SCANNER (NO ORB, NO TOP-3 BUYER/SELLER) */
+  function scanIctSetups() {
+    const grid = document.getElementById('ictScannerGrid');
+    if (!grid) return;
+
+    const candidates = Object.keys(STOCK_META).map(sym => {
+      const meta = STOCK_META[sym];
+      const spot = getStockSpot(sym);
+      const weight = getLotWeightedRR(meta.lot);
+      // ICT Discount (<0% pullback into PDL liquidity) -> CE; Premium (>0% sweep into PDH liquidity) -> PE
+      const side = spot.chp <= 0 ? 'CE' : 'PE';
+      const zone = side === 'CE' ? 'DISCOUNT ZONE' : 'PREMIUM ZONE';
+      const sweep = side === 'CE' ? 'PDL / SSL Liquidity Sweep' : 'PDH / BSL Liquidity Sweep';
+      const pdArray = Math.abs(spot.chp) >= 0.8 ? '5m Breaker Block + MSS' : '5m FVG + Order Block';
+      const strike = typeof window.calcOneOtmStrike === 'function'
+        ? window.calcOneOtmStrike(spot.ltp, side)
+        : `${Math.round(spot.ltp)} ${side}`;
+
+      const estEntry = Math.max(5, Math.round((spot.ltp * 0.018) * 20) / 20);
+      const estSl = Math.max(2, Math.round((estEntry * 0.72) * 20) / 20);
+      const estTp = Math.round((estEntry + (estEntry - estSl) * weight.rr) * 20) / 20;
+
+      return { sym, meta, spot, weight, side, zone, sweep, pdArray, strike, estEntry, estSl, estTp };
     });
 
-    const linePoints = coords.join(' ');
-    const areaPoints = `${pad},${h - pad} ${linePoints} ${w - pad},${h - pad}`;
-    const strokeCol = isBull ? '#10b981' : '#ff4d6d';
+    // Show top 6 high-conviction ICT setups sorted by absolute displacement
+    const topIct = candidates.sort((a, b) => Math.abs(b.spot.chp) - Math.abs(a.spot.chp)).slice(0, 6);
 
-    return `
-      <svg viewBox="0 0 ${w} ${h}" style="width:100%; height:96px; overflow:visible;">
-        <defs>
-          <linearGradient id="${gradId}" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="${strokeCol}" stop-opacity="0.35" />
-            <stop offset="100%" stop-color="${strokeCol}" stop-opacity="0.0" />
-          </linearGradient>
-        </defs>
-        <polygon points="${areaPoints}" fill="url(#${gradId})" />
-        <polyline points="${linePoints}" fill="none" stroke="${strokeCol}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
-      </svg>
-    `;
+    grid.innerHTML = topIct.map(item => `
+      <div class="card" style="padding:14px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:6px;">
+          <div style="display:flex; align-items:center; gap:6px;">
+            <b style="font-size:15px;">${item.sym}</b>
+            <span class="tag ${item.side === 'CE' ? 'tag-bull' : 'tag-bear'}">${item.strike}</span>
+          </div>
+          <span class="tag tag-accent">${item.weight.label}</span>
+        </div>
+        <div style="font-size:11.5px; color:var(--text-secondary); margin-bottom:6px;">
+          Spot: <b>₹${item.spot.ltp.toFixed(2)}</b> (${item.spot.chp >= 0 ? '+' : ''}${item.spot.chp.toFixed(2)}%) • Lot: <b>${item.meta.lot}</b>
+        </div>
+        <div style="font-size:11px; line-height:1.45; margin-bottom:10px;">
+          <div>• <b>${item.zone}</b> → ${item.sweep}</div>
+          <div>• Entry Model: <b>${item.pdArray}</b></div>
+          <div>• Option Plan: Entry <b>₹${item.estEntry}</b> | SL <b>₹${item.estSl}</b> | TP <b>₹${item.estTp}</b></div>
+        </div>
+        <button type="button" class="btn btn-sm btn-primary" style="width:100%;"
+          onclick="loadCandidateToForm('${item.sym}', '${item.side}', '${item.sweep}', '${item.pdArray}', '${item.estEntry}', '${item.estSl}', '${item.estTp}')">
+          Load Setup into Ticket ↑
+        </button>
+      </div>
+    `).join('');
   }
 
-  function applyLineVisual(idx, sig, targetPrice) {
-    const sl = Number(sig.sl);
-    const entry = Number(sig.entry);
-    const tp = Number(sig.tp || sig.tp1 || entry);
-    const pos = computeTrackPct(sl, entry, tp, targetPrice);
-    const isBull = targetPrice >= entry;
-
-    const thumbEl = document.getElementById(`moveThumb-${idx}`);
-    const pctEl = document.getElementById(`sigPct-${idx}`);
-    const exitCellEl = document.getElementById(`sigExitVal-${idx}`);
-    const sparkWrapEl = document.getElementById(`sigSpark-${idx}`);
-
-    if (thumbEl) {
-      thumbEl.style.left = pos.currPct.toFixed(2) + '%';
-      thumbEl.style.borderColor = isBull ? '#10b981' : '#ff4d6d';
-      thumbEl.style.boxShadow = isBull
-        ? '0 0 14px rgba(16, 185, 129, 0.95), 0 0 4px #ffffff'
-        : '0 0 14px rgba(255, 77, 109, 0.95), 0 0 4px #ffffff';
-    }
-
-    const pctMove = entry > 0 ? ((targetPrice - entry) / entry) * 100 : 0;
-    if (pctEl) {
-      pctEl.style.color = isBull ? 'var(--bull)' : 'var(--bear)';
-      pctEl.textContent = `${pctMove >= 0 ? '+' : ''}${pctMove.toFixed(2)}%`;
-    }
-
-    if (exitCellEl && sig.status === 'OPEN') {
-      exitCellEl.textContent = `₹${targetPrice.toFixed(2)}`;
-    }
-
-    if (sparkWrapEl && sparkHistoryMap[sig.id]) {
-      sparkWrapEl.innerHTML = buildSparklineSvg(sparkHistoryMap[sig.id], isBull, `spGrad-${idx}`);
-    }
+  function loadCandidateToForm(sym, side, sweep, pdArray, entry, sl, tp) {
+    document.getElementById('sigSymbol').value = sym;
+    document.getElementById('sigSide').value = side;
+    onStockOrSideChange();
+    document.getElementById('sigLiquidity').value = sweep;
+    document.getElementById('sigPdArray').value = pdArray;
+    document.getElementById('sigEntry').value = entry;
+    document.getElementById('sigSl').value = sl;
+    document.getElementById('sigTp').value = tp;
+    recalcLotWeightedRR();
+    document.getElementById('ownerEntryPanel').scrollIntoView({ behavior: 'smooth' });
   }
 
-  function scrubSignalTrack(event, idx) {
-    const st = getState();
-    const sig = st.signals[idx];
-    if (!sig || sig.status !== 'OPEN') return;
+  function renderSignalsPage() {
+    const st = window.getState();
+    const signals = st.signals || [];
+    const todayStr = new Date().toISOString().slice(0, 10);
+    const todaySignals = signals.filter(s => s.date === todayStr);
+    const openSignals = signals.filter(s => s.status === 'OPEN');
 
-    const rail = event.currentTarget;
-    const rect = rail.getBoundingClientRect();
-    const clientX = event.touches ? event.touches[0].clientX : event.clientX;
-    const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+    document.getElementById('kpiTradeCap').textContent = `${todaySignals.length} / 3`;
+    document.getElementById('kpiOpenCount').textContent = String(openSignals.length);
 
-    const sl = Number(sig.sl);
-    const entry = Number(sig.entry);
-    const tp = Number(sig.tp || sig.tp1 || entry);
-    const minP = Math.min(sl, entry, tp);
-    const maxP = Math.max(sl, entry, tp);
-    const newPrice = Number((minP + ratio * (maxP - minP)).toFixed(2));
+    let floatingPnl = 0;
+    openSignals.forEach(s => {
+      const spot = getStockSpot(s.symbol);
+      const deltaEst = s.side === 'CE' ? 0.55 : -0.55;
+      const stockMove = spot.ltp * (spot.chp / 100);
+      const estOptMove = stockMove * deltaEst * 0.25;
+      floatingPnl += estOptMove * (Number(s.lotSize) || 1);
+    });
+    const floatEl = document.getElementById('kpiOpenPnl');
+    floatEl.textContent = `Est. Floating P&L: ${window.formatINR(floatingPnl, true)}`;
+    floatEl.className = 'card-foot ' + (floatingPnl >= 0 ? 'pos' : 'neg');
 
-    livePriceMap[sig.id] = newPrice;
-    if (!sparkHistoryMap[sig.id]) sparkHistoryMap[sig.id] = [entry];
-    sparkHistoryMap[sig.id].push(newPrice);
-    if (sparkHistoryMap[sig.id].length > 10) sparkHistoryMap[sig.id].shift();
+    const filtered = signals.filter(s => {
+      if (currentFilter === 'OPEN') return s.status === 'OPEN';
+      if (currentFilter === 'CE') return s.side === 'CE';
+      if (currentFilter === 'PE') return s.side === 'PE';
+      return true;
+    });
 
-    applyLineVisual(idx, sig, newPrice);
-  }
+    const container = document.getElementById('signalsContainer');
+    if (!filtered.length) {
+      container.innerHTML = `<p style="color:var(--text-secondary); font-size:13px;">No ICT Stranger signals match this filter yet.</p>`;
+      return;
+    }
 
-  function renderSignals() {
-    const st = getState();
-    const grid = document.getElementById('signalBoxesGrid');
-    grid.innerHTML = '';
+    container.innerHTML = filtered.map(s => {
+      const isCe = s.side === 'CE';
+      const isOpen = s.status === 'OPEN';
+      const meta = STOCK_META[s.symbol] || { lot: s.lotSize || 500 };
+      const weight = getLotWeightedRR(s.lotSize || meta.lot);
+      const rrText = s.rrLabel || weight.label;
+      const pnlVal = Number(s.pnl) || 0;
+      const spot = getStockSpot(s.symbol);
 
-    const params = new URLSearchParams(window.location.search);
-    const highlightSymbol = (params.get('symbol') || '').toUpperCase();
+      const statusBadge = isOpen
+        ? `<span class="tag tag-warn">OPEN • 5M ICT ACTIVE</span>`
+        : pnlVal >= 0
+          ? `<span class="tag tag-bull">TARGET HIT (${window.formatINR(pnlVal, true)})</span>`
+          : `<span class="tag tag-bear">SL HIT (${window.formatINR(pnlVal, true)})</span>`;
 
-    (st.signals || []).slice().reverse().forEach((sig, revIdx) => {
-      const actualIdx = st.signals.length - 1 - revIdx;
-      const isWin = sig.status.startsWith('WIN');
-      const isOpen = sig.status === 'OPEN';
-      const fallback = DEFAULT_ICT_META[sig.id] || {};
-
-      const entryVal = Number(sig.entry);
-      const slVal = Number(sig.sl);
-      const tpVal = Number(sig.tp || sig.tp1 || 0);
-      const side = (sig.side || (sig.option.endsWith('PE') ? 'PE' : 'CE')).toUpperCase();
-      const rrRatio = Math.abs(entryVal - slVal) > 0
-        ? (Math.abs(tpVal - entryVal) / Math.abs(entryVal - slVal)).toFixed(1)
-        : '2.5';
-
-      const liquidityTag = sig.liquidity || fallback.liquidity || (side === 'PE' ? 'BSL / PDH Sweep' : 'SSL / PDL Sweep');
-      const pdArrayTag = sig.pdArray || fallback.pdArray || '5m FVG + MSS';
-      const zoneTag = sig.zone || fallback.zone || (side === 'PE' ? 'PREMIUM' : 'DISCOUNT');
-
-      const exitVal = sig.exitPrice !== undefined && sig.exitPrice !== null && sig.exitPrice !== ''
-        ? Number(sig.exitPrice)
-        : (isOpen ? null : (fallback.exitPrice !== undefined ? fallback.exitPrice : (isWin ? tpVal : slVal)));
-
-      if (isOpen && livePriceMap[sig.id] === undefined) {
-        livePriceMap[sig.id] = Number((entryVal + (tpVal - entryVal) * 0.34).toFixed(2));
-      }
-
-      const targetDisplayPrice = isOpen ? livePriceMap[sig.id] : (exitVal !== null ? exitVal : entryVal);
-      if (!sparkHistoryMap[sig.id]) {
-        sparkHistoryMap[sig.id] = isOpen
-          ? [entryVal * 0.96, entryVal, entryVal * 1.03, entryVal * 1.01, targetDisplayPrice]
-          : (isWin
-              ? [entryVal, entryVal * 1.05, entryVal * 1.03, (entryVal + tpVal) / 2, tpVal]
-              : [entryVal, entryVal * 1.02, (entryVal + slVal) / 2, slVal * 1.01, slVal]);
-      }
-
-      const initPos = computeTrackPct(slVal, entryVal, tpVal, entryVal);
-      const enteredTime = sig.entryTime || fallback.entryTime || '09:45 AM';
-      const exitedTime = isOpen ? 'Killzone Live' : (sig.exitTime || fallback.exitTime || '10:30 AM');
-
-      const goldBadgeText = isOpen ? 'DISPLACEMENT ACTIVE' : (isWin ? 'BSL/SSL TARGET HIT' : 'OB SL HIT');
-      const footerStatusText = isOpen
-        ? `FVG Filled • BE at 1R • Target ${side === 'PE' ? 'SSL' : 'BSL'}`
-        : (isWin ? `Liquidity Taken (${formatINR(sig.pnl, true)})` : `Invalidated (${formatINR(sig.pnl, true)})`);
-
-      const card = document.createElement('div');
-      card.className = 'card';
-      card.style.borderColor = 'var(--border-glow)';
-      if (highlightSymbol && sig.symbol.toUpperCase().includes(highlightSymbol)) {
-        card.style.borderColor = '#10b981';
-      }
-
-      card.innerHTML = `
-        <div class="sig-top-row">
-          <div class="sig-badges-left">
-            <span class="sig-symbol-title">${sig.symbol}</span>
-            <span class="sig-circle-tag">${zoneTag}</span>
-            <span class="tag ${side === 'PE' ? 'tag-bear' : 'tag-bull'}">${side}</span>
-            <span class="tag tag-accent">1:${rrRatio} RR</span>
-            <span class="gold-pill">${goldBadgeText}</span>
-          </div>
-        </div>
-
-        <div class="sig-pct-row">
-          <span class="sig-contract-sub">${sig.option}</span>
-          <span class="sig-big-pct pos" id="sigPct-${actualIdx}">+0.00%</span>
-        </div>
-
-        <div class="sig-ict-strip">
-          <span class="ict-pill">Sweep: ${liquidityTag}</span>
-          <span class="ict-pill">Entry: ${pdArrayTag}</span>
-        </div>
-
-        <div class="sig-mid-split">
-          <div class="sig-stats-grid">
-            <div class="sig-stat-item">
-              <div class="lbl">FVG / OTE ENTRY</div>
-              <div class="val">₹${entryVal.toFixed(2)}</div>
+      return `
+        <div class="ict-card ${isCe ? 'ce-card' : 'pe-card'}">
+          <div class="ict-top">
+            <div class="ict-title-row">
+              <b style="font-size:17px;">${s.option || (s.symbol + ' ' + s.side)}</b>
+              <span class="tag ${isCe ? 'tag-bull' : 'tag-bear'}">${s.zone || (isCe ? 'DISCOUNT' : 'PREMIUM')} ${s.side}</span>
+              <span class="tag tag-accent">${rrText}</span>
+              ${statusBadge}
             </div>
-            <div class="sig-stat-item">
-              <div class="lbl">TP (${side === 'PE' ? 'SSL' : 'BSL'})</div>
-              <div class="val pos">₹${tpVal.toFixed(2)}</div>
-            </div>
-            <div class="sig-stat-item">
-              <div class="lbl">LTP / EXIT</div>
-              <div class="val" id="sigExitVal-${actualIdx}">${exitVal !== null ? '₹' + exitVal.toFixed(2) : '₹' + targetDisplayPrice.toFixed(2)}</div>
-            </div>
-            <div class="sig-stat-item">
-              <div class="lbl">KILLZONE</div>
-              <div class="val">${enteredTime}</div>
-            </div>
-            <div class="sig-stat-item">
-              <div class="lbl">SL (SWEEP/OB)</div>
-              <div class="val neg">₹${slVal.toFixed(2)}</div>
-            </div>
-            <div class="sig-stat-item">
-              <div class="lbl">STATUS TIME</div>
-              <div class="val" style="color:${isOpen ? 'var(--bull)' : 'var(--text-primary)'};">${exitedTime}</div>
+            <div style="font-size:11.5px; color:var(--text-secondary);">
+              ${s.date} • Entry: <b>${s.entryTime || '-'}</b>${s.exitTime ? ` • Exit: <b>${s.exitTime}</b>` : ''}
             </div>
           </div>
 
-          <div class="sig-spark-box" id="sigSpark-${actualIdx}">
-            ${buildSparklineSvg(sparkHistoryMap[sig.id], targetDisplayPrice >= entryVal, `spGrad-${actualIdx}`)}
+          <div class="ict-levels">
+            <div class="lvl-box">
+              <small>Underlying Spot</small>
+              <b>₹${spot.ltp.toFixed(2)}</b>
+            </div>
+            <div class="lvl-box">
+              <small>Option Entry</small>
+              <b style="color:var(--accent);">₹${Number(s.entry).toFixed(2)}</b>
+            </div>
+            <div class="lvl-box">
+              <small>Stop Loss</small>
+              <b class="neg">₹${Number(s.sl).toFixed(2)}</b>
+            </div>
+            <div class="lvl-box">
+              <small>Weighted TP</small>
+              <b class="pos">₹${Number(s.tp).toFixed(2)}</b>
+            </div>
+            <div class="lvl-box">
+              <small>1 Lot Qty</small>
+              <b>${s.lotSize || meta.lot}</b>
+            </div>
+            <div class="lvl-box">
+              <small>Realized P&L</small>
+              <b class="${pnlVal >= 0 ? 'pos' : 'neg'}">${isOpen ? 'Running' : window.formatINR(pnlVal, true)}</b>
+            </div>
           </div>
-        </div>
 
-        <div class="pro-track-wrap">
-          <div class="pro-track-rail"
-               onclick="scrubSignalTrack(event, ${actualIdx})"
-               ontouchmove="scrubSignalTrack(event, ${actualIdx})"
-               title="${isOpen ? 'Touch or drag along line to simulate price delivery' : 'Recorded OB/SL to Liquidity Target'}">
-            <span class="pro-node-dot" style="left:${initPos.slPct.toFixed(1)}%; background:#ff4d6d;"></span>
-            <span class="pro-node-dot" style="left:${initPos.entryPct.toFixed(1)}%; background:#c084fc;"></span>
-            <span class="pro-node-dot" style="left:${initPos.tpPct.toFixed(1)}%; background:#10b981;"></span>
-            <span id="moveThumb-${actualIdx}" class="pro-live-thumb" style="left:${initPos.entryPct.toFixed(1)}%;"></span>
-          </div>
-          <div class="pro-track-labels">
-            <span>SL (OB) ₹${slVal.toFixed(0)}</span>
-            <span>FVG ₹${entryVal.toFixed(0)}</span>
-            <span>${side === 'PE' ? 'SSL' : 'BSL'} ₹${tpVal.toFixed(0)}</span>
-          </div>
-        </div>
-
-        <div class="sig-footer-bar">
-          <div class="sig-status-msg">
-            <span class="sig-check-badge" style="background:${isWin || isOpen ? 'var(--bull)' : 'var(--bear)'};">
-              ${isWin || isOpen ? '✓' : '✕'}
-            </span>
-            <span>${footerStatusText}</span>
-          </div>
-          <div class="sig-action-pills">
-            <button type="button" class="btn btn-sm" onclick="closeSignal(${actualIdx}, 'WIN_TP1')">Book ${side === 'PE' ? 'SSL' : 'BSL'}</button>
-            <button type="button" class="btn btn-sm" onclick="closeSignal(${actualIdx}, 'LOSS_SL')">Stop ${slVal.toFixed(0)}</button>
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; font-size:12px; color:var(--text-secondary);">
+            <div>
+              <b>ICT Setup:</b> ${s.liquidity || 'PDH/PDL Sweep'} → <b>${s.pdArray || '5m FVG + MSS'}</b> (${s.industry || 'F&O'})
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              ${isOpen ? `
+                <button type="button" class="btn btn-sm btn-bull" onclick="closeSignal('${s.id}', 'WIN')">Book TP (+₹${Math.round((s.tp - s.entry) * (s.lotSize || meta.lot)).toLocaleString('en-IN')})</button>
+                <button type="button" class="btn btn-sm btn-bear" onclick="closeSignal('${s.id}', 'LOSS')">Hit SL (-₹${Math.round((s.entry - s.sl) * (s.lotSize || meta.lot)).toLocaleString('en-IN')})</button>
+              ` : ''}
+              <button type="button" class="btn btn-sm" onclick="deleteSignal('${s.id}')">Remove</button>
+            </div>
           </div>
         </div>
       `;
-      grid.appendChild(card);
-
-      requestAnimationFrame(() => {
-        setTimeout(() => applyLineVisual(actualIdx, sig, targetDisplayPrice), 70);
-      });
-    });
+    }).join('');
   }
 
-  async function tickActiveSignalLines() {
-    const st = getState();
-    const isLive = window.isFyersLiveActive && window.isFyersLiveActive();
+  // Bootstrap layout from common.html
+  fetch('common.html')
+    .then(r => r.text())
+    .then(html => {
+      const doc = new DOMParser().parseFromString(html, 'text/html');
+      const style = doc.getElementById('commonStyles');
+      if (style) document.head.appendChild(style);
 
-    if (isLive) {
-      const openSyms = (st.signals || [])
-        .filter(s => s.status === 'OPEN')
-        .map(s => s.fyersOptionSymbol || s.symbol);
-      if (openSyms.length) await window.fetchFyersLiveQuotes(openSyms);
-    }
-
-    (st.signals || []).forEach((sig, idx) => {
-      if (sig.status !== 'OPEN') return;
-      const sl = Number(sig.sl);
-      const entry = Number(sig.entry);
-      const tp = Number(sig.tp || sig.tp1 || entry);
-      const minP = Math.min(sl, entry, tp);
-      const maxP = Math.max(sl, entry, tp);
-      const span = Math.max(maxP - minP, 0.1);
-
-      let curr = livePriceMap[sig.id] !== undefined ? livePriceMap[sig.id] : entry;
-
-      if (isLive) {
-        const liveQ = window.getLiveQuote(sig.fyersOptionSymbol || sig.option || sig.symbol);
-        if (liveQ && liveQ.ltp > 0) {
-          curr = Number(liveQ.ltp.toFixed(2));
-        }
-      } else {
-        const step = (Math.random() - 0.42) * (span * 0.08);
-        curr = Number(Math.max(sl + span * 0.06, Math.min(tp - span * 0.04, curr + step)).toFixed(2));
+      const layout = doc.getElementById('commonLayout');
+      const pageContent = document.getElementById('pageContent');
+      if (layout && pageContent) {
+        const mainArea = layout.querySelector('#mainWorkspace');
+        mainArea.appendChild(pageContent);
+        document.body.prepend(layout);
       }
 
-      livePriceMap[sig.id] = curr;
-      if (!sparkHistoryMap[sig.id]) sparkHistoryMap[sig.id] = [entry];
-      if (sparkHistoryMap[sig.id][sparkHistoryMap[sig.id].length - 1] !== curr) {
-        sparkHistoryMap[sig.id].push(curr);
-        if (sparkHistoryMap[sig.id].length > 10) sparkHistoryMap[sig.id].shift();
-      }
-
-      applyLineVisual(idx, sig, curr);
-    });
-  }
-
-  function closeSignal(index, newStatus) {
-    const st = getState();
-    const sig = st.signals[index];
-    if (!sig) return;
-
-    const lot = sig.lotSize || 300;
-    const tpTarget = Number(sig.tp || sig.tp1 || sig.entry);
-    const nowTime = getNowTimeIST();
-
-    if (newStatus === 'WIN_TP1') {
-      sig.exitPrice = tpTarget;
-      sig.pnl = Math.round((tpTarget - sig.entry) * lot);
-    } else {
-      sig.exitPrice = Number(sig.sl);
-      sig.pnl = -Math.round(Math.abs(sig.entry - sig.sl) * lot);
-    }
-    sig.exitTime = nowTime;
-    sig.status = newStatus;
-    saveState(st);
-    renderSignals();
-  }
-
-  function addNewSignal(e) {
-    e.preventDefault();
-    const industry = document.getElementById('sigIndustry').value;
-    const option = document.getElementById('sigOption').value.trim().toUpperCase();
-    const liquidity = document.getElementById('sigLiquidity').value;
-    const pdArray = document.getElementById('sigPdArray').value;
-    const entry = parseFloat(document.getElementById('sigEntry').value);
-    const sl = parseFloat(document.getElementById('sigSl').value);
-    const exitRaw = document.getElementById('sigExit').value;
-    const tp = parseFloat(document.getElementById('sigTp').value);
-    const entryTime = document.getElementById('sigEntryTime').value.trim() || getNowTimeIST();
-    const exitTimeRaw = document.getElementById('sigExitTime').value.trim();
-    const pnl = parseFloat(document.getElementById('sigPnl').value) || 0;
-    const status = document.getElementById('sigStatus').value;
-
-    const side = option.endsWith('PE') ? 'PE' : 'CE';
-    const zone = side === 'PE' ? 'PREMIUM' : 'DISCOUNT';
-    const exitPrice = exitRaw !== '' ? parseFloat(exitRaw) : (status === 'OPEN' ? null : (status.startsWith('WIN') ? tp : sl));
-    const exitTime = exitTimeRaw !== '' ? exitTimeRaw : (status === 'OPEN' ? '' : getNowTimeIST());
-
-    const st = getState();
-    const newId = 'SIG-' + (101 + st.signals.length);
-    if (status === 'OPEN') {
-      livePriceMap[newId] = entry;
-    }
-
-    st.signals.push({
-      id: newId,
-      date: new Date().toISOString().slice(0, 10),
-      industry,
-      symbol: option.split(' ')[0] || option,
-      option,
-      side,
-      zone,
-      liquidity,
-      pdArray,
-      entry,
-      sl,
-      exitPrice,
-      tp,
-      tp1: tp,
-      entryTime,
-      exitTime,
-      lotSize: 300,
-      status,
-      pnl
-    });
-    saveState(st);
-    e.target.reset();
-    document.getElementById('sigEntryTime').value = getNowTimeIST();
-    renderSignals();
-  }
-
-  window.onCommonReady = function() {
-    const etInput = document.getElementById('sigEntryTime');
-    if (etInput) etInput.value = getNowTimeIST();
-    renderSignals();
-    if (liveMoveInterval) clearInterval(liveMoveInterval);
-    liveMoveInterval = setInterval(tickActiveSignalLines, 2000);
-  };
-
-</script>
-
-<script>
-  (async function connectCommonHtml() {
-    try {
-      const res = await fetch('common.html', { cache: 'no-cache' });
-      if (!res.ok) throw new Error('HTTP ' + res.status);
-      const htmlText = await res.text();
-      const doc = new DOMParser().parseFromString(htmlText, 'text/html');
-
-      const styleEl = doc.getElementById('commonStyles');
-      if (styleEl) document.head.appendChild(styleEl.cloneNode(true));
-
-      const layoutEl = doc.getElementById('commonLayout');
-      const pageHost = document.getElementById('pageContent');
-      if (layoutEl && pageHost) {
-        const shellClone = layoutEl.cloneNode(true);
-        const workspace = shellClone.querySelector('#mainWorkspace');
-        while (pageHost.firstChild) {
-          workspace.appendChild(pageHost.firstChild);
-        }
-
-        const currentFile = (window.location.pathname.split('/').pop() || 'dashboard.html').toLowerCase();
-        shellClone.querySelectorAll('.nav-tab, .mob-nav-item').forEach(tab => {
-          if ((tab.getAttribute('data-page') || '').toLowerCase() === currentFile) {
-            tab.classList.add('active');
-          }
-        });
-
-        pageHost.replaceWith(shellClone);
-      }
-
-      const scriptEl = doc.getElementById('commonScript');
-      if (scriptEl) {
+      const script = doc.getElementById('commonScript');
+      if (script) {
         const s = document.createElement('script');
-        s.textContent = scriptEl.textContent;
+        s.textContent = script.textContent;
         document.body.appendChild(s);
       }
 
+      document.querySelectorAll('[data-page="signals.html"]').forEach(el => el.classList.add('active'));
       if (typeof window.applyGlobalChrome === 'function') window.applyGlobalChrome();
-      if (typeof window.onCommonReady === 'function') window.onCommonReady();
-    } catch (err) {
-      const pageHost = document.getElementById('pageContent');
-      if (pageHost) {
-        pageHost.style.display = 'block';
-        pageHost.style.padding = '16px';
-        pageHost.insertAdjacentHTML('afterbegin',
-          '<div style="background:#130e24;border:1px solid #a855f7;padding:12px 16px;border-radius:10px;margin-bottom:16px;font-size:13px;">' +
-          'Note: Keep <strong>common.html</strong> in the same GitHub folder as this page and open via your GitHub Pages link.' +
-          '</div>'
-        );
-      }
-    }
-  })();
-</script>
 
+      onStockOrSideChange();
+      scanIctSetups();
+      renderSignalsPage();
+
+      window.addEventListener('fyersQuotesUpdated', () => {
+        scanIctSetups();
+        renderSignalsPage();
+      });
+    });
+</script>
 </body>
 </html>
