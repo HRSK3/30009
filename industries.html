@@ -3,365 +3,399 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Industries — ICT Liquidity & 1-OTM Scanner</title>
+  <title>Industries — Top Sectors & Top 3 Drill-Down</title>
   <style>
-    .ind-top-grid {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 12px;
+    .top-sectors-card {
+      background: var(--card-radial);
+      border: 1.5px solid var(--border-color);
+      border-radius: 18px;
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
       margin-bottom: 16px;
     }
-    @media (max-width: 900px) {
-      .ind-top-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .top-sectors-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+      margin-bottom: 12px;
     }
-    .sector-drawer {
+    .top-sectors-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+    .top-sectors-sub {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+    .sector-bar-row {
+      display: grid;
+      grid-template-columns: minmax(120px, 165px) 1fr 78px;
+      align-items: center;
+      gap: 14px;
+      padding: 11px 4px;
+      border-bottom: 1px solid rgba(139, 92, 246, 0.16);
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .sector-bar-row:hover {
+      background: rgba(168, 85, 247, 0.08);
+      border-radius: 8px;
+    }
+    .sector-bar-row:last-of-type {
+      border-bottom: none;
+    }
+    .sector-name-cell {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .bar-track {
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      overflow: hidden;
+      position: relative;
+    }
+    .bar-fill-pos {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #059669, #10b981);
+    }
+    .bar-fill-neg {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #e11d48, #ff4d6d);
+    }
+    .sector-pct-cell {
+      text-align: right;
+      font-size: 13.5px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+    .sectors-footer-note {
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+    .top3-panel {
       background: var(--card-radial);
       border: 1.5px solid var(--border-glow);
       border-radius: 18px;
-      padding: 16px;
-      margin-bottom: 16px;
+      padding: 18px 20px;
       box-shadow: var(--shadow);
+      margin-bottom: 16px;
     }
-    .sector-drawer-head {
+    .top3-panel-head {
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
       gap: 10px;
+      padding-bottom: 12px;
       margin-bottom: 14px;
-      padding-bottom: 10px;
       border-bottom: 1px solid var(--border-color);
     }
-    .liq-cards-grid {
+    .top3-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 12px;
     }
-    @media (max-width: 920px) {
-      .liq-cards-grid { grid-template-columns: minmax(0, 1fr); }
+    @media (max-width: 900px) {
+      .top3-grid { grid-template-columns: minmax(0, 1fr); }
+      .sector-bar-row {
+        grid-template-columns: minmax(95px, 125px) 1fr 68px;
+        gap: 10px;
+      }
     }
-    .liq-stock-card {
+    .top3-box {
       background: var(--bg-elevated);
       border: 1px solid var(--border-color);
       border-radius: 14px;
       padding: 14px;
+      cursor: pointer;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       gap: 10px;
-      transition: border-color 0.2s ease, transform 0.18s ease;
+      transition: border-color 0.18s ease, transform 0.15s ease;
     }
-    .liq-stock-card:hover {
+    .top3-box:hover {
       border-color: var(--accent);
       transform: translateY(-1px);
-    }
-    .sector-row-clickable {
-      cursor: pointer;
-      transition: background 0.15s ease;
-    }
-    .sector-row-clickable:hover {
-      background: rgba(168, 85, 247, 0.08);
     }
   </style>
 </head>
 <body>
 
 <div id="pageContent">
-  <!-- TOP SUMMARY STRIP -->
-  <div class="ind-top-grid">
-    <div class="card">
-      <div class="card-label">Tracked Sectors</div>
-      <div class="card-value" id="indCount">6</div>
-      <div class="card-foot">NSE F&O Liquidity Rotation</div>
-    </div>
-    <div class="card">
-      <div class="card-label">Leading Sector</div>
-      <div class="card-value" id="indLeader" style="font-size:17px; color:var(--bull);">—</div>
-      <div class="card-foot" id="indLeaderSub">Live Fyers Momentum</div>
-    </div>
-    <div class="card">
-      <div class="card-label">Active Drawer</div>
-      <div class="card-value" id="indActiveDrawer" style="font-size:17px; color:var(--accent);">None</div>
-      <div class="card-foot">Auto-closes after visiting a box</div>
-    </div>
-    <div class="card">
-      <div class="card-label">Option Strike Rule</div>
-      <div class="card-value" style="font-size:17px; color:var(--warn);">1-OTM CE / PE</div>
-      <div class="card-foot">Dynamic Lot Step Calculation</div>
-    </div>
-  </div>
+  <!-- DRILL-DOWN TOP 3 VIEW (OPENS WHEN YOU TOUCH A SECTOR, AUTO-CLOSES AFTER VISITING A BOX) -->
+  <div id="top3DrillContainer"></div>
 
-  <!-- EXPANDABLE TOP 3 LIQUIDITY DRAWER (AUTO-CLOSES AFTER VISITING A BOX) -->
-  <div id="sectorDrawerContainer"></div>
-
-  <!-- SECTOR ROTATION TABLE -->
-  <div class="section-shell">
-    <div class="section-shell-head">
-      <div class="section-shell-title">
-        <span>📊 NSE F&O Sector Liquidity & ICT Structure</span>
+  <!-- TOP SECTORS CARD (MATCHING SCREENSHOT LAYOUT) -->
+  <div class="top-sectors-card">
+    <div class="top-sectors-head">
+      <div class="top-sectors-title">
+        <span>≡ Top Sectors</span>
       </div>
-      <span class="tag tag-accent">Tap Any Sector to Inspect Top 3</span>
+      <div class="top-sectors-sub">today, F&O average</div>
     </div>
 
-    <div style="overflow-x:auto;">
-      <table>
-        <thead>
-          <tr>
-            <th>Rank</th>
-            <th>Sector</th>
-            <th>Avg % Chg</th>
-            <th>5m ADX</th>
-            <th>ICT Bias</th>
-            <th>Top 3 Stocks</th>
-            <th>Action</th>
-          </tr>
-        </thead>
-        <tbody id="sectorTableBody"></tbody>
-      </table>
+    <div id="sectorBarsList"></div>
+
+    <div class="sectors-footer-note">
+      Top 5 and weakest 2 sectors • Tap any sector to open its Top 3
     </div>
   </div>
 </div>
 
 <script>
-  const SECTORS_CONFIG = [
+  const SECTORS_DATA = [
     {
-      id: 'banking',
-      name: 'Banking',
-      adx: 31.4,
-      bias: 'DISCOUNT CE',
+      id: 'health-services',
+      name: 'Health Services',
+      pct: 1.40,
+      bias: 'CE',
       stocks: [
-        { sym: 'HDFCBANK',  rank: '#1 Liquidity', tag: 'ICT A+ READY', structure: 'Discount FVG + MSS', adx: 32.1, fallbackLtp: 872.35 },
-        { sym: 'ICICIBANK', rank: '#2 Liquidity', tag: 'ICT A+ READY', structure: 'SSL Sweep + OB',     adx: 30.8, fallbackLtp: 1671.50 },
-        { sym: 'SBIN',      rank: '#3 Liquidity', tag: 'MONITOR',      structure: 'Discount OTE',       adx: 27.4, fallbackLtp: 1124.00 }
+        { sym: 'APOLLOHOSP', rank: '#1 Top Stock', structure: 'Discount FVG + MSS', fallbackLtp: 6940.00, chp: 1.62 },
+        { sym: 'MAXHEALTH',  rank: '#2 Top Stock', structure: 'PDL Sweep + OB',     fallbackLtp: 1085.00, chp: 1.35 },
+        { sym: 'FORTIS',     rank: '#3 Top Stock', structure: '5m Breaker Block',   fallbackLtp: 642.00,  chp: 1.23 }
       ]
     },
     {
-      id: 'auto',
-      name: 'Auto & EV',
-      adx: 28.6,
-      bias: 'DISCOUNT CE',
+      id: 'health-tech',
+      name: 'Health Technology',
+      pct: 0.90,
+      bias: 'CE',
       stocks: [
-        { sym: 'M&M',        rank: '#1 Liquidity', tag: 'ICT A+ READY', structure: 'PDL Sweep + 5m FVG', adx: 29.5, fallbackLtp: 3025.00 },
-        { sym: 'TATAMOTORS', rank: '#2 Liquidity', tag: 'MONITOR',      structure: '5m Order Block',     adx: 26.2, fallbackLtp: 792.00 },
-        { sym: 'MARUTI',     rank: '#3 Liquidity', tag: 'ICT A+ READY', structure: 'Breaker + MSS',      adx: 28.1, fallbackLtp: 11240.00 }
+        { sym: 'SUNPHARMA',  rank: '#1 Top Stock', structure: 'SSL Sweep + 5m FVG', fallbackLtp: 1845.00, chp: 1.12 },
+        { sym: 'CIPLA',      rank: '#2 Top Stock', structure: 'Discount OTE + MSS', fallbackLtp: 1510.00, chp: 0.84 },
+        { sym: 'DRREDDY',    rank: '#3 Top Stock', structure: '5m Order Block',     fallbackLtp: 1265.00, chp: 0.74 }
       ]
     },
     {
-      id: 'defence',
-      name: 'Capital Goods & Defence',
-      adx: 26.9,
-      bias: 'PREMIUM PE',
+      id: 'process-ind',
+      name: 'Process Industries',
+      pct: 0.47,
+      bias: 'CE',
       stocks: [
-        { sym: 'BEL',  rank: '#1 Liquidity', tag: 'ICT A+ READY', structure: 'BSL Sweep + 5m FVG', adx: 28.4, fallbackLtp: 314.50 },
-        { sym: 'HAL',  rank: '#2 Liquidity', tag: 'MONITOR',      structure: 'Premium OB Retest',  adx: 25.7, fallbackLtp: 4460.00 },
-        { sym: 'LT',   rank: '#3 Liquidity', tag: 'ICT A+ READY', structure: 'EQH Raid + MSS',     adx: 26.6, fallbackLtp: 3690.00 }
+        { sym: 'TATASTEEL',  rank: '#1 Top Stock', structure: 'PDL Sweep + FVG',    fallbackLtp: 148.50,  chp: 0.65 },
+        { sym: 'HINDALCO',   rank: '#2 Top Stock', structure: 'Discount 5m OB',     fallbackLtp: 662.00,  chp: 0.41 },
+        { sym: 'JSWSTEEL',   rank: '#3 Top Stock', structure: 'Breaker + MSS',      fallbackLtp: 974.00,  chp: 0.35 }
       ]
     },
     {
-      id: 'it',
-      name: 'IT Services',
-      adx: 24.2,
-      bias: 'DISCOUNT CE',
+      id: 'tech-services',
+      name: 'Technology Services',
+      pct: 0.01,
+      bias: 'CE',
       stocks: [
-        { sym: 'INFY', rank: '#1 Liquidity', tag: 'ICT A+ READY', structure: 'SSL Sweep + FVG',    adx: 25.1, fallbackLtp: 1915.00 },
-        { sym: 'TCS',  rank: '#2 Liquidity', tag: 'MONITOR',      structure: 'Discount 5m OB',     adx: 23.8, fallbackLtp: 4280.00 },
-        { sym: 'LT',   rank: '#3 Liquidity', tag: 'MONITOR',      structure: 'PDL Sweep + MSS',    adx: 24.0, fallbackLtp: 3690.00 }
+        { sym: 'TCS',        rank: '#1 Top Stock', structure: 'Discount Liquidity', fallbackLtp: 4280.00, chp: 0.24 },
+        { sym: 'INFY',       rank: '#2 Top Stock', structure: '5m FVG Retest',      fallbackLtp: 1915.00, chp: -0.08 },
+        { sym: 'TECHM',      rank: '#3 Top Stock', structure: 'PDL Sweep',          fallbackLtp: 1712.00, chp: -0.13 }
       ]
     },
     {
-      id: 'energy',
-      name: 'Energy & Oil',
-      adx: 25.5,
-      bias: 'PREMIUM PE',
+      id: 'electronic-tech',
+      name: 'Electronic Technology',
+      pct: -0.13,
+      bias: 'PE',
       stocks: [
-        { sym: 'RELIANCE', rank: '#1 Liquidity', tag: 'ICT A+ READY', structure: 'PDH Sweep + 5m FVG', adx: 26.8, fallbackLtp: 1278.00 },
-        { sym: 'SBIN',     rank: '#2 Liquidity', tag: 'MONITOR',      structure: '5m Breaker Block',   adx: 24.4, fallbackLtp: 1124.00 },
-        { sym: 'HDFCBANK', rank: '#3 Liquidity', tag: 'MONITOR',      structure: 'Premium Liquidity',  adx: 23.9, fallbackLtp: 872.35 }
+        { sym: 'BEL',        rank: '#1 Top Stock', structure: 'PDH Sweep + FVG',    fallbackLtp: 314.50,  chp: -0.22 },
+        { sym: 'DIXON',      rank: '#2 Top Stock', structure: 'Premium 5m OB',      fallbackLtp: 16420.00,chp: -0.15 },
+        { sym: 'KAYNES',     rank: '#3 Top Stock', structure: 'Breaker + MSS',      fallbackLtp: 6120.00, chp: -0.02 }
+      ]
+    },
+    {
+      id: 'retail-trade',
+      name: 'Retail Trade',
+      pct: -1.03,
+      bias: 'PE',
+      stocks: [
+        { sym: 'TRENT',      rank: '#1 Top Stock', structure: 'BSL Sweep + 5m FVG', fallbackLtp: 6780.00, chp: -1.34 },
+        { sym: 'DMART',      rank: '#2 Top Stock', structure: 'Premium OB Shift',   fallbackLtp: 3890.00, chp: -0.92 },
+        { sym: 'NYKAA',      rank: '#3 Top Stock', structure: 'EQH Raid + MSS',     fallbackLtp: 176.40,  chp: -0.83 }
+      ]
+    },
+    {
+      id: 'transportation',
+      name: 'Transportation',
+      pct: -1.85,
+      bias: 'PE',
+      stocks: [
+        { sym: 'INDIGO',     rank: '#1 Top Stock', structure: 'PDH Sweep + 5m FVG', fallbackLtp: 4520.00, chp: -2.15 },
+        { sym: 'M&M',        rank: '#2 Top Stock', structure: 'Premium Breaker',    fallbackLtp: 3025.00, chp: -1.78 },
+        { sym: 'TATAMOTORS', rank: '#3 Top Stock', structure: '5m MSS Bearish',     fallbackLtp: 792.00,  chp: -1.62 }
       ]
     }
   ];
 
-  // Track currently opened sector drawer and whether a box inside it has been visited
-  let openSectorId = null;
-  let visitedInCurrentDrawer = false;
+  let activeSectorId = null;
+  let boxVisited = false;
 
-  function getQuoteForStock(stock) {
+  function getLiveStockMetrics(stock, sectorPct) {
     if (typeof window.getLiveQuote === 'function') {
       const q = window.getLiveQuote(stock.sym);
       if (q && Number(q.ltp) > 0) {
-        return { ltp: Number(q.ltp), chp: Number(q.chp || 0) };
+        return { ltp: Number(q.ltp), chp: Number(q.chp || stock.chp) };
       }
     }
-    return { ltp: stock.fallbackLtp, chp: -0.25 };
+    return { ltp: stock.fallbackLtp, chp: stock.chp };
   }
 
-  function getSectorAvgChg(sector) {
-    const vals = sector.stocks.map(s => getQuoteForStock(s).chp);
-    const sum = vals.reduce((a, b) => a + b, 0);
-    return vals.length ? sum / vals.length : 0;
-  }
-
-  function toggleSectorDrawer(sectorId) {
-    if (openSectorId === sectorId) {
-      closeSectorDrawer();
-    } else {
-      openSectorId = sectorId;
-      visitedInCurrentDrawer = false;
-      renderIndustriesPage();
+  function getSectorLivePct(sec) {
+    if (typeof window.getLiveQuote === 'function') {
+      const liveChps = sec.stocks
+        .map(s => window.getLiveQuote(s.sym))
+        .filter(q => q && Number(q.ltp) > 0 && Number.isFinite(Number(q.chp)))
+        .map(q => Number(q.chp));
+      if (liveChps.length) {
+        return liveChps.reduce((a, b) => a + b, 0) / liveChps.length;
+      }
     }
+    return sec.pct;
   }
 
-  function closeSectorDrawer() {
-    openSectorId = null;
-    visitedInCurrentDrawer = false;
-    renderIndustriesPage();
+  function openSectorTop3(sectorId) {
+    activeSectorId = sectorId;
+    boxVisited = false;
+    renderAllIndustries();
   }
 
-  // Called when user visits/clicks any box inside the Top 3 Liquidity drawer:
-  // opens the signal box / target page AND automatically closes the drawer after the visit.
-  function visitLiquidityBox(sym, side, strikeText, ltp) {
-    visitedInCurrentDrawer = true;
+  function closeSectorTop3() {
+    activeSectorId = null;
+    boxVisited = false;
+    renderAllIndustries();
+  }
+
+  function visitTop3Box(sym, side, strike, ltp) {
+    boxVisited = true;
     try {
       sessionStorage.setItem('ict_prefill_signal', JSON.stringify({
         symbol: sym,
         side: side,
-        option: `${sym} ${strikeText}`,
+        option: `${sym} ${strike}`,
         spot: ltp,
         visitedAt: Date.now()
       }));
     } catch (e) {}
 
-    // Auto-close the Top 3 drawer immediately after visiting this box
-    openSectorId = null;
-    visitedInCurrentDrawer = false;
-    renderIndustriesPage();
+    // Automatically close the Top 3 view after visiting this box
+    activeSectorId = null;
+    boxVisited = false;
+    renderAllIndustries();
 
     window.location.href = `signals.html?sym=${encodeURIComponent(sym)}&side=${encodeURIComponent(side)}`;
   }
 
-  function renderSectorDrawer() {
-    const container = document.getElementById('sectorDrawerContainer');
-    const drawerLabel = document.getElementById('indActiveDrawer');
+  function renderSectorBars() {
+    const container = document.getElementById('sectorBarsList');
     if (!container) return;
 
-    if (!openSectorId || visitedInCurrentDrawer) {
-      openSectorId = null;
-      visitedInCurrentDrawer = false;
-      container.innerHTML = '';
-      if (drawerLabel) drawerLabel.textContent = 'None';
+    const computed = SECTORS_DATA.map(sec => ({
+      ...sec,
+      livePct: getSectorLivePct(sec)
+    })).sort((a, b) => b.livePct - a.livePct);
+
+    // Top 5 and weakest 2 sectors (matching the card note)
+    const displayList = computed.length > 7
+      ? [...computed.slice(0, 5), ...computed.slice(-2)]
+      : computed;
+
+    const maxAbs = Math.max(...displayList.map(x => Math.abs(x.livePct)), 0.25);
+
+    container.innerHTML = displayList.map(sec => {
+      const isPos = sec.livePct >= 0;
+      const widthPct = Math.max(4, Math.min(100, (Math.abs(sec.livePct) / maxAbs) * 62));
+      const signStr = isPos ? '+' : '';
+      return `
+        <div class="sector-bar-row" onclick="openSectorTop3('${sec.id}')">
+          <div class="sector-name-cell" title="${sec.name}">${sec.name}</div>
+          <div class="bar-track">
+            <div class="${isPos ? 'bar-fill-pos' : 'bar-fill-neg'}" style="width:${widthPct.toFixed(0)}%;"></div>
+          </div>
+          <div class="sector-pct-cell ${isPos ? 'pos' : 'neg'}">${signStr}${sec.livePct.toFixed(2)}%</div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function renderTop3DrillDown() {
+    const host = document.getElementById('top3DrillContainer');
+    if (!host) return;
+
+    if (!activeSectorId || boxVisited) {
+      activeSectorId = null;
+      boxVisited = false;
+      host.innerHTML = '';
       return;
     }
 
-    const sector = SECTORS_CONFIG.find(s => s.id === openSectorId);
-    if (!sector) {
-      container.innerHTML = '';
-      if (drawerLabel) drawerLabel.textContent = 'None';
+    const sec = SECTORS_DATA.find(s => s.id === activeSectorId);
+    if (!sec) {
+      host.innerHTML = '';
       return;
     }
 
-    const avgChg = getSectorAvgChg(sector);
-    if (drawerLabel) drawerLabel.textContent = sector.name;
+    const livePct = getSectorLivePct(sec);
+    const side = livePct >= 0 ? 'CE' : 'PE';
 
-    const side = sector.bias.includes('PE') ? 'PE' : 'CE';
-
-    const cardsHtml = sector.stocks.map(stItem => {
-      const q = getQuoteForStock(stItem);
+    const boxesHtml = sec.stocks.map(st => {
+      const m = getLiveStockMetrics(st, livePct);
       const strike = typeof window.calcOneOtmStrike === 'function'
-        ? window.calcOneOtmStrike(q.ltp, side)
-        : `${Math.round(q.ltp)} ${side}`;
-      const poolLow = (q.ltp * 0.992).toFixed(2);
-      const poolHigh = (q.ltp * 1.008).toFixed(2);
-      const chgCls = q.chp >= 0 ? 'pos' : 'neg';
-      const isReady = stItem.tag.includes('A+');
+        ? window.calcOneOtmStrike(m.ltp, side)
+        : `${Math.round(m.ltp)} ${side}`;
+      const chgPos = m.chp >= 0;
 
       return `
-        <div class="liq-stock-card" onclick="visitLiquidityBox('${stItem.sym}', '${side}', '${strike}', ${q.ltp})">
+        <div class="top3-box" onclick="visitTop3Box('${st.sym}', '${side}', '${strike}', ${m.ltp})">
           <div>
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:8px;">
-              <span class="tag tag-accent">${stItem.rank}</span>
-              <span class="tag ${isReady ? 'tag-bull' : 'tag-warn'}">${stItem.tag}</span>
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:6px;">
+              <span class="tag tag-accent">${st.rank}</span>
+              <span class="tag ${side === 'CE' ? 'tag-bull' : 'tag-bear'}">1-OTM ${strike}</span>
             </div>
-            <div style="display:flex; justify-content:space-between; align-items:baseline; gap:8px; margin-bottom:8px;">
-              <b style="font-size:17px;">${stItem.sym}</b>
-              <span class="${chgCls}" style="font-weight:800; font-size:14px;">₹${q.ltp.toFixed(2)} (${q.chp >= 0 ? '+' : ''}${q.chp.toFixed(2)}%)</span>
+            <div style="display:flex; justify-content:space-between; align-items:baseline; margin-bottom:6px;">
+              <b style="font-size:16px;">${st.sym}</b>
+              <span class="${chgPos ? 'pos' : 'neg'}" style="font-weight:800;">₹${m.ltp.toFixed(2)} (${chgPos ? '+' : ''}${m.chp.toFixed(2)}%)</span>
             </div>
-            <div style="font-size:11.5px; color:var(--text-secondary); line-height:1.5;">
-              <div>Liquidity Pool: <b>${poolLow} – ${poolHigh}</b></div>
-              <div>ICT Structure: <b>${stItem.structure} • ADX ${stItem.adx}</b></div>
-              <div>1 OTM Contract: <b>${stItem.sym} ${strike}</b></div>
+            <div style="font-size:11.5px; color:var(--text-secondary);">
+              ICT Setup: <b>${st.structure}</b>
             </div>
           </div>
-          <button type="button" class="btn ${isReady ? 'btn-primary' : 'btn-bull'}" style="width:100%;"
-            onclick="event.stopPropagation(); visitLiquidityBox('${stItem.sym}', '${side}', '${strike}', ${q.ltp})">
-            Open Signal Box →
+          <button type="button" class="btn btn-sm btn-primary" style="width:100%;"
+            onclick="event.stopPropagation(); visitTop3Box('${st.sym}', '${side}', '${strike}', ${m.ltp})">
+            Open in Signals →
           </button>
         </div>
       `;
     }).join('');
 
-    container.innerHTML = `
-      <div class="sector-drawer">
-        <div class="sector-drawer-head">
-          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-            <span class="tag tag-warn">RANK • WATCH</span>
-            <b style="font-size:16px;">${sector.name} — Top 3 Liquidity</b>
+    host.innerHTML = `
+      <div class="top3-panel">
+        <div class="top3-panel-head">
+          <div>
+            <b style="font-size:16px;">${sec.name} — Top 3 Stocks</b>
+            <span class="${livePct >= 0 ? 'pos' : 'neg'}" style="margin-left:8px; font-weight:700;">(${livePct >= 0 ? '+' : ''}${livePct.toFixed(2)}%)</span>
           </div>
-          <div style="display:flex; align-items:center; gap:10px; font-size:12px;">
-            <span class="${avgChg >= 0 ? 'pos' : 'neg'}" style="font-weight:700;">${avgChg >= 0 ? '+' : ''}${avgChg.toFixed(2)}%</span>
-            <span style="color:var(--text-secondary);">• ADX ${sector.adx}</span>
-            <button type="button" class="btn btn-sm" onclick="closeSectorDrawer()">✕ Close</button>
-          </div>
+          <button type="button" class="btn btn-sm" onclick="closeSectorTop3()">✕ Close</button>
         </div>
-        <div class="liq-cards-grid">${cardsHtml}</div>
+        <div class="top3-grid">${boxesHtml}</div>
       </div>
     `;
   }
 
-  function renderSectorTable() {
-    const tbody = document.getElementById('sectorTableBody');
-    if (!tbody) return;
-
-    const ranked = SECTORS_CONFIG
-      .map((sec, idx) => ({ sec, baseRank: idx + 1, avgChg: getSectorAvgChg(sec) }))
-      .sort((a, b) => b.avgChg - a.avgChg);
-
-    if (ranked.length) {
-      const top = ranked[0];
-      const leaderEl = document.getElementById('indLeader');
-      const subEl = document.getElementById('indLeaderSub');
-      if (leaderEl) leaderEl.textContent = top.sec.name;
-      if (subEl) subEl.textContent = `Avg ${top.avgChg >= 0 ? '+' : ''}${top.avgChg.toFixed(2)}% • ADX ${top.sec.adx}`;
-    }
-
-    tbody.innerHTML = ranked.map((item, i) => {
-      const { sec, avgChg } = item;
-      const isCe = sec.bias.includes('CE');
-      const isOpen = openSectorId === sec.id;
-      return `
-        <tr class="sector-row-clickable" onclick="toggleSectorDrawer('${sec.id}')">
-          <td><b>#${i + 1}</b></td>
-          <td><b>${sec.name}</b></td>
-          <td class="${avgChg >= 0 ? 'pos' : 'neg'}" style="font-weight:700;">${avgChg >= 0 ? '+' : ''}${avgChg.toFixed(2)}%</td>
-          <td>${sec.adx}</td>
-          <td><span class="tag ${isCe ? 'tag-bull' : 'tag-bear'}">${sec.bias}</span></td>
-          <td style="color:var(--text-secondary);">${sec.stocks.map(s => s.sym).join(', ')}</td>
-          <td>
-            <button type="button" class="btn btn-sm ${isOpen ? 'btn-primary' : ''}"
-              onclick="event.stopPropagation(); toggleSectorDrawer('${sec.id}')">
-              ${isOpen ? 'Hide Top 3' : 'View Top 3'}
-            </button>
-          </td>
-        </tr>
-      `;
-    }).join('');
+  function renderAllIndustries() {
+    renderTop3DrillDown();
+    renderSectorBars();
   }
 
-  function renderIndustriesPage() {
-    renderSectorDrawer();
-    renderSectorTable();
-  }
-
-  // Bootstrap layout from common.html
   fetch('common.html')
     .then(r => r.text())
     .then(html => {
@@ -387,10 +421,10 @@
       document.querySelectorAll('[data-page="industries.html"]').forEach(el => el.classList.add('active'));
       if (typeof window.applyGlobalChrome === 'function') window.applyGlobalChrome();
 
-      renderIndustriesPage();
+      renderAllIndustries();
 
       window.addEventListener('fyersQuotesUpdated', () => {
-        renderIndustriesPage();
+        renderAllIndustries();
       });
     });
 </script>
