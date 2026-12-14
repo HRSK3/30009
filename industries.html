@@ -1,495 +1,398 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="violet-obsidian">
+<html lang="en">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-<title>Industries — SNIPER A+ Institutional Terminal</title>
-<style>
-  body { background: #090612; color: #f8fafc; margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif; }
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Industries — ICT Liquidity & 1-OTM Scanner</title>
+  <style>
+    .ind-top-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 900px) {
+      .ind-top-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    }
+    .sector-drawer {
+      background: var(--card-radial);
+      border: 1.5px solid var(--border-glow);
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+    }
+    .sector-drawer-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-color);
+    }
+    .liq-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+    @media (max-width: 920px) {
+      .liq-cards-grid { grid-template-columns: minmax(0, 1fr); }
+    }
+    .liq-stock-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      transition: border-color 0.2s ease, transform 0.18s ease;
+    }
+    .liq-stock-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+    .sector-row-clickable {
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .sector-row-clickable:hover {
+      background: rgba(168, 85, 247, 0.08);
+    }
+  </style>
 </head>
 <body>
-<div id="pageContent" style="display:none;">
 
-  <!-- EXPANDED TOP 3 LIQUIDITY STOCKS PANEL (OPENS INSIDE WHEN CLICKED) -->
-  <section id="industryDetailPanel" class="section-shell" style="display:none; border:1.5px solid var(--border-glow);">
-    <div class="section-shell-head">
-      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-        <span class="gold-pill" id="detailRankBadge">LIVE RANK #1</span>
-        <h2 id="detailSectorTitle" style="font-size:16.5px; font-weight:900;">Banking — Top 3 Liquidity Stocks</h2>
-      </div>
-      <div style="display:flex; align-items:center; gap:8px;">
-        <span id="detailSectorMeta" style="font-size:11.5px; color:var(--text-secondary);">Live Feed</span>
-        <button class="btn btn-sm" onclick="closeIndustryDetail()">✕ Close</button>
-      </div>
+<div id="pageContent">
+  <!-- TOP SUMMARY STRIP -->
+  <div class="ind-top-grid">
+    <div class="card">
+      <div class="card-label">Tracked Sectors</div>
+      <div class="card-value" id="indCount">6</div>
+      <div class="card-foot">NSE F&O Liquidity Rotation</div>
     </div>
+    <div class="card">
+      <div class="card-label">Leading Sector</div>
+      <div class="card-value" id="indLeader" style="font-size:17px; color:var(--bull);">—</div>
+      <div class="card-foot" id="indLeaderSub">Live Fyers Momentum</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Active Drawer</div>
+      <div class="card-value" id="indActiveDrawer" style="font-size:17px; color:var(--accent);">None</div>
+      <div class="card-foot">Auto-closes after visiting a box</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Option Strike Rule</div>
+      <div class="card-value" style="font-size:17px; color:var(--warn);">1-OTM CE / PE</div>
+      <div class="card-foot">Dynamic Lot Step Calculation</div>
+    </div>
+  </div>
 
-    <div id="top3StocksGrid" class="grid-2" style="margin-bottom:0;"></div>
-  </section>
+  <!-- EXPANDABLE TOP 3 LIQUIDITY DRAWER (AUTO-CLOSES AFTER VISITING A BOX) -->
+  <div id="sectorDrawerContainer"></div>
 
-  <!-- ALL 8 INDUSTRIES LIVE FEED SHELL -->
-  <section class="section-shell" style="margin-bottom:0;">
+  <!-- SECTOR ROTATION TABLE -->
+  <div class="section-shell">
     <div class="section-shell-head">
       <div class="section-shell-title">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-          <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
-        </svg>
-        <span>8 Core Industries • <span id="feedSourceLabel">Guest Simulated</span></span>
+        <span>📊 NSE F&O Sector Liquidity & ICT Structure</span>
       </div>
-      <div style="display:flex; gap:6px; align-items:center;">
-        <span id="liveTickStatusPill" class="pill-badge pill-guest">
-          <span class="dot"></span> SIMULATED
-        </span>
-        <button class="btn btn-sm" id="toggleTickBtn" onclick="toggleLiveTick()">Pause</button>
-      </div>
+      <span class="tag tag-accent">Tap Any Sector to Inspect Top 3</span>
     </div>
 
-    <div id="industriesGrid" class="grid-4" style="margin-bottom:0;"></div>
-  </section>
-
+    <div style="overflow-x:auto;">
+      <table>
+        <thead>
+          <tr>
+            <th>Rank</th>
+            <th>Sector</th>
+            <th>Avg % Chg</th>
+            <th>5m ADX</th>
+            <th>ICT Bias</th>
+            <th>Top 3 Stocks</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="sectorTableBody"></tbody>
+      </table>
+    </div>
+  </div>
 </div>
 
 <script>
-
-  const INDUSTRIES_DATA = [
+  const SECTORS_CONFIG = [
     {
       id: 'banking',
       name: 'Banking',
-      index: 'NIFTY BANK',
-      fyersIndex: 'NSE:NIFTYBANK-INDEX',
-      changePct: 1.48,
-      prevChangePct: 1.48,
       adx: 31.4,
+      bias: 'DISCOUNT CE',
       stocks: [
-        { rank: '#1 Liquidity', symbol: 'HDFCBANK', ltp: 871.40, prevLtp: 871.40, chgPct: 0.65, orbHigh: 874.00, orbLow: 866.50, vwap: 'Discount FVG + MSS', adx: 32.1, strike: '880 CE', setupReady: true },
-        { rank: '#2 Liquidity', symbol: 'ICICIBANK', ltp: 1326.80, prevLtp: 1326.80, chgPct: 1.52, orbHigh: 1319.50, orbLow: 1306.00, vwap: 'SSL Sweep + OB', adx: 30.8, strike: '1330 CE', setupReady: true },
-        { rank: '#3 Liquidity', symbol: 'SBIN', ltp: 864.20, prevLtp: 864.20, chgPct: 1.10, orbHigh: 861.00, orbLow: 852.40, vwap: 'Discount OTE', adx: 27.4, strike: '870 CE', setupReady: false }
+        { sym: 'HDFCBANK',  rank: '#1 Liquidity', tag: 'ICT A+ READY', structure: 'Discount FVG + MSS', adx: 32.1, fallbackLtp: 872.35 },
+        { sym: 'ICICIBANK', rank: '#2 Liquidity', tag: 'ICT A+ READY', structure: 'SSL Sweep + OB',     adx: 30.8, fallbackLtp: 1671.50 },
+        { sym: 'SBIN',      rank: '#3 Liquidity', tag: 'MONITOR',      structure: 'Discount OTE',       adx: 27.4, fallbackLtp: 1124.00 }
       ]
     },
     {
       id: 'auto',
       name: 'Auto & EV',
-      index: 'NIFTY AUTO',
-      fyersIndex: 'NSE:NIFTYAUTO-INDEX',
-      changePct: 1.31,
-      prevChangePct: 1.31,
-      adx: 29.6,
+      adx: 28.6,
+      bias: 'DISCOUNT CE',
       stocks: [
-        { rank: '#1 Liquidity', symbol: 'M&M', ltp: 3068.00, prevLtp: 3068.00, chgPct: 1.84, orbHigh: 3048.00, orbLow: 3015.00, vwap: 'PDL Sweep + FVG', adx: 33.0, strike: '3080 CE', setupReady: true },
-        { rank: '#2 Liquidity', symbol: 'MARUTI', ltp: 11420.00, prevLtp: 11420.00, chgPct: 1.18, orbHigh: 11365.00, orbLow: 11280.00, vwap: 'Discount MSS', adx: 28.2, strike: '11500 CE', setupReady: true },
-        { rank: '#3 Liquidity', symbol: 'BAJAJ-AUTO', ltp: 9185.00, prevLtp: 9185.00, chgPct: 0.82, orbHigh: 9160.00, orbLow: 9090.00, vwap: 'Equilibrium', adx: 24.5, strike: '9200 CE', setupReady: false }
+        { sym: 'M&M',        rank: '#1 Liquidity', tag: 'ICT A+ READY', structure: 'PDL Sweep + 5m FVG', adx: 29.5, fallbackLtp: 3025.00 },
+        { sym: 'TATAMOTORS', rank: '#2 Liquidity', tag: 'MONITOR',      structure: '5m Order Block',     adx: 26.2, fallbackLtp: 792.00 },
+        { sym: 'MARUTI',     rank: '#3 Liquidity', tag: 'ICT A+ READY', structure: 'Breaker + MSS',      adx: 28.1, fallbackLtp: 11240.00 }
       ]
     },
     {
       id: 'defence',
-      name: 'Defence & Infra',
-      index: 'NIFTY INFRA',
-      fyersIndex: 'NSE:NIFTYINFRA-INDEX',
-      changePct: -1.19,
-      prevChangePct: -1.19,
-      adx: 28.9,
+      name: 'Capital Goods & Defence',
+      adx: 26.9,
+      bias: 'PREMIUM PE',
       stocks: [
-        { rank: '#1 Liquidity', symbol: 'BEL', ltp: 307.40, prevLtp: 307.40, chgPct: -1.62, orbHigh: 313.20, orbLow: 309.50, vwap: 'Premium BSL Raid', adx: 30.2, strike: '305 PE', setupReady: true },
-        { rank: '#2 Liquidity', symbol: 'HAL', ltp: 4412.00, prevLtp: 4412.00, chgPct: -1.34, orbHigh: 4475.00, orbLow: 4430.00, vwap: 'Bearish OB + FVG', adx: 27.9, strike: '4400 PE', setupReady: true },
-        { rank: '#3 Liquidity', symbol: 'LT', ltp: 3685.00, prevLtp: 3685.00, chgPct: -0.75, orbHigh: 3715.00, orbLow: 3690.00, vwap: 'Premium OTE', adx: 23.1, strike: '3660 PE', setupReady: false }
+        { sym: 'BEL',  rank: '#1 Liquidity', tag: 'ICT A+ READY', structure: 'BSL Sweep + 5m FVG', adx: 28.4, fallbackLtp: 314.50 },
+        { sym: 'HAL',  rank: '#2 Liquidity', tag: 'MONITOR',      structure: 'Premium OB Retest',  adx: 25.7, fallbackLtp: 4460.00 },
+        { sym: 'LT',   rank: '#3 Liquidity', tag: 'ICT A+ READY', structure: 'EQH Raid + MSS',     adx: 26.6, fallbackLtp: 3690.00 }
       ]
     },
     {
       id: 'it',
       name: 'IT Services',
-      index: 'NIFTY IT',
-      fyersIndex: 'NSE:NIFTYIT-INDEX',
-      changePct: 0.94,
-      prevChangePct: 0.94,
-      adx: 26.8,
+      adx: 24.2,
+      bias: 'DISCOUNT CE',
       stocks: [
-        { rank: '#1 Liquidity', symbol: 'INFY', ltp: 1928.40, prevLtp: 1928.40, chgPct: 1.25, orbHigh: 1918.00, orbLow: 1901.00, vwap: 'Asian Low Sweep', adx: 28.7, strike: '1940 CE', setupReady: true },
-        { rank: '#2 Liquidity', symbol: 'TCS', ltp: 4185.00, prevLtp: 4185.00, chgPct: 0.88, orbHigh: 4168.00, orbLow: 4135.00, vwap: 'Discount FVG', adx: 25.6, strike: '4200 CE', setupReady: false },
-        { rank: '#3 Liquidity', symbol: 'HCLTECH', ltp: 1864.00, prevLtp: 1864.00, chgPct: 0.71, orbHigh: 1858.00, orbLow: 1842.00, vwap: 'Equilibrium', adx: 24.0, strike: '1880 CE', setupReady: false }
-      ]
-    },
-    {
-      id: 'metals',
-      name: 'Metals & Mining',
-      index: 'NIFTY METAL',
-      fyersIndex: 'NSE:NIFTYMETAL-INDEX',
-      changePct: -0.78,
-      prevChangePct: -0.78,
-      adx: 25.4,
-      stocks: [
-        { rank: '#1 Liquidity', symbol: 'TATASTEEL', ltp: 148.60, prevLtp: 148.60, chgPct: -1.05, orbHigh: 151.10, orbLow: 149.40, vwap: 'Premium FVG', adx: 26.9, strike: '147 PE', setupReady: false },
-        { rank: '#2 Liquidity', symbol: 'HINDALCO', ltp: 654.20, prevLtp: 654.20, chgPct: -0.84, orbHigh: 662.00, orbLow: 656.50, vwap: 'PDH Rejection', adx: 25.1, strike: '650 PE', setupReady: false },
-        { rank: '#3 Liquidity', symbol: 'VEDL', ltp: 468.90, prevLtp: 468.90, chgPct: -0.52, orbHigh: 474.00, orbLow: 469.80, vwap: 'Equilibrium', adx: 22.8, strike: '465 PE', setupReady: false }
+        { sym: 'INFY', rank: '#1 Liquidity', tag: 'ICT A+ READY', structure: 'SSL Sweep + FVG',    adx: 25.1, fallbackLtp: 1915.00 },
+        { sym: 'TCS',  rank: '#2 Liquidity', tag: 'MONITOR',      structure: 'Discount 5m OB',     adx: 23.8, fallbackLtp: 4280.00 },
+        { sym: 'LT',   rank: '#3 Liquidity', tag: 'MONITOR',      structure: 'PDL Sweep + MSS',    adx: 24.0, fallbackLtp: 3690.00 }
       ]
     },
     {
       id: 'energy',
-      name: 'Oil & Power',
-      index: 'NIFTY ENERGY',
-      fyersIndex: 'NSE:NIFTYENERGY-INDEX',
-      changePct: 0.42,
-      prevChangePct: 0.42,
-      adx: 19.8,
+      name: 'Energy & Oil',
+      adx: 25.5,
+      bias: 'PREMIUM PE',
       stocks: [
-        { rank: '#1 Liquidity', symbol: 'RELIANCE', ltp: 1312.00, prevLtp: 1312.00, chgPct: 0.48, orbHigh: 1316.00, orbLow: 1304.00, vwap: 'Range Bound', adx: 19.2, strike: '1320 CE', setupReady: false },
-        { rank: '#2 Liquidity', symbol: 'TATAPOWER', ltp: 418.50, prevLtp: 418.50, chgPct: 0.39, orbHigh: 421.00, orbLow: 415.20, vwap: 'Range Bound', adx: 20.1, strike: '420 CE', setupReady: false },
-        { rank: '#3 Liquidity', symbol: 'NTPC', ltp: 364.80, prevLtp: 364.80, chgPct: 0.31, orbHigh: 367.00, orbLow: 362.50, vwap: 'Range Bound', adx: 18.7, strike: '370 CE', setupReady: false }
-      ]
-    },
-    {
-      id: 'pharma',
-      name: 'Pharma',
-      index: 'NIFTY PHARMA',
-      fyersIndex: 'NSE:NIFTYPHARMA-INDEX',
-      changePct: 0.28,
-      prevChangePct: 0.28,
-      adx: 18.4,
-      stocks: [
-        { rank: '#1 Liquidity', symbol: 'SUNPHARMA', ltp: 1812.00, prevLtp: 1812.00, chgPct: 0.34, orbHigh: 1818.00, orbLow: 1802.00, vwap: 'Consolidation', adx: 18.9, strike: '1820 CE', setupReady: false },
-        { rank: '#2 Liquidity', symbol: 'CIPLA', ltp: 1495.00, prevLtp: 1495.00, chgPct: 0.22, orbHigh: 1502.00, orbLow: 1488.00, vwap: 'Consolidation', adx: 17.6, strike: '1500 CE', setupReady: false },
-        { rank: '#3 Liquidity', symbol: 'DRREDDY', ltp: 1248.00, prevLtp: 1248.00, chgPct: 0.19, orbHigh: 1255.00, orbLow: 1241.00, vwap: 'Consolidation', adx: 18.1, strike: '1260 CE', setupReady: false }
-      ]
-    },
-    {
-      id: 'fmcg',
-      name: 'FMCG',
-      index: 'NIFTY FMCG',
-      fyersIndex: 'NSE:NIFTYFMCG-INDEX',
-      changePct: -0.18,
-      prevChangePct: -0.18,
-      adx: 16.9,
-      stocks: [
-        { rank: '#1 Liquidity', symbol: 'ITC', ltp: 472.40, prevLtp: 472.40, chgPct: -0.21, orbHigh: 475.00, orbLow: 471.20, vwap: 'Consolidation', adx: 16.4, strike: '470 PE', setupReady: false },
-        { rank: '#2 Liquidity', symbol: 'HINDUNILVR', ltp: 2418.00, prevLtp: 2418.00, chgPct: -0.15, orbHigh: 2430.00, orbLow: 2410.00, vwap: 'Consolidation', adx: 17.2, strike: '2400 PE', setupReady: false },
-        { rank: '#3 Liquidity', symbol: 'ETERNAL', ltp: 284.50, prevLtp: 284.50, chgPct: 0.12, orbHigh: 287.00, orbLow: 281.50, vwap: 'Consolidation', adx: 20.5, strike: '290 CE', setupReady: false }
+        { sym: 'RELIANCE', rank: '#1 Liquidity', tag: 'ICT A+ READY', structure: 'PDH Sweep + 5m FVG', adx: 26.8, fallbackLtp: 1278.00 },
+        { sym: 'SBIN',     rank: '#2 Liquidity', tag: 'MONITOR',      structure: '5m Breaker Block',   adx: 24.4, fallbackLtp: 1124.00 },
+        { sym: 'HDFCBANK', rank: '#3 Liquidity', tag: 'MONITOR',      structure: 'Premium Liquidity',  adx: 23.9, fallbackLtp: 872.35 }
       ]
     }
   ];
 
-  let selectedIndustryId = 'banking';
-  let liveTickEnabled = true;
+  // Track currently opened sector drawer and whether a box inside it has been visited
+  let openSectorId = null;
+  let visitedInCurrentDrawer = false;
 
-  function getAllTrackedFyersSymbols() {
-    const syms = [];
-    INDUSTRIES_DATA.forEach(ind => {
-      if (ind.fyersIndex) syms.push(ind.fyersIndex);
-      ind.stocks.forEach(st => syms.push(window.toFyersSymbol(st.symbol)));
-    });
-    return syms;
-  }
-
-  function applyRealFyersQuotesToIndustries() {
-    if (!window.isFyersLiveActive || !window.isFyersLiveActive()) return false;
-    let updatedAny = false;
-
-    INDUSTRIES_DATA.forEach(ind => {
-      const idxQuote = window.getLiveQuote(ind.fyersIndex);
-      if (idxQuote && typeof idxQuote.chp === 'number') {
-        ind.prevChangePct = ind.changePct;
-        ind.changePct = Number(idxQuote.chp.toFixed(2));
-        updatedAny = true;
+  function getQuoteForStock(stock) {
+    if (typeof window.getLiveQuote === 'function') {
+      const q = window.getLiveQuote(stock.sym);
+      if (q && Number(q.ltp) > 0) {
+        return { ltp: Number(q.ltp), chp: Number(q.chp || 0) };
       }
-
-      let stockChgSum = 0;
-      let stockCount = 0;
-
-      ind.stocks.forEach(st => {
-        const q = window.getLiveQuote(st.symbol);
-        if (q && q.ltp > 0) {
-          st.prevLtp = st.ltp;
-          st.ltp = Number(q.ltp.toFixed(2));
-          st.chgPct = Number(q.chp.toFixed(2));
-          if (typeof window.calcOneOtmStrike === 'function') {
-            const side = st.strike.endsWith('PE') ? 'PE' : 'CE';
-            st.strike = window.calcOneOtmStrike(st.ltp, side);
-          }
-          stockChgSum += st.chgPct;
-          stockCount += 1;
-          updatedAny = true;
-        }
-      });
-
-      if (!idxQuote && stockCount > 0) {
-        ind.prevChangePct = ind.changePct;
-        ind.changePct = Number((stockChgSum / stockCount).toFixed(2));
-      }
-    });
-
-    return updatedAny;
-  }
-
-  function updateFeedBadges() {
-    const pill = document.getElementById('liveTickStatusPill');
-    const lbl = document.getElementById('feedSourceLabel');
-    const isLive = window.isFyersLiveActive && window.isFyersLiveActive();
-
-    if (!liveTickEnabled) {
-      if (pill) {
-        pill.className = 'pill-badge pill-guest';
-        pill.innerHTML = '<span class="dot"></span> PAUSED';
-      }
-      return;
     }
+    return { ltp: stock.fallbackLtp, chp: -0.25 };
+  }
 
-    if (isLive && window.LAST_FYERS_OK) {
-      if (lbl) lbl.textContent = 'FYERS Real-Time API';
-      if (pill) {
-        pill.className = 'pill-badge pill-fyers-on';
-        pill.innerHTML = '<span class="dot pulse"></span> FYERS LIVE';
-      }
-    } else if (isLive) {
-      if (lbl) lbl.textContent = 'FYERS Connecting...';
-      if (pill) {
-        pill.className = 'pill-badge pill-guest';
-        pill.innerHTML = '<span class="dot"></span> CHECK TOKEN';
-      }
+  function getSectorAvgChg(sector) {
+    const vals = sector.stocks.map(s => getQuoteForStock(s).chp);
+    const sum = vals.reduce((a, b) => a + b, 0);
+    return vals.length ? sum / vals.length : 0;
+  }
+
+  function toggleSectorDrawer(sectorId) {
+    if (openSectorId === sectorId) {
+      closeSectorDrawer();
     } else {
-      if (lbl) lbl.textContent = 'Guest Simulated';
-      if (pill) {
-        pill.className = 'pill-badge pill-guest';
-        pill.innerHTML = '<span class="dot"></span> SIMULATED';
-      }
+      openSectorId = sectorId;
+      visitedInCurrentDrawer = false;
+      renderIndustriesPage();
     }
   }
 
-  function getRankedIndustries() {
-    return [...INDUSTRIES_DATA].sort((a, b) => Math.abs(b.changePct) - Math.abs(a.changePct));
+  function closeSectorDrawer() {
+    openSectorId = null;
+    visitedInCurrentDrawer = false;
+    renderIndustriesPage();
   }
 
-  async function refreshMarketCycle() {
-    updateFeedBadges();
-    if (!liveTickEnabled) return;
+  // Called when user visits/clicks any box inside the Top 3 Liquidity drawer:
+  // opens the signal box / target page AND automatically closes the drawer after the visit.
+  function visitLiquidityBox(sym, side, strikeText, ltp) {
+    visitedInCurrentDrawer = true;
+    try {
+      sessionStorage.setItem('ict_prefill_signal', JSON.stringify({
+        symbol: sym,
+        side: side,
+        option: `${sym} ${strikeText}`,
+        spot: ltp,
+        visitedAt: Date.now()
+      }));
+    } catch (e) {}
 
-    /* 1. IF FYERS IS CONNECTED: PULL REAL PRICES AND NEVER RUN RANDOM SIMULATION */
-    if (window.isFyersLiveActive && window.isFyersLiveActive()) {
-      await window.fetchFyersLiveQuotes(getAllTrackedFyersSymbols());
-      applyRealFyersQuotesToIndustries();
-      updateFeedBadges();
-      renderIndustries(true);
-      if (selectedIndustryId) {
-        const ranked = getRankedIndustries();
-        const idx = ranked.findIndex(x => x.id === selectedIndustryId);
-        if (idx !== -1) openIndustryDetail(ranked[idx], idx + 1, false, true);
-      }
+    // Auto-close the Top 3 drawer immediately after visiting this box
+    openSectorId = null;
+    visitedInCurrentDrawer = false;
+    renderIndustriesPage();
+
+    window.location.href = `signals.html?sym=${encodeURIComponent(sym)}&side=${encodeURIComponent(side)}`;
+  }
+
+  function renderSectorDrawer() {
+    const container = document.getElementById('sectorDrawerContainer');
+    const drawerLabel = document.getElementById('indActiveDrawer');
+    if (!container) return;
+
+    if (!openSectorId || visitedInCurrentDrawer) {
+      openSectorId = null;
+      visitedInCurrentDrawer = false;
+      container.innerHTML = '';
+      if (drawerLabel) drawerLabel.textContent = 'None';
       return;
     }
 
-    /* 2. ONLY IN GUEST MODE: RUN SIMULATED TICKS */
-    INDUSTRIES_DATA.forEach(ind => {
-      ind.prevChangePct = ind.changePct;
-      const deltaPct = (Math.random() - 0.47) * 0.09;
-      ind.changePct = Number((ind.changePct + deltaPct).toFixed(2));
-      ind.adx = Number(Math.max(14, Math.min(42, ind.adx + (Math.random() - 0.48) * 0.35)).toFixed(1));
-
-      ind.stocks.forEach(st => {
-        st.prevLtp = st.ltp;
-        const pctMove = (Math.random() - 0.47) * 0.14;
-        st.ltp = Number((st.ltp * (1 + pctMove / 100)).toFixed(2));
-        st.chgPct = Number((st.chgPct + pctMove).toFixed(2));
-        st.adx = Number(Math.max(14, Math.min(44, st.adx + (Math.random() - 0.48) * 0.4)).toFixed(1));
-      });
-    });
-
-    renderIndustries(true);
-    if (selectedIndustryId) {
-      const ranked = getRankedIndustries();
-      const idx = ranked.findIndex(x => x.id === selectedIndustryId);
-      if (idx !== -1) openIndustryDetail(ranked[idx], idx + 1, false, true);
+    const sector = SECTORS_CONFIG.find(s => s.id === openSectorId);
+    if (!sector) {
+      container.innerHTML = '';
+      if (drawerLabel) drawerLabel.textContent = 'None';
+      return;
     }
-  }
 
-  function renderIndustries(isTick = false) {
-    const grid = document.getElementById('industriesGrid');
-    const ranked = getRankedIndustries();
-    grid.innerHTML = '';
+    const avgChg = getSectorAvgChg(sector);
+    if (drawerLabel) drawerLabel.textContent = sector.name;
 
-    ranked.forEach((ind, idx) => {
-      const isTop2 = idx < 2;
-      const isPos = ind.changePct >= 0;
-      const tickedUp = isTick && ind.changePct > ind.prevChangePct;
-      const tickedDown = isTick && ind.changePct < ind.prevChangePct;
+    const side = sector.bias.includes('PE') ? 'PE' : 'CE';
 
-      const biasLabel = Math.abs(ind.changePct) < 0.55
-        ? 'FLAT'
-        : (ind.changePct >= 0 ? 'BULL' : 'BEAR');
+    const cardsHtml = sector.stocks.map(stItem => {
+      const q = getQuoteForStock(stItem);
+      const strike = typeof window.calcOneOtmStrike === 'function'
+        ? window.calcOneOtmStrike(q.ltp, side)
+        : `${Math.round(q.ltp)} ${side}`;
+      const poolLow = (q.ltp * 0.992).toFixed(2);
+      const poolHigh = (q.ltp * 1.008).toFixed(2);
+      const chgCls = q.chp >= 0 ? 'pos' : 'neg';
+      const isReady = stItem.tag.includes('A+');
 
-      const badgeClass = biasLabel === 'BULL' ? 'tag-bull' : (biasLabel === 'BEAR' ? 'tag-bear' : 'tag-warn');
-      const arrow = tickedUp ? '▲' : (tickedDown ? '▼' : (isPos ? '▲' : '▼'));
-
-      const card = document.createElement('div');
-      card.className = 'card';
-      card.style.cursor = 'pointer';
-      if (isTop2) card.style.borderColor = 'var(--border-glow)';
-      if (selectedIndustryId === ind.id) card.style.boxShadow = '0 0 0 2px var(--accent), var(--shadow)';
-
-      card.onclick = () => openIndustryDetail(ind, idx + 1, true, false);
-
-      card.innerHTML = `
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:4px;">
-          ${isTop2
-            ? `<span class="gold-pill">#${idx + 1} TOP</span>`
-            : `<span class="tag tag-accent">#${idx + 1}</span>`}
-          <span class="tag ${badgeClass}">${biasLabel}</span>
-        </div>
-
-        <h3 style="font-size:15px; font-weight:800; margin-top:10px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${ind.name}</h3>
-        <div style="font-size:11px; color:var(--text-secondary);">ADX: <strong>${ind.adx}</strong></div>
-
-        <div class="card-value ${isPos ? 'pos' : 'neg'} ${tickedUp ? 'tick-up' : (tickedDown ? 'tick-down' : '')}"
-             style="font-size:21px; margin-top:8px; padding:1px 4px; display:inline-block;">
-          ${arrow} ${isPos ? '+' : ''}${ind.changePct.toFixed(2)}%
-        </div>
-
-        <div style="height:4px; background:rgba(168,85,247,0.16); border-radius:99px; margin-top:8px; overflow:hidden;">
-          <div style="height:100%; width:${Math.min(100, Math.round((Math.abs(ind.changePct) / 2.5) * 100))}%; background:${isPos ? 'linear-gradient(90deg, #a855f7, #10b981)' : 'linear-gradient(90deg, #a855f7, #ff4d6d)'}; transition:width 0.45s ease;"></div>
-        </div>
-
-        <div class="card-foot" style="display:flex; justify-content:space-between; align-items:center; margin-top:10px; padding-top:8px; border-top:1px solid var(--border-color); font-size:11px;">
-          <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${ind.stocks[0].symbol}</span>
-          <span style="color:var(--accent); font-weight:800; flex-shrink:0;">Top 3 →</span>
-        </div>
-      `;
-      grid.appendChild(card);
-    });
-  }
-
-  function openIndustryDetail(ind, rankNum, shouldScroll = true, isTick = false) {
-    selectedIndustryId = ind.id;
-    const panel = document.getElementById('industryDetailPanel');
-    panel.style.display = 'block';
-    document.getElementById('detailRankBadge').textContent =
-      `RANK #${rankNum} ${rankNum <= 2 ? '• A+ ACTIVE' : '• WATCH'}`;
-    document.getElementById('detailSectorTitle').textContent = `${ind.name} — Top 3 Liquidity`;
-    document.getElementById('detailSectorMeta').textContent =
-      `${ind.changePct >= 0 ? '+' : ''}${ind.changePct.toFixed(2)}% • ADX ${ind.adx}`;
-
-    const stocksGrid = document.getElementById('top3StocksGrid');
-    stocksGrid.innerHTML = '';
-
-    ind.stocks.forEach(st => {
-      const isUp = st.chgPct >= 0;
-      const tickCls = isTick ? (st.ltp > st.prevLtp ? 'tick-up' : (st.ltp < st.prevLtp ? 'tick-down' : '')) : '';
-      const box = document.createElement('div');
-      box.className = 'card';
-
-      box.innerHTML = `
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-          <span class="tag tag-accent">${st.rank}</span>
-          ${st.setupReady ? '<span class="gold-pill">ICT A+ READY</span>' : '<span class="tag tag-warn">MONITOR</span>'}
-        </div>
-        <div style="display:flex; justify-content:space-between; align-items:baseline; margin-top:10px; gap:8px;">
-          <h4 style="font-size:18px; font-weight:900;">${st.symbol}</h4>
-          <span class="${isUp ? 'pos' : 'neg'} ${tickCls}" style="font-weight:800; font-size:13.5px; padding:2px 5px; font-variant-numeric:tabular-nums;">
-            ₹${st.ltp.toFixed(2)} (${isUp ? '+' : ''}${st.chgPct.toFixed(2)}%)
-          </span>
-        </div>
-        <div style="font-size:12px; color:var(--text-secondary); margin-top:8px; display:grid; gap:4px;">
-          <div>Liquidity Pool: <strong>${st.orbLow.toFixed(2)} – ${st.orbHigh.toFixed(2)}</strong></div>
-          <div>ICT Structure: <strong>${st.vwap}</strong> • ADX: <strong>${st.adx}</strong></div>
-          <div>1 OTM Contract: <strong>${st.symbol} ${st.strike}</strong></div>
-        </div>
-        <div style="margin-top:12px;">
-          <a href="signals.html?symbol=${encodeURIComponent(st.symbol)}" class="btn btn-primary btn-sm" style="width:100%;">
+      return `
+        <div class="liq-stock-card" onclick="visitLiquidityBox('${stItem.sym}', '${side}', '${strike}', ${q.ltp})">
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:8px;">
+              <span class="tag tag-accent">${stItem.rank}</span>
+              <span class="tag ${isReady ? 'tag-bull' : 'tag-warn'}">${stItem.tag}</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:baseline; gap:8px; margin-bottom:8px;">
+              <b style="font-size:17px;">${stItem.sym}</b>
+              <span class="${chgCls}" style="font-weight:800; font-size:14px;">₹${q.ltp.toFixed(2)} (${q.chp >= 0 ? '+' : ''}${q.chp.toFixed(2)}%)</span>
+            </div>
+            <div style="font-size:11.5px; color:var(--text-secondary); line-height:1.5;">
+              <div>Liquidity Pool: <b>${poolLow} – ${poolHigh}</b></div>
+              <div>ICT Structure: <b>${stItem.structure} • ADX ${stItem.adx}</b></div>
+              <div>1 OTM Contract: <b>${stItem.sym} ${strike}</b></div>
+            </div>
+          </div>
+          <button type="button" class="btn ${isReady ? 'btn-primary' : 'btn-bull'}" style="width:100%;"
+            onclick="event.stopPropagation(); visitLiquidityBox('${stItem.sym}', '${side}', '${strike}', ${q.ltp})">
             Open Signal Box →
-          </a>
+          </button>
         </div>
       `;
-      stocksGrid.appendChild(box);
-    });
+    }).join('');
 
-    if (shouldScroll) {
-      panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    container.innerHTML = `
+      <div class="sector-drawer">
+        <div class="sector-drawer-head">
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <span class="tag tag-warn">RANK • WATCH</span>
+            <b style="font-size:16px;">${sector.name} — Top 3 Liquidity</b>
+          </div>
+          <div style="display:flex; align-items:center; gap:10px; font-size:12px;">
+            <span class="${avgChg >= 0 ? 'pos' : 'neg'}" style="font-weight:700;">${avgChg >= 0 ? '+' : ''}${avgChg.toFixed(2)}%</span>
+            <span style="color:var(--text-secondary);">• ADX ${sector.adx}</span>
+            <button type="button" class="btn btn-sm" onclick="closeSectorDrawer()">✕ Close</button>
+          </div>
+        </div>
+        <div class="liq-cards-grid">${cardsHtml}</div>
+      </div>
+    `;
+  }
+
+  function renderSectorTable() {
+    const tbody = document.getElementById('sectorTableBody');
+    if (!tbody) return;
+
+    const ranked = SECTORS_CONFIG
+      .map((sec, idx) => ({ sec, baseRank: idx + 1, avgChg: getSectorAvgChg(sec) }))
+      .sort((a, b) => b.avgChg - a.avgChg);
+
+    if (ranked.length) {
+      const top = ranked[0];
+      const leaderEl = document.getElementById('indLeader');
+      const subEl = document.getElementById('indLeaderSub');
+      if (leaderEl) leaderEl.textContent = top.sec.name;
+      if (subEl) subEl.textContent = `Avg ${top.avgChg >= 0 ? '+' : ''}${top.avgChg.toFixed(2)}% • ADX ${top.sec.adx}`;
     }
+
+    tbody.innerHTML = ranked.map((item, i) => {
+      const { sec, avgChg } = item;
+      const isCe = sec.bias.includes('CE');
+      const isOpen = openSectorId === sec.id;
+      return `
+        <tr class="sector-row-clickable" onclick="toggleSectorDrawer('${sec.id}')">
+          <td><b>#${i + 1}</b></td>
+          <td><b>${sec.name}</b></td>
+          <td class="${avgChg >= 0 ? 'pos' : 'neg'}" style="font-weight:700;">${avgChg >= 0 ? '+' : ''}${avgChg.toFixed(2)}%</td>
+          <td>${sec.adx}</td>
+          <td><span class="tag ${isCe ? 'tag-bull' : 'tag-bear'}">${sec.bias}</span></td>
+          <td style="color:var(--text-secondary);">${sec.stocks.map(s => s.sym).join(', ')}</td>
+          <td>
+            <button type="button" class="btn btn-sm ${isOpen ? 'btn-primary' : ''}"
+              onclick="event.stopPropagation(); toggleSectorDrawer('${sec.id}')">
+              ${isOpen ? 'Hide Top 3' : 'View Top 3'}
+            </button>
+          </td>
+        </tr>
+      `;
+    }).join('');
   }
 
-  function closeIndustryDetail() {
-    selectedIndustryId = null;
-    document.getElementById('industryDetailPanel').style.display = 'none';
+  function renderIndustriesPage() {
+    renderSectorDrawer();
+    renderSectorTable();
   }
 
-  function toggleLiveTick() {
-    liveTickEnabled = !liveTickEnabled;
-    const btn = document.getElementById('toggleTickBtn');
-    btn.textContent = liveTickEnabled ? 'Pause' : 'Resume';
-    updateFeedBadges();
-  }
+  // Bootstrap layout from common.html
+  fetch('common.html')
+    .then(r => r.text())
+    .then(html => {
+      const doc = new DOMParser().parseFromString(html, 'text/html');
+      const style = doc.getElementById('commonStyles');
+      if (style) document.head.appendChild(style);
 
-  window.addEventListener('fyersQuotesUpdated', () => {
-    if (applyRealFyersQuotesToIndustries()) {
-      updateFeedBadges();
-      renderIndustries(true);
-      if (selectedIndustryId) {
-        const ranked = getRankedIndustries();
-        const idx = ranked.findIndex(x => x.id === selectedIndustryId);
-        if (idx !== -1) openIndustryDetail(ranked[idx], idx + 1, false, true);
-      }
-    }
-  });
-
-  window.onCommonReady = function() {
-    updateFeedBadges();
-    renderIndustries(false);
-    const ranked = getRankedIndustries();
-    openIndustryDetail(ranked[0], 1, false, false);
-    refreshMarketCycle();
-    setInterval(refreshMarketCycle, 2200);
-  };
-
-</script>
-
-<script>
-  (async function connectCommonHtml() {
-    try {
-      const res = await fetch('common.html', { cache: 'no-cache' });
-      if (!res.ok) throw new Error('HTTP ' + res.status);
-      const htmlText = await res.text();
-      const doc = new DOMParser().parseFromString(htmlText, 'text/html');
-
-      const styleEl = doc.getElementById('commonStyles');
-      if (styleEl) document.head.appendChild(styleEl.cloneNode(true));
-
-      const layoutEl = doc.getElementById('commonLayout');
-      const pageHost = document.getElementById('pageContent');
-      if (layoutEl && pageHost) {
-        const shellClone = layoutEl.cloneNode(true);
-        const workspace = shellClone.querySelector('#mainWorkspace');
-        while (pageHost.firstChild) {
-          workspace.appendChild(pageHost.firstChild);
-        }
-
-        const currentFile = (window.location.pathname.split('/').pop() || 'dashboard.html').toLowerCase();
-        shellClone.querySelectorAll('.nav-tab, .mob-nav-item').forEach(tab => {
-          if ((tab.getAttribute('data-page') || '').toLowerCase() === currentFile) {
-            tab.classList.add('active');
-          }
-        });
-
-        pageHost.replaceWith(shellClone);
+      const layout = doc.getElementById('commonLayout');
+      const pageContent = document.getElementById('pageContent');
+      if (layout && pageContent) {
+        const mainArea = layout.querySelector('#mainWorkspace');
+        mainArea.appendChild(pageContent);
+        document.body.prepend(layout);
       }
 
-      const scriptEl = doc.getElementById('commonScript');
-      if (scriptEl) {
+      const script = doc.getElementById('commonScript');
+      if (script) {
         const s = document.createElement('script');
-        s.textContent = scriptEl.textContent;
+        s.textContent = script.textContent;
         document.body.appendChild(s);
       }
 
+      document.querySelectorAll('[data-page="industries.html"]').forEach(el => el.classList.add('active'));
       if (typeof window.applyGlobalChrome === 'function') window.applyGlobalChrome();
-      if (typeof window.onCommonReady === 'function') window.onCommonReady();
-    } catch (err) {
-      const pageHost = document.getElementById('pageContent');
-      if (pageHost) {
-        pageHost.style.display = 'block';
-        pageHost.style.padding = '16px';
-        pageHost.insertAdjacentHTML('afterbegin',
-          '<div style="background:#130e24;border:1px solid #a855f7;padding:12px 16px;border-radius:10px;margin-bottom:16px;font-size:13px;">' +
-          'Note: Keep <strong>common.html</strong> in the same GitHub folder as this page and open via your GitHub Pages link.' +
-          '</div>'
-        );
-      }
-    }
-  })();
-</script>
 
+      renderIndustriesPage();
+
+      window.addEventListener('fyersQuotesUpdated', () => {
+        renderIndustriesPage();
+      });
+    });
+</script>
 </body>
 </html>
