@@ -318,7 +318,6 @@
     flex-direction: column;
   }
 
-  /* SMALL STATUS MICRO-BAR ABOVE TABS ON EVERY PAGE */
   .top-micro-bar {
     position: sticky;
     top: 0;
@@ -397,7 +396,6 @@
     100% { opacity: 1; transform: scale(1); }
   }
 
-  /* TINY COMPACT THEME ICON BUTTON & POPOVER MENU */
   .theme-picker-wrap {
     position: relative;
     display: inline-flex;
@@ -495,7 +493,6 @@
     font-weight: 700;
   }
 
-  /* DESKTOP SIDEBAR + WORKSPACE SHELL */
   .app-shell {
     display: flex;
     flex: 1;
@@ -610,7 +607,6 @@
     padding: 20px 22px 56px;
   }
 
-  /* NATIVE MOBILE BOTTOM NAVIGATION BAR */
   .mobile-bottom-nav {
     display: none;
   }
@@ -673,7 +669,6 @@
     }
   }
 
-  /* OUTER SECTION CONTAINER & SIGNATURE CARDS */
   .section-shell {
     background: var(--bg-surface);
     border: 1px solid var(--border-color);
@@ -932,7 +927,6 @@
 
 <div id="commonLayout">
   <div class="bg-layer">
-    <!-- TOP MICRO STATUS BAR + TINY THEME ICON -->
     <div class="top-micro-bar">
       <div class="status-cluster">
         <span id="globalModeBadge" class="pill-badge pill-guest">
@@ -965,7 +959,6 @@
     </div>
 
     <div class="app-shell">
-      <!-- DESKTOP SIDEBAR NAVIGATION (STICKY PINNED ON PC) -->
       <aside class="sidebar">
         <div>
           <a href="dashboard.html" class="brand">
@@ -1009,12 +1002,10 @@
         </div>
       </aside>
 
-      <!-- PAGE-SPECIFIC CONTENT SLOT -->
       <main class="main-area" id="mainWorkspace"></main>
     </div>
   </div>
 
-  <!-- NATIVE MOBILE FIXED BOTTOM NAVIGATION BAR -->
   <nav class="mobile-bottom-nav" aria-label="Mobile Navigation">
     <a href="dashboard.html" data-page="dashboard.html" class="mob-nav-item">
       <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
@@ -1054,7 +1045,6 @@
   window.LIVE_FEED_TIMER = null;
   window.LAST_FYERS_OK = false;
 
-  /* STANDARD FYERS V3 SYMBOL MAP */
   window.FYERS_SYMBOL_MAP = {
     'NIFTY': 'NSE:NIFTY50-INDEX',
     'NIFTY 50': 'NSE:NIFTY50-INDEX',
@@ -1088,7 +1078,6 @@
     return `NSE:${clean}-EQ`;
   };
 
-  /* CALCULATE DYNAMIC 1-OTM STRIKE FROM LIVE SPOT PRICE */
   window.calcOneOtmStrike = function(ltp, side = 'CE') {
     const price = Number(ltp) || 0;
     if (price <= 0) return '';
@@ -1329,6 +1318,7 @@
     return count;
   };
 
+  /* FETCH REAL-TIME FYERS QUOTES USING SIMPLE GET (NO CORS PREFLIGHT FAILURE) */
   window.fetchFyersLiveQuotes = async function(symbolList) {
     const st = window.getState();
     if (!window.isFyersLiveActive()) return null;
@@ -1342,24 +1332,22 @@
 
     const encodedSyms = uniqueSyms.map(s => encodeURIComponent(s)).join(',');
     const rawToken = (st.fyersToken || '').trim().replace(/^Bearer\s+/i, '');
-    const headers = { 'Accept': 'application/json' };
-    if (rawToken) headers['Authorization'] = rawToken;
-    if (st.workerPassword) headers['X-Worker-Password'] = st.workerPassword.trim();
+    const rawPwd = (st.workerPassword || '').trim();
 
     const endpoints = [];
     if (st.workerUrl && st.workerUrl.trim()) {
       const cleanBase = st.workerUrl.trim().replace(/\/+$/, '');
-      endpoints.push(`${cleanBase}/quotes?symbols=${encodedSyms}`);
-      endpoints.push(`${cleanBase}/data/quotes?symbols=${encodedSyms}`);
-      endpoints.push(`${cleanBase}?symbols=${encodedSyms}`);
-    }
-    if (rawToken) {
-      endpoints.push(`https://api-t1.fyers.in/data/quotes?symbols=${encodedSyms}`);
+      const authParams =
+        (rawToken ? `&token=${encodeURIComponent(rawToken)}` : '') +
+        (rawPwd ? `&pwd=${encodeURIComponent(rawPwd)}` : '');
+      endpoints.push(`${cleanBase}/quotes?symbols=${encodedSyms}${authParams}`);
+      endpoints.push(`${cleanBase}?symbols=${encodedSyms}${authParams}`);
     }
 
     for (const url of endpoints) {
       try {
-        const res = await fetch(url, { method: 'GET', headers, cache: 'no-store' });
+        /* Plain GET with no custom headers avoids CORS preflight OPTIONS blocks */
+        const res = await fetch(url, { method: 'GET', cache: 'no-store' });
         if (!res.ok) continue;
         const json = await res.json();
         const parsedCount = window.ingestFyersPayload(json);
