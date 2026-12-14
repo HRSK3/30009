@@ -1079,6 +1079,11 @@
     return `NSE:${clean}-EQ`;
   };
 
+  window.toBareSymbol = function(rawSym) {
+    if (!rawSym) return '';
+    return String(rawSym).trim().toUpperCase().replace(/^NSE:|^BSE:/, '').replace(/-EQ$|-INDEX$/, '');
+  };
+
   window.calcOneOtmStrike = function(ltp, side = 'CE') {
     const price = Number(ltp) || 0;
     if (price <= 0) return '';
@@ -1284,13 +1289,33 @@
 
   window.isFyersLiveActive = function() {
     const st = window.getState();
-    return Boolean(st.isUnlocked && st.fyersConnected && (st.fyersToken || st.workerUrl));
+    return Boolean(st.isUnlocked && st.fyersConnected && (st.workerUrl || st.fyersToken));
   };
 
+  /* PARSES WORKER FORMAT {ok:true, q:{HDFCBANK:{c,h,l,o,pc}}} AND FYERS FORMAT {s:'ok', d:[...]} */
   window.ingestFyersPayload = function(json) {
     if (!json) return 0;
     let count = 0;
 
+    // 1. Worker /q?s= format: { ok: true, q: { SYMBOL: { c, h, l, o, pc, vwap, v } } }
+    if (json.ok && json.q && typeof json.q === 'object') {
+      Object.entries(json.q).forEach(([sym, v]) => {
+        if (!v || !(Number(v.c) > 0)) return;
+        const ltp = Number(v.c);
+        const prevClose = Number(v.pc) > 0 ? Number(v.pc) : (Number(v.o) > 0 ? Number(v.o) : ltp);
+        const ch = ltp - prevClose;
+        const chp = prevClose > 0 ? ((ch / prevClose) * 100) : 0;
+        const shortKey = window.toBareSymbol(sym);
+        const fullKey = window.toFyersSymbol(shortKey);
+        const entry = { symbol: fullKey, shortKey, ltp, ch, chp, ts: Date.now() };
+        window.LIVE_QUOTES_CACHE[fullKey] = entry;
+        window.LIVE_QUOTES_CACHE[shortKey] = entry;
+        count++;
+      });
+      if (count > 0) return count;
+    }
+
+    // 2. Direct FYERS API v3 format: { s: 'ok', d: [ { n: 'NSE:HDFCBANK-EQ', v: { lp, ch, chp } } ] }
     const rows = json.d || json.data || (Array.isArray(json) ? json : null);
     if (Array.isArray(rows)) {
       rows.forEach(item => {
@@ -1301,28 +1326,12 @@
           const ltp = Number(rawPrice);
           const ch = Number(v.ch !== undefined ? v.ch : (v.change || 0));
           const chp = Number(v.chp !== undefined ? v.chp : (v.change_pct || v.pChange || 0));
-          const shortKey = sym.replace(/^NSE:|^BSE:/, '').replace(/-EQ$|-INDEX$/, '');
-          const entry = { symbol: sym, shortKey, ltp, ch, chp, ts: Date.now() };
-          window.LIVE_QUOTES_CACHE[sym] = entry;
+          const shortKey = window.toBareSymbol(sym);
+          const fullKey = window.toFyersSymbol(shortKey);
+          const entry = { symbol: fullKey, shortKey, ltp, ch, chp, ts: Date.now() };
+          window.LIVE_QUOTES_CACHE[fullKey] = entry;
           window.LIVE_QUOTES_CACHE[shortKey] = entry;
           count++;
-        }
-      });
-    }
-
-    if (count === 0 && typeof json === 'object') {
-      Object.entries(json).forEach(([sym, v]) => {
-        if (v && typeof v === 'object' && (v.lp !== undefined || v.ltp !== undefined)) {
-          const ltp = Number(v.lp !== undefined ? v.lp : v.ltp);
-          if (ltp > 0) {
-            const ch = Number(v.ch || 0);
-            const chp = Number(v.chp || 0);
-            const shortKey = sym.replace(/^NSE:|^BSE:/, '').replace(/-EQ$|-INDEX$/, '');
-            const entry = { symbol: sym, shortKey, ltp, ch, chp, ts: Date.now() };
-            window.LIVE_QUOTES_CACHE[sym] = entry;
-            window.LIVE_QUOTES_CACHE[shortKey] = entry;
-            count++;
-          }
         }
       });
     }
@@ -1330,46 +1339,88 @@
     return count;
   };
 
+  /* FETCHES LIVE QUOTES FROM YOUR EXISTING WORKER (GET /q?s=... WITH x-owner-key HEADER) */
   window.fetchFyersLiveQuotes = async function(symbolList) {
     const st = window.getState();
     if (!window.isFyersLiveActive()) return null;
 
     const baseList = symbolList && symbolList.length
       ? symbolList
-      : Object.values(window.FYERS_SYMBOL_MAP);
+      : Object.keys(window.FYERS_SYMBOL_MAP);
 
-    const uniqueSyms = [...new Set(baseList.map(window.toFyersSymbol).filter(Boolean))];
-    if (!uniqueSyms.length) return null;
+    const bareSyms = [...new Set(baseList.map(window.toBareSymbol).filter(Boolean))];
+    if (!bareSyms.length) return null;
 
-    const encodedSyms = uniqueSyms.map(s => encodeURIComponent(s)).join(',');
-    const rawToken = (st.fyersToken || '').trim().replace(/^Bearer\s+/i, '');
-    const rawPwd = (st.workerPassword || '').trim();
-
-    const endpoints = [];
     const workerBase = window.fixLegacyWorkerUrl(st.workerUrl).trim().replace(/\/+$/, '');
-    if (workerBase) {
-      const authParams =
-        (rawToken ? `&token=${encodeURIComponent(rawToken)}` : '') +
-        (rawPwd ? `&pwd=${encodeURIComponent(rawPwd)}` : '');
-      endpoints.push(`${workerBase}/quotes?symbols=${encodedSyms}${authParams}`);
-      endpoints.push(`${workerBase}?symbols=${encodedSyms}${authParams}`);
-    }
+    const ownerKey = (st.workerPassword || st.savedWorkerPassword || '').trim();
+    let gotAny = false;
 
-    for (const url of endpoints) {
+    // 1. Primary: Call your existing Cloudflare Worker at /q?s=SYM1,SYM2 with header x-owner-key
+    if (workerBase && ownerKey) {
       try {
-        const res = await fetch(url, { method: 'GET', cache: 'no-store' });
-        if (!res.ok) continue;
-        const json = await res.json();
-        const parsedCount = window.ingestFyersPayload(json);
-        if (parsedCount > 0) {
-          window.LAST_FYERS_OK = true;
-          window.applyGlobalChrome();
-          window.dispatchEvent(new CustomEvent('fyersQuotesUpdated', { detail: window.LIVE_QUOTES_CACHE }));
-          return window.LIVE_QUOTES_CACHE;
+        const url = `${workerBase}/q?s=${encodeURIComponent(bareSyms.join(','))}`;
+        const res = await fetch(url, {
+          method: 'GET',
+          headers: { 'x-owner-key': ownerKey },
+          cache: 'no-store'
+        });
+        if (res.ok) {
+          const json = await res.json();
+          if (window.ingestFyersPayload(json) > 0) gotAny = true;
         }
       } catch (err) {
-        /* Try next endpoint */
+        /* Fallback below */
       }
+    }
+
+    // 2. Also fetch live NIFTY 50 / BANKNIFTY / SENSEX spot values from public TradingView scanner
+    try {
+      const tvRes = await fetch('https://scanner.tradingview.com/india/scan', {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+        body: JSON.stringify({
+          symbols: { tickers: ['NSE:NIFTY', 'NSE:BANKNIFTY', 'BSE:SENSEX', 'NSE:NIFTYBEES', 'NSE:BANKBEES'] },
+          columns: ['close', 'change', 'change_abs']
+        })
+      });
+      if (tvRes.ok) {
+        const tvJson = await tvRes.json();
+        if (tvJson && Array.isArray(tvJson.data)) {
+          tvJson.data.forEach(row => {
+            if (!row || !row.d || !(Number(row.d[0]) > 0)) return;
+            const shortKey = window.toBareSymbol(row.s);
+            const fullKey = window.toFyersSymbol(shortKey);
+            const entry = {
+              symbol: fullKey,
+              shortKey,
+              ltp: Number(row.d[0]),
+              chp: Number(row.d[1] || 0),
+              ch: Number(row.d[2] || 0),
+              ts: Date.now()
+            };
+            window.LIVE_QUOTES_CACHE[fullKey] = entry;
+            window.LIVE_QUOTES_CACHE[shortKey] = entry;
+            if (shortKey === 'NIFTY') {
+              window.LIVE_QUOTES_CACHE['NSE:NIFTY50-INDEX'] = entry;
+              window.LIVE_QUOTES_CACHE['NIFTY 50'] = entry;
+            }
+            if (shortKey === 'BANKNIFTY') {
+              window.LIVE_QUOTES_CACHE['NSE:NIFTYBANK-INDEX'] = entry;
+            }
+            if (shortKey === 'SENSEX') {
+              window.LIVE_QUOTES_CACHE['BSE:SENSEX-INDEX'] = entry;
+            }
+            gotAny = true;
+          });
+        }
+      }
+    } catch (e) {}
+
+    if (gotAny) {
+      window.LAST_FYERS_OK = true;
+      window.applyGlobalChrome();
+      window.dispatchEvent(new CustomEvent('fyersQuotesUpdated', { detail: window.LIVE_QUOTES_CACHE }));
+      return window.LIVE_QUOTES_CACHE;
     }
 
     window.LAST_FYERS_OK = false;
@@ -1381,7 +1432,8 @@
     if (!window.isFyersLiveActive()) return null;
     const key = String(symbolOrName || '').trim().toUpperCase();
     const mapped = window.toFyersSymbol(key);
-    return window.LIVE_QUOTES_CACHE[mapped] || window.LIVE_QUOTES_CACHE[key] || null;
+    const bare = window.toBareSymbol(key);
+    return window.LIVE_QUOTES_CACHE[mapped] || window.LIVE_QUOTES_CACHE[bare] || window.LIVE_QUOTES_CACHE[key] || null;
   };
 
   window.startLiveMarketEngine = function() {
