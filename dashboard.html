@@ -1,552 +1,449 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="violet-obsidian">
+<html lang="en">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-<title>Dashboard — SNIPER A+ Institutional Terminal</title>
-<style>
-  body { background: #090612; color: #f8fafc; margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif; }
-  .index-strip {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 10px;
-    margin-bottom: 14px;
-  }
-  @media (max-width: 768px) {
-    .index-strip { grid-template-columns: minmax(0, 1fr); gap: 8px; }
-  }
-  .idx-mini-card {
-    background: var(--bg-elevated);
-    border: 1px solid var(--border-color);
-    border-radius: 13px;
-    padding: 10px 13px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px;
-  }
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Dashboard — Sniper A+ ICT Terminal</title>
+  <style>
+    .idx-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 780px) {
+      .idx-grid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+    }
+    .idx-card {
+      background: var(--card-radial);
+      border: 1.5px solid var(--border-color);
+      border-radius: 16px;
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .curve-card {
+      background: var(--card-radial);
+      border: 1.5px solid var(--border-color);
+      border-radius: 18px;
+      padding: 16px 18px;
+      margin-bottom: 16px;
+    }
+    .curve-svg {
+      width: 100%;
+      height: 190px;
+      display: block;
+      margin-top: 8px;
+    }
+    .adj-toggle-wrap {
+      display: flex;
+      justify-content: center;
+      margin-top: 14px;
+      margin-bottom: 10px;
+    }
+    #adjPanelBox {
+      display: none;
+      margin-top: 10px;
+    }
+    #adjPanelBox.open {
+      display: block;
+    }
+    .adj-fields {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    @media (max-width: 760px) {
+      .adj-fields { grid-template-columns: minmax(0, 1fr); }
+    }
+  </style>
 </head>
 <body>
-<div id="pageContent" style="display:none;">
 
-  <!-- LIVE INDICES BAR (REAL FYERS QUOTES WHEN CONNECTED, SIMULATED ONLY IN GUEST MODE) -->
-  <section class="section-shell" style="padding:12px 16px;">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:6px;">
-      <span style="font-size:12px; font-weight:800; letter-spacing:0.5px; color:var(--text-secondary);">MARKET INDICES (EDUCATIONAL ICT BIAS)</span>
-      <span id="dashFeedBadge" class="pill-badge pill-guest"><span class="dot"></span> GUEST SIMULATED</span>
+<div id="pageContent">
+  <!-- LIVE INDICES ROW -->
+  <div class="idx-grid">
+    <div class="idx-card" id="boxNifty">
+      <div>
+        <div class="card-label">NIFTY 50</div>
+        <div class="card-value" id="idxNiftyPx" style="font-size:20px;">—</div>
+      </div>
+      <span class="tag tag-accent" id="idxNiftyChg">0.00%</span>
     </div>
-    <div class="index-strip" style="margin-bottom:0;">
-      <div class="idx-mini-card">
-        <div>
-          <div class="card-label">NIFTY 50</div>
-          <div style="font-size:16px; font-weight:900; font-variant-numeric:tabular-nums;" id="idxNiftyLtp">24,485.00</div>
-        </div>
-        <span class="tag tag-bull" id="idxNiftyChg">+0.45%</span>
+    <div class="idx-card" id="boxBankNifty">
+      <div>
+        <div class="card-label">BANKNIFTY</div>
+        <div class="card-value" id="idxBankPx" style="font-size:20px;">—</div>
       </div>
-      <div class="idx-mini-card">
-        <div>
-          <div class="card-label">BANKNIFTY</div>
-          <div style="font-size:16px; font-weight:900; font-variant-numeric:tabular-nums;" id="idxBankLtp">52,640.00</div>
-        </div>
-        <span class="tag tag-bull" id="idxBankChg">+0.72%</span>
-      </div>
-      <div class="idx-mini-card">
-        <div>
-          <div class="card-label">SENSEX</div>
-          <div style="font-size:16px; font-weight:900; font-variant-numeric:tabular-nums;" id="idxSensexLtp">80,720.00</div>
-        </div>
-        <span class="tag tag-bull" id="idxSensexChg">+0.38%</span>
-      </div>
+      <span class="tag tag-accent" id="idxBankChg">0.00%</span>
     </div>
-  </section>
+    <div class="idx-card" id="boxSensex">
+      <div>
+        <div class="card-label">SENSEX</div>
+        <div class="card-value" id="idxSensexPx" style="font-size:20px;">—</div>
+      </div>
+      <span class="tag tag-accent" id="idxSensexChg">0.00%</span>
+    </div>
+  </div>
 
-  <section class="section-shell">
+  <!-- 4 MAIN CAPITAL & PERFORMANCE KPI CARDS -->
+  <div class="grid-4">
+    <div class="card">
+      <div class="card-label">Base Capital</div>
+      <div class="card-value" id="kpiBaseCap">₹30,000.00</div>
+      <div class="card-foot">Discipline Start</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Current Capital</div>
+      <div class="card-value pos" id="kpiCurCap">₹30,000.00</div>
+      <div class="card-foot" id="kpiCurGrowth">+₹0.00 (+0.0%)</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Win %</div>
+      <div class="card-value" id="kpiWinPct">0.0%</div>
+      <div class="card-foot" id="kpiWinSub">0W / 0L (0)</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Last Day P&amp;L</div>
+      <div class="card-value" id="kpiLastPnl">₹0.00</div>
+      <div class="card-foot" id="kpiLastDate">—</div>
+    </div>
+  </div>
+
+  <!-- STRATEGY PERFORMANCE CURVE (FULL WIDTH) -->
+  <div class="curve-card">
+    <div class="section-shell-head" style="margin-bottom:4px;">
+      <div>
+        <div style="font-size:14px; font-weight:800; letter-spacing:0.4px;">STRATEGY PERFORMANCE CURVE</div>
+        <div style="font-size:12px; color:var(--text-secondary);">Animated ₹30k → Grown Equity Curve</div>
+      </div>
+      <span class="gold-pill" id="peakBadge">PEAK ₹30,000</span>
+    </div>
+    <svg id="equityCurveSvg" class="curve-svg" viewBox="0 0 700 190" preserveAspectRatio="none"></svg>
+  </div>
+
+  <!-- DAY-BY-DAY CAPITAL LEDGER -->
+  <div class="section-shell">
     <div class="section-shell-head">
       <div class="section-shell-title">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-          <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
-        </svg>
-        <span>Capital &amp; Performance</span>
+        <span>📒 Day-by-Day Capital Ledger</span>
       </div>
-      <div style="display:flex; gap:6px; flex-wrap:wrap;">
-        <button class="btn btn-sm" onclick="replayCapitalAnimation()">↻ ₹0→Grown</button>
-        <a href="signals.html" class="btn btn-primary btn-sm">+ Signal</a>
-        <button class="btn btn-sm" onclick="resetDemoData()">Reset ₹30k</button>
-      </div>
+      <span class="tag tag-accent">Synced with Signals &amp; Live P&amp;L</span>
     </div>
 
-    <!-- TOP 4 KPI CARDS (2x2 ON PHONE, 4x1 ON PC) -->
-    <div class="grid-4" style="margin-bottom:0;">
-      <div class="card">
-        <div style="display:flex; align-items:center; gap:9px;">
-          <div class="icon-tile icon-tile-violet">⚡</div>
-          <div style="min-width:0;">
-            <div class="card-label">BASE CAPITAL</div>
-            <div class="card-value" id="dashBaseCapital">₹0</div>
-            <div class="card-foot">Discipline start</div>
-          </div>
-        </div>
-        <svg viewBox="0 0 180 34" style="width:100%; height:34px; margin-top:8px; overflow:visible;">
-          <defs>
-            <linearGradient id="kpiGrad1" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#a855f7" stop-opacity="0.32"/>
-              <stop offset="100%" stop-color="#a855f7" stop-opacity="0"/>
-            </linearGradient>
-          </defs>
-          <polygon points="2,34 2,24 45,20 90,23 135,14 178,16 178,34" fill="url(#kpiGrad1)"/>
-          <polyline points="2,24 45,20 90,23 135,14 178,16" fill="none" stroke="#a855f7" stroke-width="2.4" stroke-linecap="round"/>
-        </svg>
-      </div>
-
-      <div class="card" style="border-color: var(--border-glow);">
-        <div style="display:flex; align-items:center; gap:9px;">
-          <div class="icon-tile icon-tile-bull">₹</div>
-          <div style="min-width:0;">
-            <div class="card-label">CURRENT</div>
-            <div class="card-value pos" id="dashCurrentCapital">₹0</div>
-            <div class="card-foot" id="dashNetRoi">Loading...</div>
-          </div>
-        </div>
-        <svg viewBox="0 0 180 34" style="width:100%; height:34px; margin-top:8px; overflow:visible;">
-          <defs>
-            <linearGradient id="kpiGrad2" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#10b981" stop-opacity="0.35"/>
-              <stop offset="100%" stop-color="#10b981" stop-opacity="0"/>
-            </linearGradient>
-          </defs>
-          <polygon points="2,34 2,30 60,23 120,14 178,4 178,34" fill="url(#kpiGrad2)"/>
-          <polyline points="2,30 60,23 120,14 178,4" fill="none" stroke="#10b981" stroke-width="2.5" stroke-linecap="round"/>
-        </svg>
-      </div>
-
-      <div class="card">
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
-          <div style="display:flex; align-items:center; gap:9px; min-width:0;">
-            <div class="icon-tile icon-tile-bull">◎</div>
-            <div style="min-width:0;">
-              <div class="card-label">WIN %</div>
-              <div class="card-value pos" id="dashWinRate">0.0%</div>
-              <div class="card-foot" id="dashWinBreakdown">0W / 0L</div>
-            </div>
-          </div>
-          <svg width="44" height="44" viewBox="0 0 60 60" style="flex-shrink:0;">
-            <circle cx="30" cy="30" r="22" fill="none" stroke="rgba(168,85,247,0.18)" stroke-width="6"/>
-            <circle id="winRingCircle" cx="30" cy="30" r="22" fill="none" stroke="var(--bull)" stroke-width="6"
-                    stroke-dasharray="138.2" stroke-dashoffset="138.2" stroke-linecap="round"
-                    transform="rotate(-90 30 30)" style="transition: stroke-dashoffset 1.3s cubic-bezier(0.22,1,0.36,1);"/>
-          </svg>
-        </div>
-      </div>
-
-      <div class="card">
-        <div style="display:flex; align-items:center; gap:9px;">
-          <div class="icon-tile icon-tile-warn">▲</div>
-          <div style="min-width:0;">
-            <div class="card-label">LAST DAY P&amp;L</div>
-            <div class="card-value" id="dashLatestDayPnl">₹0</div>
-            <div class="card-foot" id="dashLatestDate">No closed day</div>
-          </div>
-        </div>
-        <svg viewBox="0 0 180 34" style="width:100%; height:34px; margin-top:8px; overflow:visible;">
-          <polyline points="2,26 42,18 84,24 126,11 178,5" fill="none" stroke="#facc15" stroke-width="2.4" stroke-linecap="round"/>
-        </svg>
-      </div>
-    </div>
-  </section>
-
-  <!-- EQUITY GROWTH CURVE + DAILY P&L ENTRY -->
-  <section class="grid-2">
-    <div class="card">
-      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:12px;">
-        <div>
-          <div class="card-label">Strategy Performance Curve</div>
-          <div style="font-size:12px; color:var(--text-secondary);">Animated ₹0 → Grown curve</div>
-        </div>
-        <span class="gold-pill" id="chartPeakTag">PEAK ₹30,000</span>
-      </div>
-      <canvas id="equityCanvas" width="600" height="220" style="width:100%; height:205px; border-radius:12px; background:rgba(12,8,24,0.75); border:1px solid var(--border-color);"></canvas>
-    </div>
-
-    <div class="card">
-      <div class="card-label">Record / Adjust Daily Profit &amp; Loss</div>
-      <p style="font-size:12px; color:var(--text-secondary); margin:6px 0 12px;">
-        Signals closed on <strong>Page 3 (Signals)</strong> sync here automatically. You can also log a manual day adjustment:
-      </p>
-      <form onsubmit="addDailyAdjustment(event)" style="display:grid; gap:10px;">
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
-          <div>
-            <label style="font-size:11.5px; color:var(--text-secondary);">Trading Date</label>
-            <input type="date" id="adjDate" required />
-          </div>
-          <div>
-            <label style="font-size:11.5px; color:var(--text-secondary);">Net Day P&amp;L (₹)</label>
-            <input type="number" step="0.01" id="adjPnl" placeholder="e.g. 2450" required />
-          </div>
-        </div>
-        <div>
-          <label style="font-size:11.5px; color:var(--text-secondary);">Session Note</label>
-          <input type="text" id="adjNote" placeholder="e.g. 1 ICT A+ Trade on HDFCBANK CE" />
-        </div>
-        <button type="submit" class="btn btn-primary">Update Daily Capital</button>
-      </form>
-    </div>
-  </section>
-
-  <!-- DAILY LEDGER -->
-  <section class="card" style="margin-bottom:0;">
-    <div style="margin-bottom:10px;">
-      <div class="card-label">Day-by-Day Capital Ledger</div>
-      <div style="font-size:12px; color:var(--text-secondary);">Synced with Page 3 Signals &amp; Daily P&amp;L</div>
-    </div>
-    <div style="overflow-x:auto; -webkit-overflow-scrolling:touch;">
+    <div style="overflow-x:auto;">
       <table>
         <thead>
           <tr>
             <th>Date</th>
             <th>Source / Trades</th>
-            <th>W/L</th>
+            <th>W / L</th>
             <th>Day P&amp;L</th>
             <th>Capital</th>
           </tr>
         </thead>
-        <tbody id="dailyLedgerBody"></tbody>
+        <tbody id="ledgerBody"></tbody>
       </table>
     </div>
-  </section>
+  </div>
 
+  <!-- HIDDEN ADJUSTMENT BOX BELOW LEDGER -->
+  <div class="adj-toggle-wrap">
+    <button type="button" id="adjToggleBtn" class="btn btn-sm" onclick="toggleAdjustmentBox()" aria-expanded="false" aria-controls="adjPanelBox">
+      <span>⚙ Manual P&amp;L Adjustment</span>
+    </button>
+  </div>
+
+  <div class="section-shell" id="adjPanelBox">
+    <div class="section-shell-head">
+      <div class="section-shell-title">
+        <span>Record / Adjust Daily Profit &amp; Loss</span>
+      </div>
+      <button type="button" class="btn btn-sm" onclick="toggleAdjustmentBox(false)">Hide</button>
+    </div>
+
+    <div class="adj-fields">
+      <div>
+        <label style="display:block; font-size:10.5px; font-weight:700; color:var(--text-secondary); text-transform:uppercase; margin-bottom:4px;">Trading Date</label>
+        <input type="date" id="adjDate" />
+      </div>
+      <div>
+        <label style="display:block; font-size:10.5px; font-weight:700; color:var(--text-secondary); text-transform:uppercase; margin-bottom:4px;">Net Day P&amp;L (₹)</label>
+        <input type="number" id="adjPnl" step="10" placeholder="e.g. 2450 or -1200" />
+      </div>
+      <div>
+        <label style="display:block; font-size:10.5px; font-weight:700; color:var(--text-secondary); text-transform:uppercase; margin-bottom:4px;">Session Note</label>
+        <input type="text" id="adjNote" placeholder="e.g. 1 ICT A+ Trade on HDFCBANK CE" />
+      </div>
+    </div>
+
+    <button type="button" class="btn btn-primary" onclick="saveDailyAdjustment()">Update Daily Capital</button>
+  </div>
 </div>
 
 <script>
+  let adjBoxOpen = false;
 
-  const DASH_INDICES = {
-    nifty: { sym: 'NSE:NIFTY50-INDEX', base: 24485.00, chp: 0.45, ltpId: 'idxNiftyLtp', chgId: 'idxNiftyChg' },
-    bank: { sym: 'NSE:NIFTYBANK-INDEX', base: 52640.00, chp: 0.72, ltpId: 'idxBankLtp', chgId: 'idxBankChg' },
-    sensex: { sym: 'BSE:SENSEX-INDEX', base: 80720.00, chp: 0.38, ltpId: 'idxSensexLtp', chgId: 'idxSensexChg' }
-  };
-
-  function updateDashboardIndices() {
-    const isLive = window.isFyersLiveActive && window.isFyersLiveActive();
-    const badge = document.getElementById('dashFeedBadge');
-    if (badge) {
-      if (isLive) {
-        badge.className = 'pill-badge pill-fyers-on';
-        badge.innerHTML = '<span class="dot pulse"></span> FYERS LIVE API';
-      } else {
-        badge.className = 'pill-badge pill-guest';
-        badge.innerHTML = '<span class="dot"></span> GUEST SIMULATED';
-      }
+  function toggleAdjustmentBox(forceOpen) {
+    adjBoxOpen = typeof forceOpen === 'boolean' ? forceOpen : !adjBoxOpen;
+    const box = document.getElementById('adjPanelBox');
+    const btn = document.getElementById('adjToggleBtn');
+    if (box) box.classList.toggle('open', adjBoxOpen);
+    if (btn) btn.setAttribute('aria-expanded', adjBoxOpen ? 'true' : 'false');
+    if (adjBoxOpen && box) {
+      box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
+  }
 
-    Object.values(DASH_INDICES).forEach(item => {
-      const ltpEl = document.getElementById(item.ltpId);
+  function updateIndexCards() {
+    const map = [
+      { sym: 'NIFTY', pxId: 'idxNiftyPx', chgId: 'idxNiftyChg', fallback: 25858.15, fChg: -0.25 },
+      { sym: 'BANKNIFTY', pxId: 'idxBankPx', chgId: 'idxBankChg', fallback: 64149.95, fChg: -0.62 },
+      { sym: 'SENSEX', pxId: 'idxSensexPx', chgId: 'idxSensexChg', fallback: 84305.09, fChg: -0.35 }
+    ];
+
+    map.forEach(item => {
+      const q = typeof window.getLiveQuote === 'function' ? window.getLiveQuote(item.sym) : null;
+      const ltp = q && Number(q.ltp) > 0 ? Number(q.ltp) : item.fallback;
+      const chp = q && Number.isFinite(Number(q.chp)) ? Number(q.chp) : item.fChg;
+      const pxEl = document.getElementById(item.pxId);
       const chgEl = document.getElementById(item.chgId);
-      if (!ltpEl || !chgEl) return;
-
-      let ltp = item.base;
-      let chp = item.chp;
-
-      if (isLive) {
-        const q = window.getLiveQuote(item.sym);
-        if (q && q.ltp > 0) {
-          ltp = q.ltp;
-          chp = q.chp;
-        }
-      } else {
-        const tick = (Math.random() - 0.48) * 0.06;
-        item.base = Number((item.base * (1 + tick / 100)).toFixed(2));
-        item.chp = Number((item.chp + tick).toFixed(2));
-        ltp = item.base;
-        chp = item.chp;
+      if (pxEl) {
+        pxEl.textContent = ltp.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
       }
-
-      ltpEl.textContent = ltp.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-      chgEl.textContent = `${chp >= 0 ? '+' : ''}${chp.toFixed(2)}%`;
-      chgEl.className = 'tag ' + (chp >= 0 ? 'tag-bull' : 'tag-bear');
+      if (chgEl) {
+        const isPos = chp >= 0;
+        chgEl.textContent = `${isPos ? '+' : ''}${chp.toFixed(2)}%`;
+        chgEl.className = 'tag ' + (isPos ? 'tag-bull' : 'tag-bear');
+      }
     });
   }
 
-  function renderDashboard(animateFromZero = true) {
-    const st = getState();
-    const signals = st.signals || [];
-    const closedSignals = signals.filter(s => s.status !== 'OPEN');
-    const wins = closedSignals.filter(s => s.status === 'WIN_TP1' || s.status === 'WIN_TP2').length;
-    const losses = closedSignals.filter(s => s.status === 'LOSS_SL').length;
-    const winPct = closedSignals.length > 0 ? ((wins / closedSignals.length) * 100) : 0;
+  function buildDayLedger(st) {
+    const baseCap = Number(window.STARTING_CAPITAL) || 30000;
+    const byDate = {};
 
-    const dayMap = {};
-    closedSignals.forEach(s => {
-      if (!dayMap[s.date]) dayMap[s.date] = { date: s.date, pnl: 0, wins: 0, losses: 0, notes: [] };
-      dayMap[s.date].pnl += Number(s.pnl || 0);
-      if (s.status.startsWith('WIN')) dayMap[s.date].wins += 1;
-      else dayMap[s.date].losses += 1;
-      dayMap[s.date].notes.push(`${s.symbol} (${s.status.replace('_', ' ')})`);
+    (st.signals || []).forEach(sig => {
+      const d = sig.date || '2026-12-14';
+      if (!byDate[d]) {
+        byDate[d] = { date: d, pnl: 0, wins: 0, losses: 0, sources: [] };
+      }
+      const p = Number(sig.pnl) || 0;
+      byDate[d].pnl += p;
+      if (sig.status && sig.status !== 'OPEN') {
+        if (p >= 0) byDate[d].wins += 1;
+        else byDate[d].losses += 1;
+      }
+      byDate[d].sources.push(`${sig.symbol || sig.option} (${sig.status || 'OPEN'})`);
     });
 
     (st.manualDailyAdjustments || []).forEach(adj => {
-      if (!dayMap[adj.date]) dayMap[adj.date] = { date: adj.date, pnl: 0, wins: 0, losses: 0, notes: [] };
-      dayMap[adj.date].pnl += Number(adj.pnl || 0);
-      if (adj.note) dayMap[adj.date].notes.push(adj.note);
-    });
-
-    const sortedDays = Object.values(dayMap).sort((a, b) => a.date.localeCompare(b.date));
-
-    let runningCap = STARTING_CAPITAL;
-    let peakCap = STARTING_CAPITAL;
-    const curvePoints = [{ label: 'Start', cap: STARTING_CAPITAL }];
-
-    const tbody = document.getElementById('dailyLedgerBody');
-    tbody.innerHTML = '';
-
-    sortedDays.forEach(day => {
-      runningCap += day.pnl;
-      if (runningCap > peakCap) peakCap = runningCap;
-      curvePoints.push({ label: day.date.slice(5), cap: runningCap });
-
-      const tr = document.createElement('tr');
-      const pnlClass = day.pnl >= 0 ? 'pos' : 'neg';
-      tr.innerHTML = `
-        <td><strong>${day.date}</strong></td>
-        <td>${day.notes.join(', ') || 'Daily Session'}</td>
-        <td><span class="tag tag-bull">${day.wins}W</span> <span class="tag tag-bear">${day.losses}L</span></td>
-        <td class="${pnlClass}"><strong>${formatINR(day.pnl, true)}</strong></td>
-        <td><strong>${formatINR(runningCap)}</strong></td>
-      `;
-      tbody.appendChild(tr);
-    });
-
-    if (sortedDays.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:var(--text-secondary);">No closed days yet. Close a signal on Signals tab or add a daily entry.</td></tr>';
-    }
-
-    const totalNet = runningCap - STARTING_CAPITAL;
-    const roiPct = (totalNet / STARTING_CAPITAL) * 100;
-    const lastDayPnl = sortedDays.length > 0 ? sortedDays[sortedDays.length - 1].pnl : 0;
-
-    const baseEl = document.getElementById('dashBaseCapital');
-    const capEl = document.getElementById('dashCurrentCapital');
-    const winEl = document.getElementById('dashWinRate');
-    const lastEl = document.getElementById('dashLatestDayPnl');
-
-    capEl.className = 'card-value ' + (totalNet >= 0 ? 'pos' : 'neg');
-    winEl.className = 'card-value ' + (winPct >= 70 ? 'pos' : (winPct >= 50 ? 'warn' : 'neg'));
-    lastEl.className = 'card-value ' + (lastDayPnl >= 0 ? 'pos' : 'neg');
-
-    const compactINR = (v, plus = false) => {
-      const sign = v < 0 ? '-' : (plus && v > 0 ? '+' : '');
-      return sign + '₹' + Math.round(Math.abs(v)).toLocaleString('en-IN');
-    };
-
-    if (animateFromZero) {
-      const ring = document.getElementById('winRingCircle');
-      if (ring) ring.style.strokeDashoffset = '138.2';
-
-      animateCounter(baseEl, STARTING_CAPITAL, v => compactINR(v, false), 1050);
-      animateCounter(capEl, runningCap, v => compactINR(v, false), 1400);
-      animateCounter(winEl, winPct, v => `${v.toFixed(1)}%`, 1250);
-      animateCounter(lastEl, lastDayPnl, v => compactINR(v, true), 1200);
-
-      setTimeout(() => {
-        if (ring) {
-          const offset = 138.2 - (138.2 * Math.min(winPct, 100) / 100);
-          ring.style.strokeDashoffset = offset.toFixed(1);
-        }
-      }, 60);
-    } else {
-      baseEl.textContent = compactINR(STARTING_CAPITAL, false);
-      capEl.textContent = compactINR(runningCap, false);
-      winEl.textContent = `${winPct.toFixed(1)}%`;
-      lastEl.textContent = compactINR(lastDayPnl, true);
-    }
-
-    document.getElementById('dashNetRoi').textContent =
-      `${compactINR(totalNet, true)} (${roiPct >= 0 ? '+' : ''}${roiPct.toFixed(1)}%)`;
-
-    document.getElementById('dashWinBreakdown').textContent =
-      `${wins}W / ${losses}L (${closedSignals.length})`;
-
-    document.getElementById('dashLatestDate').textContent =
-      sortedDays.length > 0 ? `${sortedDays[sortedDays.length - 1].date}` : 'No closed day';
-
-    document.getElementById('chartPeakTag').textContent = `PEAK ${compactINR(peakCap, false)}`;
-    animateEquityCurve(curvePoints);
-  }
-
-  function animateEquityCurve(points) {
-    const canvas = document.getElementById('equityCanvas');
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    const w = canvas.width;
-    const h = canvas.height;
-    const pad = 34;
-
-    const values = points.map(p => p.cap);
-    const minVal = Math.min(...values, STARTING_CAPITAL) - 1000;
-    const maxVal = Math.max(...values, STARTING_CAPITAL) + 1000;
-    const range = Math.max(maxVal - minVal, 1000);
-
-    const startTime = performance.now();
-    const duration = 1100;
-
-    function drawFrame(now) {
-      const t = Math.min((now - startTime) / duration, 1);
-      const eased = 1 - Math.pow(1 - t, 3);
-
-      ctx.clearRect(0, 0, w, h);
-
-      const baseY = h - pad - ((STARTING_CAPITAL - minVal) / range) * (h - pad * 2);
-      ctx.strokeStyle = 'rgba(168, 85, 247, 0.30)';
-      ctx.setLineDash([5, 5]);
-      ctx.beginPath();
-      ctx.moveTo(pad, baseY);
-      ctx.lineTo(w - pad, baseY);
-      ctx.stroke();
-      ctx.setLineDash([]);
-
-      const coords = points.map((pt, idx) => {
-        const x = points.length > 1 ? pad + idx * ((w - pad * 2) / (points.length - 1)) : w / 2;
-        const animCap = STARTING_CAPITAL + (pt.cap - STARTING_CAPITAL) * eased;
-        const y = h - pad - ((animCap - minVal) / range) * (h - pad * 2);
-        return { x, y, label: pt.label, cap: animCap };
-      });
-
-      if (coords.length > 1) {
-        const grad = ctx.createLinearGradient(0, pad, 0, h - pad);
-        grad.addColorStop(0, 'rgba(16, 185, 129, 0.34)');
-        grad.addColorStop(1, 'rgba(16, 185, 129, 0.0)');
-        ctx.fillStyle = grad;
-        ctx.beginPath();
-        ctx.moveTo(coords[0].x, h - pad);
-        coords.forEach(c => ctx.lineTo(c.x, c.y));
-        ctx.lineTo(coords[coords.length - 1].x, h - pad);
-        ctx.closePath();
-        ctx.fill();
+      const d = adj.date;
+      if (!d) return;
+      if (!byDate[d]) {
+        byDate[d] = { date: d, pnl: 0, wins: 0, losses: 0, sources: [] };
       }
+      const p = Number(adj.pnl) || 0;
+      byDate[d].pnl += p;
+      if (p >= 0) byDate[d].wins += 1;
+      else byDate[d].losses += 1;
+      byDate[d].sources.push(adj.note || 'Manual Adjustment');
+    });
 
-      ctx.strokeStyle = '#10b981';
-      ctx.lineWidth = 3.2;
-      ctx.beginPath();
-      coords.forEach((c, idx) => {
-        if (idx === 0) ctx.moveTo(c.x, c.y);
-        else ctx.lineTo(c.x, c.y);
+    const sortedDates = Object.keys(byDate).sort();
+    let runningCap = baseCap;
+    const rows = [];
+
+    sortedDates.forEach(d => {
+      const item = byDate[d];
+      runningCap += item.pnl;
+      rows.push({
+        date: d,
+        pnl: item.pnl,
+        wins: item.wins,
+        losses: item.losses,
+        sourceText: item.sources.join(', '),
+        capital: runningCap
       });
-      ctx.stroke();
+    });
 
-      coords.forEach(c => {
-        ctx.fillStyle = '#10b981';
-        ctx.beginPath();
-        ctx.arc(c.x, c.y, 4.5, 0, Math.PI * 2);
-        ctx.fill();
+    return { baseCap, runningCap, rows };
+  }
 
-        ctx.fillStyle = '#a5b4fc';
-        ctx.font = '11px sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText(c.label, c.x, h - 10);
-      });
+  function renderEquityCurve(baseCap, rows) {
+    const svg = document.getElementById('equityCurveSvg');
+    const peakBadge = document.getElementById('peakBadge');
+    if (!svg) return;
 
-      if (t < 1) requestAnimationFrame(drawFrame);
+    const points = [{ label: 'Start', val: baseCap }];
+    rows.forEach(r => points.push({ label: r.date.slice(5), val: r.capital }));
+
+    const peakVal = Math.max(...points.map(p => p.val));
+    if (peakBadge) {
+      peakBadge.textContent = 'PEAK ₹' + Math.round(peakVal).toLocaleString('en-IN');
     }
-    requestAnimationFrame(drawFrame);
+
+    const w = 700, h = 190, padL = 16, padR = 16, padT = 18, padB = 28;
+    const vals = points.map(p => p.val);
+    const minV = Math.min(...vals);
+    const maxV = Math.max(...vals);
+    const span = Math.max(100, maxV - minV);
+
+    const coords = points.map((p, idx) => {
+      const x = points.length === 1
+        ? w / 2
+        : padL + (idx / (points.length - 1)) * (w - padL - padR);
+      const y = padT + (1 - (p.val - minV) / span) * (h - padT - padB);
+      return { x, y, label: p.label, val: p.val };
+    });
+
+    const linePath = coords.map((pt, idx) => `${idx === 0 ? 'M' : 'L'} ${pt.x.toFixed(1)} ${pt.y.toFixed(1)}`).join(' ');
+    const areaPath = coords.length > 1
+      ? `${linePath} L ${coords[coords.length - 1].x.toFixed(1)} ${(h - padB).toFixed(1)} L ${coords[0].x.toFixed(1)} ${(h - padB).toFixed(1)} Z`
+      : '';
+
+    const dotsHtml = coords.map(pt => `
+      <circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="4" fill="#10b981" stroke="#090612" stroke-width="1.5" />
+      <text x="${pt.x.toFixed(1)}" y="${h - 8}" text-anchor="middle" fill="#a5b4fc" font-size="11">${pt.label}</text>
+    `).join('');
+
+    svg.innerHTML = `
+      <defs>
+        <linearGradient id="eqGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#10b981" stop-opacity="0.35" />
+          <stop offset="100%" stop-color="#10b981" stop-opacity="0.0" />
+        </linearGradient>
+      </defs>
+      ${areaPath ? `<path d="${areaPath}" fill="url(#eqGrad)" />` : ''}
+      <path d="${linePath}" fill="none" stroke="#10b981" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+      ${dotsHtml}
+    `;
   }
 
-  function replayCapitalAnimation() {
-    renderDashboard(true);
-  }
+  function saveDailyAdjustment() {
+    const dateVal = document.getElementById('adjDate').value;
+    const pnlVal = parseFloat(document.getElementById('adjPnl').value);
+    const noteVal = document.getElementById('adjNote').value.trim();
 
-  function addDailyAdjustment(e) {
-    e.preventDefault();
-    const date = document.getElementById('adjDate').value;
-    const pnl = parseFloat(document.getElementById('adjPnl').value);
-    const note = document.getElementById('adjNote').value.trim();
-    if (!date || isNaN(pnl)) return;
+    if (!dateVal || !Number.isFinite(pnlVal)) {
+      alert('Please select a Trading Date and enter a valid Net Day P&L.');
+      return;
+    }
 
-    const st = getState();
-    st.manualDailyAdjustments.push({ date, pnl, note: note || 'Manual Day Entry' });
-    saveState(st);
+    const st = window.getState();
+    st.manualDailyAdjustments = st.manualDailyAdjustments || [];
+    st.manualDailyAdjustments.push({
+      id: 'ADJ-' + Date.now(),
+      date: dateVal,
+      pnl: pnlVal,
+      note: noteVal || 'Manual P&L Adjustment'
+    });
+
+    window.saveState(st);
     document.getElementById('adjPnl').value = '';
     document.getElementById('adjNote').value = '';
-    renderDashboard(true);
+    toggleAdjustmentBox(false);
+    renderDashboard();
   }
 
-  function resetDemoData() {
-    const st = getState();
-    st.signals = [];
-    st.manualDailyAdjustments = [];
-    saveState(st);
-    renderDashboard(true);
-  }
+  function renderDashboard() {
+    const st = window.getState();
+    const { baseCap, runningCap, rows } = buildDayLedger(st);
 
-  window.addEventListener('fyersQuotesUpdated', updateDashboardIndices);
+    document.getElementById('kpiBaseCap').textContent = window.formatINR(baseCap);
+    const curEl = document.getElementById('kpiCurCap');
+    curEl.textContent = window.formatINR(runningCap);
+    curEl.className = 'card-value ' + (runningCap >= baseCap ? 'pos' : 'neg');
 
-  window.onCommonReady = function() {
-    document.getElementById('adjDate').value = new Date().toISOString().slice(0, 10);
-    renderDashboard(true);
-    updateDashboardIndices();
-    if (window.isFyersLiveActive && window.isFyersLiveActive()) {
-      window.fetchFyersLiveQuotes(['NSE:NIFTY50-INDEX', 'NSE:NIFTYBANK-INDEX', 'BSE:SENSEX-INDEX']);
+    const diff = runningCap - baseCap;
+    const diffPct = baseCap > 0 ? (diff / baseCap) * 100 : 0;
+    const growthEl = document.getElementById('kpiCurGrowth');
+    growthEl.textContent = `${window.formatINR(diff, true)} (${diffPct >= 0 ? '+' : ''}${diffPct.toFixed(1)}%)`;
+    growthEl.className = 'card-foot ' + (diff >= 0 ? 'pos' : 'neg');
+
+    const totalW = rows.reduce((s, r) => s + r.wins, 0);
+    const totalL = rows.reduce((s, r) => s + r.losses, 0);
+    const closedCount = totalW + totalL;
+    const winRate = closedCount > 0 ? (totalW / closedCount) * 100 : 0;
+    document.getElementById('kpiWinPct').textContent = `${winRate.toFixed(1)}%`;
+    document.getElementById('kpiWinSub').textContent = `${totalW}W / ${totalL}L (${closedCount})`;
+
+    const lastRow = rows.length ? rows[rows.length - 1] : null;
+    const lastPnlEl = document.getElementById('kpiLastPnl');
+    const lastDateEl = document.getElementById('kpiLastDate');
+    if (lastRow) {
+      lastPnlEl.textContent = window.formatINR(lastRow.pnl, true);
+      lastPnlEl.className = 'card-value ' + (lastRow.pnl >= 0 ? 'pos' : 'neg');
+      lastDateEl.textContent = lastRow.date;
+    } else {
+      lastPnlEl.textContent = '₹0.00';
+      lastDateEl.textContent = 'No closed day yet';
     }
-    setInterval(updateDashboardIndices, 2200);
-  };
 
-  document.addEventListener('visibilitychange', () => {
-    if (!document.hidden && typeof getState === 'function') renderDashboard(true);
-  });
+    const tbody = document.getElementById('ledgerBody');
+    if (tbody) {
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="5" style="color:var(--text-secondary);">No ledger entries yet.</td></tr>`;
+      } else {
+        tbody.innerHTML = rows.slice().reverse().map(r => {
+          const pos = r.pnl >= 0;
+          return `
+            <tr>
+              <td><b>${r.date}</b></td>
+              <td style="color:var(--text-secondary); white-space:normal; max-width:260px;">${r.sourceText}</td>
+              <td>
+                <span class="tag tag-bull">${r.wins}W</span>
+                <span class="tag tag-bear">${r.losses}L</span>
+              </td>
+              <td class="${pos ? 'pos' : 'neg'}" style="font-weight:800;">${window.formatINR(r.pnl, true)}</td>
+              <td><b>${window.formatINR(r.capital)}</b></td>
+            </tr>
+          `;
+        }).join('');
+      }
+    }
 
-</script>
+    renderEquityCurve(baseCap, rows);
+    updateIndexCards();
+  }
 
-<script>
-  (async function connectCommonHtml() {
-    try {
-      const res = await fetch('common.html', { cache: 'no-cache' });
-      if (!res.ok) throw new Error('HTTP ' + res.status);
-      const htmlText = await res.text();
-      const doc = new DOMParser().parseFromString(htmlText, 'text/html');
+  fetch('common.html')
+    .then(r => r.text())
+    .then(html => {
+      const doc = new DOMParser().parseFromString(html, 'text/html');
+      const style = doc.getElementById('commonStyles');
+      if (style) document.head.appendChild(style);
 
-      const styleEl = doc.getElementById('commonStyles');
-      if (styleEl) document.head.appendChild(styleEl.cloneNode(true));
-
-      const layoutEl = doc.getElementById('commonLayout');
-      const pageHost = document.getElementById('pageContent');
-      if (layoutEl && pageHost) {
-        const shellClone = layoutEl.cloneNode(true);
-        const workspace = shellClone.querySelector('#mainWorkspace');
-        while (pageHost.firstChild) {
-          workspace.appendChild(pageHost.firstChild);
-        }
-
-        const currentFile = (window.location.pathname.split('/').pop() || 'dashboard.html').toLowerCase();
-        shellClone.querySelectorAll('.nav-tab, .mob-nav-item').forEach(tab => {
-          if ((tab.getAttribute('data-page') || '').toLowerCase() === currentFile) {
-            tab.classList.add('active');
-          }
-        });
-
-        pageHost.replaceWith(shellClone);
+      const layout = doc.getElementById('commonLayout');
+      const pageContent = document.getElementById('pageContent');
+      if (layout && pageContent) {
+        const mainArea = layout.querySelector('#mainWorkspace');
+        mainArea.appendChild(pageContent);
+        document.body.prepend(layout);
       }
 
-      const scriptEl = doc.getElementById('commonScript');
-      if (scriptEl) {
+      const script = doc.getElementById('commonScript');
+      if (script) {
         const s = document.createElement('script');
-        s.textContent = scriptEl.textContent;
+        s.textContent = script.textContent;
         document.body.appendChild(s);
       }
 
+      document.querySelectorAll('[data-page="dashboard.html"]').forEach(el => el.classList.add('active'));
       if (typeof window.applyGlobalChrome === 'function') window.applyGlobalChrome();
-      if (typeof window.onCommonReady === 'function') window.onCommonReady();
-    } catch (err) {
-      const pageHost = document.getElementById('pageContent');
-      if (pageHost) {
-        pageHost.style.display = 'block';
-        pageHost.style.padding = '16px';
-        pageHost.insertAdjacentHTML('afterbegin',
-          '<div style="background:#130e24;border:1px solid #a855f7;padding:12px 16px;border-radius:10px;margin-bottom:16px;font-size:13px;">' +
-          'Note: Keep <strong>common.html</strong> in the same GitHub folder as this page and open via your GitHub Pages link.' +
-          '</div>'
-        );
-      }
-    }
-  })();
-</script>
 
+      const dateInput = document.getElementById('adjDate');
+      if (dateInput && !dateInput.value) {
+        dateInput.value = new Date().toISOString().slice(0, 10);
+      }
+
+      renderDashboard();
+      window.addEventListener('fyersQuotesUpdated', renderDashboard);
+      window.addEventListener('guestMarketTick', renderDashboard);
+    });
+</script>
 </body>
 </html>
