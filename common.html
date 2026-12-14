@@ -11,7 +11,7 @@
 <script>
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js');
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
     });
   }
 </script>
@@ -627,9 +627,9 @@
       right: 0;
       width: 100%;
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 4px;
-      padding: 7px 10px calc(8px + env(safe-area-inset-bottom, 0px));
+      grid-template-columns: repeat(5, 1fr);
+      gap: 3px;
+      padding: 7px 8px calc(8px + env(safe-area-inset-bottom, 0px));
       background: var(--bg-surface-solid);
       border-top: 1px solid var(--border-color);
       box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.65);
@@ -644,10 +644,10 @@
       justify-content: center;
       gap: 3px;
       min-height: 46px;
-      border-radius: 12px;
+      border-radius: 11px;
       text-decoration: none;
       color: var(--text-secondary);
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 700;
       border: 1px solid transparent;
       transition: transform 0.14s ease, background 0.18s ease, color 0.18s ease;
@@ -983,8 +983,12 @@
               <span>3. Signals</span>
               <span class="nav-dot"></span>
             </a>
+            <a href="info.html" data-page="info.html" class="nav-tab">
+              <span>4. Info</span>
+              <span class="nav-dot"></span>
+            </a>
             <a href="profile.html" data-page="profile.html" class="nav-tab">
-              <span>4. Profile</span>
+              <span>5. Profile</span>
               <span class="nav-dot"></span>
             </a>
           </nav>
@@ -1008,28 +1012,36 @@
 
   <nav class="mobile-bottom-nav" aria-label="Mobile Navigation">
     <a href="dashboard.html" data-page="dashboard.html" class="mob-nav-item">
-      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
         <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
         <polyline points="9 22 9 12 15 12 15 22"></polyline>
       </svg>
-      <span>Dashboard</span>
+      <span>Home</span>
     </a>
     <a href="industries.html" data-page="industries.html" class="mob-nav-item">
-      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
         <line x1="18" y1="20" x2="18" y2="10"></line>
         <line x1="12" y1="20" x2="12" y2="4"></line>
         <line x1="6" y1="20" x2="6" y2="14"></line>
       </svg>
-      <span>Industries</span>
+      <span>Sectors</span>
     </a>
     <a href="signals.html" data-page="signals.html" class="mob-nav-item">
-      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
         <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
       </svg>
       <span>Signals</span>
     </a>
+    <a href="info.html" data-page="info.html" class="mob-nav-item">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10"></circle>
+        <line x1="12" y1="16" x2="12" y2="12"></line>
+        <line x1="12" y1="8" x2="12.01" y2="8"></line>
+      </svg>
+      <span>Info</span>
+    </a>
     <a href="profile.html" data-page="profile.html" class="mob-nav-item">
-      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
         <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
         <circle cx="12" cy="7" r="4"></circle>
       </svg>
@@ -1129,7 +1141,7 @@
     signals: [
       {
         id: 'SIG-101',
-        date: '2026-12-11',
+        date: '2026-12-14',
         industry: 'Banking',
         symbol: 'ICICIBANK',
         option: 'ICICIBANK 1330 CE',
@@ -1150,7 +1162,7 @@
       },
       {
         id: 'SIG-102',
-        date: '2026-12-12',
+        date: '2026-12-14',
         industry: 'Auto & EV',
         symbol: 'M&M',
         option: 'M&M 3050 CE',
@@ -1171,7 +1183,7 @@
       },
       {
         id: 'SIG-103',
-        date: '2026-12-13',
+        date: '2026-12-14',
         industry: 'Capital Goods & Defence',
         symbol: 'BEL',
         option: 'BEL 310 PE',
@@ -1189,27 +1201,6 @@
         lotSize: 1425,
         status: 'LOSS_SL',
         pnl: -1850
-      },
-      {
-        id: 'SIG-104',
-        date: '2026-12-14',
-        industry: 'Banking',
-        symbol: 'HDFCBANK',
-        option: 'HDFCBANK 880 CE',
-        side: 'CE',
-        zone: 'DISCOUNT',
-        liquidity: 'EQL / PDL Raid',
-        pdArray: '15m OB + FVG',
-        entry: 16.50,
-        sl: 11.50,
-        exitPrice: null,
-        tp: 24.00,
-        tp1: 24.00,
-        entryTime: '09:42 AM',
-        exitTime: '',
-        lotSize: 1100,
-        status: 'OPEN',
-        pnl: 0
       }
     ],
     manualDailyAdjustments: []
@@ -1292,12 +1283,10 @@
     return Boolean(st.isUnlocked && st.fyersConnected && (st.workerUrl || st.fyersToken));
   };
 
-  /* PARSES WORKER FORMAT {ok:true, q:{HDFCBANK:{c,h,l,o,pc}}} AND FYERS FORMAT {s:'ok', d:[...]} */
   window.ingestFyersPayload = function(json) {
     if (!json) return 0;
     let count = 0;
 
-    // 1. Worker /q?s= format: { ok: true, q: { SYMBOL: { c, h, l, o, pc, vwap, v } } }
     if (json.ok && json.q && typeof json.q === 'object') {
       Object.entries(json.q).forEach(([sym, v]) => {
         if (!v || !(Number(v.c) > 0)) return;
@@ -1315,7 +1304,6 @@
       if (count > 0) return count;
     }
 
-    // 2. Direct FYERS API v3 format: { s: 'ok', d: [ { n: 'NSE:HDFCBANK-EQ', v: { lp, ch, chp } } ] }
     const rows = json.d || json.data || (Array.isArray(json) ? json : null);
     if (Array.isArray(rows)) {
       rows.forEach(item => {
@@ -1339,7 +1327,6 @@
     return count;
   };
 
-  /* FETCHES LIVE QUOTES FROM YOUR EXISTING WORKER (GET /q?s=... WITH x-owner-key HEADER) */
   window.fetchFyersLiveQuotes = async function(symbolList) {
     const st = window.getState();
     if (!window.isFyersLiveActive()) return null;
@@ -1355,7 +1342,6 @@
     const ownerKey = (st.workerPassword || st.savedWorkerPassword || '').trim();
     let gotAny = false;
 
-    // 1. Primary: Call your existing Cloudflare Worker at /q?s=SYM1,SYM2 with header x-owner-key
     if (workerBase && ownerKey) {
       try {
         const url = `${workerBase}/q?s=${encodeURIComponent(bareSyms.join(','))}`;
@@ -1368,12 +1354,9 @@
           const json = await res.json();
           if (window.ingestFyersPayload(json) > 0) gotAny = true;
         }
-      } catch (err) {
-        /* Fallback below */
-      }
+      } catch (err) {}
     }
 
-    // 2. Also fetch live NIFTY 50 / BANKNIFTY / SENSEX spot values from public TradingView scanner
     try {
       const tvRes = await fetch('https://scanner.tradingview.com/india/scan', {
         method: 'POST',
