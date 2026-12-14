@@ -310,7 +310,6 @@
     transition: background-color 0.25s ease, color 0.25s ease;
   }
 
-  /* REMOVED backdrop-filter ON .bg-layer SO FIXED/STICKY BARS NEVER UNLOCK ON SCROLL */
   .bg-layer {
     min-height: 100vh;
     min-height: 100dvh;
@@ -506,7 +505,6 @@
     align-items: flex-start;
   }
 
-  /* FIXED / PINNED SIDEBAR ON PC SO TABS STAY LOCKED WHILE SCROLLING */
   .sidebar {
     position: sticky;
     top: 38px;
@@ -612,7 +610,7 @@
     padding: 20px 22px 56px;
   }
 
-  /* NATIVE MOBILE BOTTOM NAVIGATION BAR (LOCKED TO VIEWPORT BOTTOM) */
+  /* NATIVE MOBILE BOTTOM NAVIGATION BAR */
   .mobile-bottom-nav {
     display: none;
   }
@@ -749,7 +747,6 @@
     .card { padding: 13px 14px; border-radius: 16px; }
   }
 
-  /* ROUNDED SQUARE ICON BADGES */
   .icon-tile {
     width: 38px;
     height: 38px;
@@ -942,7 +939,7 @@
           <span class="dot"></span> GUEST MODE
         </span>
         <span id="globalFyersBadge" class="pill-badge pill-fyers-off">
-          <span class="dot"></span> FYERS: Disconnected
+          <span class="dot"></span> FYERS: Simulated
         </span>
         <span class="micro-bar-tagline">Base: ₹30,000 • ICT Stranger Liquidity + FVG/OB</span>
       </div>
@@ -1017,7 +1014,7 @@
     </div>
   </div>
 
-  <!-- NATIVE MOBILE FIXED BOTTOM NAVIGATION BAR (OUTSIDE .bg-layer SO IT STAYS FIXED ON SCREEN) -->
+  <!-- NATIVE MOBILE FIXED BOTTOM NAVIGATION BAR -->
   <nav class="mobile-bottom-nav" aria-label="Mobile Navigation">
     <a href="dashboard.html" data-page="dashboard.html" class="mob-nav-item">
       <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
@@ -1053,6 +1050,42 @@
 <script id="commonScript">
   window.STORAGE_KEY = 'sniper_terminal_v3';
   window.STARTING_CAPITAL = 30000;
+  window.LIVE_QUOTES_CACHE = {};
+  window.LIVE_FEED_TIMER = null;
+
+  /* STANDARD FYERS V3 SYMBOL MAP FOR INDICES & F&O LEADERS */
+  window.FYERS_SYMBOL_MAP = {
+    'NIFTY': 'NSE:NIFTY50-INDEX',
+    'NIFTY 50': 'NSE:NIFTY50-INDEX',
+    'BANKNIFTY': 'NSE:NIFTYBANK-INDEX',
+    'BANK NIFTY': 'NSE:NIFTYBANK-INDEX',
+    'SENSEX': 'BSE:SENSEX-INDEX',
+    'FINNIFTY': 'NSE:FINNIFTY-INDEX',
+    'INDIAVIX': 'NSE:INDIAVIX-INDEX',
+    'HDFCBANK': 'NSE:HDFCBANK-EQ',
+    'ICICIBANK': 'NSE:ICICIBANK-EQ',
+    'SBIN': 'NSE:SBIN-EQ',
+    'AXISBANK': 'NSE:AXISBANK-EQ',
+    'KOTAKBANK': 'NSE:KOTAKBANK-EQ',
+    'M&M': 'NSE:M&M-EQ',
+    'TATAMOTORS': 'NSE:TATAMOTORS-EQ',
+    'MARUTI': 'NSE:MARUTI-EQ',
+    'BAJAJ-AUTO': 'NSE:BAJAJ-AUTO-EQ',
+    'BEL': 'NSE:BEL-EQ',
+    'HAL': 'NSE:HAL-EQ',
+    'LT': 'NSE:LT-EQ',
+    'TCS': 'NSE:TCS-EQ',
+    'INFY': 'NSE:INFY-EQ',
+    'RELIANCE': 'NSE:RELIANCE-EQ'
+  };
+
+  window.toFyersSymbol = function(rawSym) {
+    if (!rawSym) return '';
+    const clean = String(rawSym).trim().toUpperCase();
+    if (clean.includes(':')) return clean;
+    if (window.FYERS_SYMBOL_MAP[clean]) return window.FYERS_SYMBOL_MAP[clean];
+    return `NSE:${clean}-EQ`;
+  };
 
   window.THEMES_LIST = [
     { id: 'violet-obsidian', name: 'Violet Obsidian (Pro)', bg: '#090612', accent: '#a855f7' },
@@ -1073,6 +1106,12 @@
     theme: 'violet-obsidian',
     isUnlocked: false,
     fyersConnected: false,
+    /* PERSISTENT VAULT KEYS (KEPT EVEN WHEN SWITCHING BACK TO GUEST MODE) */
+    savedOwnerPassword: '',
+    savedWorkerUrl: 'https://stranger-fyers.workers.dev',
+    savedWorkerPassword: '',
+    savedFyersToken: '',
+    /* ACTIVE SESSION KEYS */
     workerUrl: 'https://stranger-fyers.workers.dev',
     workerPassword: '',
     fyersToken: '',
@@ -1205,8 +1244,96 @@
   };
 
   window.saveState = function(state) {
+    /* KEEP VAULT KEYS IN SYNC WHENEVER CREDENTIALS ARE PRESENT */
+    if (state.workerUrl) state.savedWorkerUrl = state.workerUrl;
+    if (state.workerPassword) state.savedWorkerPassword = state.workerPassword;
+    if (state.fyersToken) state.savedFyersToken = state.fyersToken;
     localStorage.setItem(window.STORAGE_KEY, JSON.stringify(state));
     window.applyGlobalChrome();
+  };
+
+  /* CHECK WHETHER REAL FYERS FEED SHOULD BE ACTIVE */
+  window.isFyersLiveActive = function() {
+    const st = window.getState();
+    return Boolean(st.isUnlocked && st.fyersConnected && (st.fyersToken || st.workerUrl));
+  };
+
+  /* FETCH REAL-TIME FYERS QUOTES VIA CLOUDFLARE WORKER OR DIRECT FYERS API */
+  window.fetchFyersLiveQuotes = async function(symbolList) {
+    const st = window.getState();
+    if (!window.isFyersLiveActive()) return null;
+
+    const baseList = symbolList && symbolList.length
+      ? symbolList
+      : Object.values(window.FYERS_SYMBOL_MAP);
+
+    const uniqueSyms = [...new Set(baseList.map(window.toFyersSymbol).filter(Boolean))];
+    if (!uniqueSyms.length) return null;
+
+    const encodedSyms = uniqueSyms.map(s => encodeURIComponent(s)).join(',');
+    const headers = { 'Accept': 'application/json' };
+    if (st.fyersToken) headers['Authorization'] = st.fyersToken.trim();
+    if (st.workerPassword) headers['X-Worker-Password'] = st.workerPassword.trim();
+
+    const endpoints = [];
+    if (st.workerUrl && st.workerUrl.trim()) {
+      const cleanBase = st.workerUrl.trim().replace(/\/+$/, '');
+      endpoints.push(`${cleanBase}/quotes?symbols=${encodedSyms}`);
+      endpoints.push(`${cleanBase}/data/quotes?symbols=${encodedSyms}`);
+    }
+    if (st.fyersToken && st.fyersToken.trim()) {
+      endpoints.push(`https://api-t1.fyers.in/data/quotes?symbols=${encodedSyms}`);
+    }
+
+    for (const url of endpoints) {
+      try {
+        const res = await fetch(url, { method: 'GET', headers, cache: 'no-store' });
+        if (!res.ok) continue;
+        const json = await res.json();
+        const rows = json.d || json.data || [];
+        if (Array.isArray(rows) && rows.length > 0) {
+          rows.forEach(item => {
+            const sym = item.n || item.symbol;
+            const v = item.v || item;
+            if (sym && v && (v.lp !== undefined || v.ltp !== undefined)) {
+              const ltp = Number(v.lp !== undefined ? v.lp : v.ltp);
+              const ch = Number(v.ch !== undefined ? v.ch : 0);
+              const chp = Number(v.chp !== undefined ? v.chp : 0);
+              const shortKey = sym.replace(/^NSE:|^BSE:/, '').replace(/-EQ$|-INDEX$/, '');
+              const entry = { symbol: sym, shortKey, ltp, ch, chp, prevClose: Number(v.prev_close_price || (ltp - ch)), ts: Date.now() };
+              window.LIVE_QUOTES_CACHE[sym] = entry;
+              window.LIVE_QUOTES_CACHE[shortKey] = entry;
+            }
+          });
+          window.dispatchEvent(new CustomEvent('fyersQuotesUpdated', { detail: window.LIVE_QUOTES_CACHE }));
+          return window.LIVE_QUOTES_CACHE;
+        }
+      } catch (err) {
+        /* Try next fallback endpoint */
+      }
+    }
+    return null;
+  };
+
+  /* GET LIVE QUOTE IF FYERS CONNECTED, OTHERWISE RETURN NULL (SO CALLER KNOWS GUEST MODE) */
+  window.getLiveQuote = function(symbolOrName) {
+    if (!window.isFyersLiveActive()) return null;
+    const key = String(symbolOrName || '').trim().toUpperCase();
+    const mapped = window.toFyersSymbol(key);
+    return window.LIVE_QUOTES_CACHE[mapped] || window.LIVE_QUOTES_CACHE[key] || null;
+  };
+
+  window.startLiveMarketEngine = function() {
+    if (window.LIVE_FEED_TIMER) clearInterval(window.LIVE_FEED_TIMER);
+    const runCycle = async () => {
+      if (window.isFyersLiveActive()) {
+        await window.fetchFyersLiveQuotes();
+      } else {
+        window.dispatchEvent(new CustomEvent('guestMarketTick'));
+      }
+    };
+    runCycle();
+    window.LIVE_FEED_TIMER = setInterval(runCycle, 2500);
   };
 
   window.setGlobalTheme = function(themeName) {
@@ -1265,10 +1392,10 @@
     if (modeBadge) {
       if (st.isUnlocked) {
         modeBadge.className = 'pill-badge pill-pro';
-        modeBadge.innerHTML = '<span class="dot pulse"></span> PRO LIVE';
+        modeBadge.innerHTML = '<span class="dot pulse"></span> OWNER PRO LIVE';
       } else {
         modeBadge.className = 'pill-badge pill-guest';
-        modeBadge.innerHTML = '<span class="dot"></span> GUEST';
+        modeBadge.innerHTML = '<span class="dot"></span> GUEST MODE';
       }
     }
 
@@ -1276,10 +1403,10 @@
     if (fyersBadge) {
       if (st.isUnlocked && st.fyersConnected) {
         fyersBadge.className = 'pill-badge pill-fyers-on';
-        fyersBadge.innerHTML = '<span class="dot pulse"></span> FYERS: Connected';
+        fyersBadge.innerHTML = '<span class="dot pulse"></span> FYERS: Live API';
       } else {
         fyersBadge.className = 'pill-badge pill-fyers-off';
-        fyersBadge.innerHTML = '<span class="dot"></span> FYERS: Disconnected';
+        fyersBadge.innerHTML = '<span class="dot"></span> FYERS: Simulated';
       }
     }
   };
@@ -1313,6 +1440,8 @@
     const pop = document.getElementById('themePopover');
     if (pop) pop.classList.remove('open');
   });
+
+  window.startLiveMarketEngine();
 </script>
 </body>
 </html>
