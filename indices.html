@@ -9,10 +9,40 @@
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 12px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
+      align-items: stretch;
     }
     @media (max-width: 780px) {
       .idx-hero-grid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+    }
+    .idx-kpi-card {
+      background: var(--card-radial);
+      backdrop-filter: blur(18px);
+      border: 1.5px solid var(--border-color);
+      border-radius: 16px;
+      padding: 14px 18px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.36);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-height: 92px;
+      transition: border-color 0.22s ease;
+    }
+    .idx-kpi-card:hover {
+      border-color: var(--border-glow);
+    }
+    .idx-kpi-card .card-label {
+      margin-bottom: 3px;
+    }
+    .idx-kpi-card .card-value {
+      font-size: clamp(20px, 2.4vw, 25px);
+      line-height: 1.15;
+      margin-top: 0;
+    }
+    .idx-kpi-card .card-foot {
+      margin-top: 4px;
+      font-size: 12px;
+      font-weight: 600;
     }
     .live-trade-card {
       background: var(--card-radial);
@@ -129,7 +159,7 @@
       align-items: center;
       gap: 10px;
       flex-wrap: wrap;
-      margin-top: 8px;
+      margin-top: 4px;
       margin-bottom: 14px;
     }
     .manual-dot-btn {
@@ -187,24 +217,24 @@
 <body>
 
 <div id="pageContent">
-  <!-- TOP 3 CLEAN KPI CARDS -->
+  <!-- COMPACT UNIFORM KPI BOXES -->
   <div class="idx-hero-grid">
-    <div class="card">
+    <div class="idx-kpi-card">
       <div class="card-label">Active Day Index</div>
       <div class="card-value" id="idxActiveName">—</div>
       <div class="card-foot" id="idxActiveSpot">—</div>
     </div>
-    <div class="card">
+    <div class="idx-kpi-card">
       <div class="card-label">Index Entries Today</div>
       <div class="card-value" id="idxDayCount">0 / 2</div>
     </div>
-    <div class="card">
+    <div class="idx-kpi-card">
       <div class="card-label">Live Index P&amp;L</div>
       <div class="card-value" id="idxLivePnl">₹0.00</div>
     </div>
   </div>
 
-  <!-- ACTIVE INDEX SIGNAL CARDS (ONLY SHOWN WHEN SIGNALS EXIST) -->
+  <!-- ACTIVE INDEX SIGNAL CARDS -->
   <div id="idxSignalsContainer"></div>
 
   <!-- TWO SEPARATE DOTS BELOW: RULES & ADD INDEX SIGNAL -->
@@ -219,7 +249,7 @@
     </button>
   </div>
 
-  <!-- HIDDEN RULES BOX (OPENED BY RULES DOT) -->
+  <!-- HIDDEN RULES BOX -->
   <div class="section-shell" id="idxRulesBox">
     <div class="section-shell-head">
       <div class="section-shell-title">
@@ -235,7 +265,7 @@
     </div>
   </div>
 
-  <!-- HIDDEN MANUAL ENTRY BOX (OPENED BY ADD INDEX SIGNAL DOT) -->
+  <!-- HIDDEN MANUAL ENTRY BOX -->
   <div class="section-shell" id="idxManualBox">
     <div class="section-shell-head">
       <div class="section-shell-title">
@@ -328,7 +358,7 @@
         return { ltp: Number(q.ltp), chp: Number(q.chp || 0) };
       }
     }
-    return { ltp: sym === 'SENSEX' ? 84611.41 : 25858.00, chp: 0 };
+    return { ltp: sym === 'SENSEX' ? 84538.13 : 25858.00, chp: 0 };
   }
 
   function syncIdxDefaults() {
