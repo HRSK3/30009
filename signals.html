@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Signals — Top 3 Live ICT Trades</title>
+  <title>Signals — Top 3 Auto ORB Stranger Trades</title>
   <style>
     .top3-kpi-grid {
       display: grid;
@@ -180,26 +180,30 @@
     <div class="card">
       <div class="card-label">Top 3 Signals Today</div>
       <div class="card-value" id="sigTop3Count">0 / 3</div>
-      <div class="card-foot">Strict Daily Cap (1 Lot Each)</div>
+      <div class="card-foot">Auto ORB Stranger • 1-OTM Option (1 Lot)</div>
     </div>
     <div class="card">
       <div class="card-label">Live Top-3 P&amp;L</div>
       <div class="card-value" id="sigLivePnl">₹0.00</div>
-      <div class="card-foot" id="sigLivePnlSub">Synced Live with Fyers Feed</div>
+      <div class="card-foot" id="sigLivePnlSub">Auto-Triggered When All Rules Match</div>
     </div>
   </div>
 
   <div class="section-shell">
     <div class="section-shell-head">
       <div class="section-shell-title">
-        <span>🏆 Top 3 Signals of the Day (Live P&amp;L + Entry/Exit + Range)</span>
+        <span>🏆 Top 3 Signals of the Day (Auto ORB Stranger + Live P&amp;L)</span>
       </div>
-      <span class="tag tag-bull" id="liveTickStatus">LIVE STREAMING</span>
+      <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+        <button type="button" class="btn btn-sm btn-primary" id="manualScanBtn" onclick="triggerImmediateScan()">Scan Now</button>
+        <span class="tag tag-bull" id="liveTickStatus">AUTO SCAN ACTIVE</span>
+      </div>
     </div>
 
     <div id="top3ListContainer"></div>
   </div>
 
+  <!-- SMALL DOT TOGGLE BELOW SIGNALS BOX -->
   <div class="below-dot-bar">
     <button type="button" id="manualDotBtn" class="manual-dot-btn" onclick="toggleManualSignalBox()" aria-expanded="false" aria-controls="top3EntryBox">
       <span class="mini-dot"></span>
@@ -207,10 +211,11 @@
     </button>
   </div>
 
+  <!-- HIDDEN MANUAL OVERRIDE ENTRY BOX -->
   <div class="section-shell" id="top3EntryBox">
     <div class="section-shell-head">
       <div class="section-shell-title">
-        <span>⚡ Manual Signal Entry (Top 3 Max)</span>
+        <span>⚡ Manual Signal Entry (Top 3 Max • 1 Lot)</span>
       </div>
       <button type="button" class="btn btn-sm" onclick="toggleManualSignalBox(false)">Hide</button>
     </div>
@@ -243,7 +248,7 @@
       </div>
 
       <div>
-        <label style="display:block; font-size:10px; font-weight:700; color:var(--text-secondary); text-transform:uppercase; margin-bottom:4px;">1-OTM Contract</label>
+        <label style="display:block; font-size:10px; font-weight:700; color:var(--text-secondary); text-transform:uppercase; margin-bottom:4px;">1-OTM Stock Option</label>
         <input type="text" id="inOpt" placeholder="e.g. HAL 5350 PE" />
       </div>
 
@@ -287,6 +292,13 @@
 
   let manualBoxOpen = false;
 
+  function getTodayIstDate() {
+    if (typeof window.getIstClockInfo === 'function') {
+      return window.getIstClockInfo().dateStr;
+    }
+    return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date());
+  }
+
   function toggleManualSignalBox(forceState) {
     manualBoxOpen = typeof forceState === 'boolean' ? forceState : !manualBoxOpen;
     const box = document.getElementById('top3EntryBox');
@@ -311,7 +323,6 @@
     return { ltp: base.ltp, chp: 0, isRealLive: false };
   }
 
-  // Exact Stranger-style levels: uses live stock spot price for Entry/SL/TP + 1-OTM contract badge
   function buildSetupForStock(sym, side, overrideOpt, overrideSpot) {
     const cleanSym = String(sym || 'HDFCBANK').toUpperCase();
     const cleanSide = side === 'PE' ? 'PE' : 'CE';
@@ -409,7 +420,7 @@
     document.getElementById('inTp').value = built.tp.toFixed(2);
 
     const st = window.getState();
-    const todayStr = new Date().toISOString().slice(0, 10);
+    const todayStr = getTodayIstDate();
     st.signals = st.signals || [];
 
     const alreadyTop = st.signals.find(s => s.date === todayStr && s.symbol === built.sym && s.side === built.side && s.status === 'OPEN');
@@ -420,9 +431,9 @@
         st.signals = st.signals.filter(s => s.id !== thirdId);
       }
 
-      const nowStr = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true });
+      const nowStr = new Date().toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', hour12: true });
       st.signals.unshift({
-        id: 'ICT-' + Date.now().toString().slice(-5),
+        id: 'ORB-' + Date.now().toString().slice(-5),
         date: todayStr,
         symbol: built.sym,
         option: built.opt,
@@ -432,6 +443,7 @@
         entry: built.entry,
         sl: built.sl,
         tp: built.tp,
+        exitPrice: null,
         entryTime: nowStr,
         exitTime: '—',
         status: 'OPEN',
@@ -445,19 +457,43 @@
     } catch (e) {}
   }
 
+  async function triggerImmediateScan() {
+    const btn = document.getElementById('manualScanBtn');
+    const statusTag = document.getElementById('liveTickStatus');
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = 'Scanning...';
+    }
+    if (statusTag) statusTag.textContent = 'SCANNING ORB STRANGER...';
+
+    try {
+      if (typeof window.fetchFyersLiveQuotes === 'function') {
+        await window.fetchFyersLiveQuotes();
+      }
+      if (typeof window.runAutoOrbStrangerScanner === 'function') {
+        await window.runAutoOrbStrangerScanner();
+      }
+    } finally {
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = 'Scan Now';
+      }
+      if (statusTag) statusTag.textContent = 'AUTO SCAN ACTIVE';
+      renderTop3Signals();
+    }
+  }
+
   function isStrictDirectionValid(sig, spot) {
     if (sig.side === 'CE') return spot.chp >= 0;
     return spot.chp <= 0;
   }
 
-  // Exact Stranger live calculation: tracks live stock price (spot.ltp) and option delta P&L automatically
   function computeSignalLiveMetrics(sig) {
     const sym = sig.symbol || (sig.option ? sig.option.split(' ')[0] : 'HDFCBANK');
     const spot = getLiveSpot(sym);
     const lot = Number(sig.lotSize) || (LOT_MAP[sym]?.lot || 500);
     const dirOk = isStrictDirectionValid(sig, spot);
 
-    // If signal has old option-scale levels (< 200 for a > 500 stock) and spot is live, re-anchor to live spot automatically
     if (spot.isRealLive && Number(sig.entry) < spot.ltp * 0.25 && sig.status === 'OPEN') {
       const rebuilt = buildSetupForStock(sym, sig.side, sig.option, spot.ltp);
       sig.entry = rebuilt.entry;
@@ -484,14 +520,13 @@
     const stockMovePts = dirSign * (currentPx - entry);
     const stockMovePct = entry > 0 ? (stockMovePts / entry) * 100 : 0;
 
-    // 1-OTM Option Delta (~0.55) * 1 Lot Quantity = Exact Rupee Option P&L
+    // 1-OTM Option Delta (~0.55) * 1 Lot Quantity
     const optionDelta = 0.55;
     const pnlINR = (sig.status !== 'OPEN' && Number.isFinite(Number(sig.pnl)) && sig.pnl !== 0)
       ? Number(sig.pnl)
       : Math.round(stockMovePts * optionDelta * lot);
     const estOptPct = Math.round(stockMovePct * 6);
 
-    // Bar position: SL on left, Entry in middle, TP on right (always left-to-right toward profit, just like Stranger)
     const vals = [sl, entry, tp, currentPx];
     const lo = Math.min(...vals);
     const hi = Math.max(...vals);
@@ -521,7 +556,7 @@
 
   function addTop3Signal() {
     const st = window.getState();
-    const todayStr = new Date().toISOString().slice(0, 10);
+    const todayStr = getTodayIstDate();
     st.signals = st.signals || [];
     const todaySigs = st.signals.filter(s => s.date === todayStr);
 
@@ -543,7 +578,7 @@
       return;
     }
 
-    const nowStr = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true });
+    const nowStr = new Date().toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', hour12: true });
     st.signals.unshift({
       id: 'TOP3-' + Date.now().toString().slice(-5),
       date: todayStr,
@@ -580,7 +615,7 @@
     sig.exitPrice = Number(exitPx.toFixed(2));
     sig.pnl = realized;
     sig.status = realized >= 0 ? 'WIN_TP1' : 'LOSS_SL';
-    sig.exitTime = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true });
+    sig.exitTime = new Date().toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', hour12: true });
 
     window.saveState(st);
     renderTop3Signals();
@@ -595,11 +630,8 @@
 
   function renderTop3Signals() {
     const st = window.getState();
-    const todayStr = new Date().toISOString().slice(0, 10);
-    let daySignals = (st.signals || []).filter(s => s.date === todayStr);
-    if (!daySignals.length) {
-      daySignals = (st.signals || []).slice(0, 3);
-    }
+    const todayStr = getTodayIstDate();
+    const daySignals = (st.signals || []).filter(s => s.date === todayStr);
 
     const top3 = daySignals.slice(0, 3);
     document.getElementById('sigTop3Count').textContent = `${top3.length} / 3`;
@@ -608,8 +640,16 @@
     const container = document.getElementById('top3ListContainer');
 
     if (!top3.length) {
-      container.innerHTML = `<p style="color:var(--text-secondary); font-size:13px;">No signals locked yet today. Tap any stock on Info to lock automatically.</p>`;
+      const fyersActive = typeof window.isFyersLiveActive === 'function' && window.isFyersLiveActive();
+      const clk = typeof window.getIstClockInfo === 'function' ? window.getIstClockInfo() : { canTriggerNew: true };
+      const msg = !fyersActive
+        ? 'Connect Fyers Live Token on Profile to activate the ORB Stranger auto-scanner.'
+        : !clk.canTriggerNew
+          ? 'ORB Stranger auto-scanner runs between 9:30 AM and 2:30 PM IST. No setup matched yet.'
+          : 'Scanning live NSE F&O stocks for 15m ORB + 5m breakout, RVOL ≥ 1.3x, VWAP alignment, and full ATR target headroom...';
+      container.innerHTML = `<p style="color:var(--text-secondary); font-size:13px;">${msg}</p>`;
       document.getElementById('sigLivePnl').textContent = '₹0.00';
+      document.getElementById('sigLivePnl').className = 'card-value';
       return;
     }
 
@@ -625,13 +665,17 @@
         ? `<span class="tag tag-bull">DIRECTION VALID (${sig.side})</span>`
         : `<span class="tag tag-bear">AGAINST DIRECTION (${sig.side})</span>`;
 
+      const autoTag = sig.autoTriggered
+        ? `<span class="tag tag-accent">ORB STRANGER AUTO</span>`
+        : `<span class="tag tag-accent">#${idx + 1} TOP SIGNAL</span>`;
+
       return `
         <div class="live-trade-card ${isCe ? 'ce-dir' : 'pe-dir'}">
           <div class="live-trade-head">
             <div style="display:flex; align-items:center; flex-wrap:wrap; gap:8px;">
-              <span class="tag tag-accent">#${idx + 1} TOP SIGNAL</span>
+              ${autoTag}
               <b style="font-size:17px;">${sig.option || (m.sym + ' ' + sig.side)}</b>
-              <span class="tag ${isCe ? 'tag-bull' : 'tag-bear'}">1-OTM ${sig.side} • Lot ${m.lot}</span>
+              <span class="tag ${isCe ? 'tag-bull' : 'tag-bear'}">BUY 1-OTM ${sig.side} • 1 Lot (${m.lot})</span>
               ${dirTag}
             </div>
             <div class="${pnlPos ? 'pos' : 'neg'}" style="font-size:18px; font-weight:900; font-variant-numeric:tabular-nums;">
@@ -728,6 +772,7 @@
 
       autoLockIncomingSignal();
       renderTop3Signals();
+      triggerImmediateScan();
 
       window.addEventListener('fyersQuotesUpdated', renderTop3Signals);
       window.addEventListener('guestMarketTick', renderTop3Signals);
