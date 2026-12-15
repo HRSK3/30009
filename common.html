@@ -741,45 +741,6 @@
     .card { padding: 13px 14px; border-radius: 16px; }
   }
 
-  .icon-tile {
-    width: 38px;
-    height: 38px;
-    border-radius: 11px;
-    display: grid;
-    place-items: center;
-    flex-shrink: 0;
-    font-weight: 900;
-    font-size: 16px;
-  }
-
-  @media (max-width: 480px) {
-    .icon-tile { width: 32px; height: 32px; border-radius: 9px; font-size: 14px; }
-  }
-
-  .icon-tile-violet {
-    background: rgba(168, 85, 247, 0.16);
-    border: 1px solid rgba(168, 85, 247, 0.42);
-    color: #c084fc;
-  }
-
-  .icon-tile-bull {
-    background: rgba(16, 185, 129, 0.16);
-    border: 1px solid rgba(16, 185, 129, 0.42);
-    color: #34d399;
-  }
-
-  .icon-tile-bear {
-    background: rgba(255, 77, 109, 0.16);
-    border: 1px solid rgba(255, 77, 109, 0.42);
-    color: #ff6b86;
-  }
-
-  .icon-tile-warn {
-    background: rgba(250, 204, 21, 0.16);
-    border: 1px solid rgba(250, 204, 21, 0.42);
-    color: #facc15;
-  }
-
   .card-label {
     font-size: 10px;
     text-transform: uppercase;
@@ -806,17 +767,6 @@
   .pos { color: var(--bull); }
   .neg { color: var(--bear); }
   .warn { color: var(--warn); }
-
-  @keyframes flashGreen {
-    0% { background-color: rgba(16, 185, 129, 0.26); }
-    100% { background-color: transparent; }
-  }
-  @keyframes flashRed {
-    0% { background-color: rgba(255, 77, 109, 0.26); }
-    100% { background-color: transparent; }
-  }
-  .tick-up { animation: flashGreen 0.65s ease-out; border-radius: 6px; }
-  .tick-down { animation: flashRed 0.65s ease-out; border-radius: 6px; }
 
   .btn {
     display: inline-flex;
@@ -1095,27 +1045,6 @@
     return String(rawSym).trim().toUpperCase().replace(/^NSE:|^BSE:/, '').replace(/-EQ$|-INDEX$/, '');
   };
 
-  // Convert "HAL 5350 PE" -> "NSE:HAL26DEC5350PE"
-  window.toFyersOptionSymbol = function(contractStr) {
-    const m = String(contractStr || '').trim().toUpperCase().match(/^([A-Z0-9&-]+)\s+(\d+(?:\.\d+)?)\s+(CE|PE)$/);
-    if (!m) return '';
-    const [, sym, strike, optType] = m;
-    const now = new Date();
-    const months = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
-    let monthIdx = now.getMonth();
-    let year = now.getFullYear();
-    if (now.getDate() > 26) {
-      monthIdx += 1;
-      if (monthIdx > 11) {
-        monthIdx = 0;
-        year += 1;
-      }
-    }
-    const yy = String(year).slice(-2);
-    const mmm = months[monthIdx];
-    return `NSE:${sym}${yy}${mmm}${strike}${optType}`;
-  };
-
   window.calcOneOtmStrike = function(ltp, side = 'CE') {
     const price = Number(ltp) || 0;
     if (price <= 0) return '';
@@ -1197,28 +1126,22 @@
   window.getState = function() {
     try {
       const raw = localStorage.getItem(window.STORAGE_KEY);
-      if (!raw) {
-        const oldRaw = localStorage.getItem('sniper_terminal_v3');
-        const base = JSON.parse(JSON.stringify(window.DEFAULT_STATE));
-        if (oldRaw) {
-          const old = JSON.parse(oldRaw);
-          base.savedOwnerPassword = old.savedOwnerPassword || '';
-          base.savedWorkerUrl = window.fixLegacyWorkerUrl(old.savedWorkerUrl || old.workerUrl);
-          base.savedWorkerPassword = old.savedWorkerPassword || old.workerPassword || '';
-          base.savedFyersToken = old.savedFyersToken || old.fyersToken || '';
-          base.workerUrl = base.savedWorkerUrl;
-          base.workerPassword = base.savedWorkerPassword;
-          base.fyersToken = base.savedFyersToken;
-          base.isUnlocked = Boolean(old.isUnlocked);
-          base.fyersConnected = Boolean(old.fyersConnected);
-          base.theme = old.theme || base.theme;
-        }
-        localStorage.setItem(window.STORAGE_KEY, JSON.stringify(base));
-        return base;
-      }
-      const parsed = { ...JSON.parse(JSON.stringify(window.DEFAULT_STATE)), ...JSON.parse(raw) };
-      parsed.workerUrl = window.fixLegacyWorkerUrl(parsed.workerUrl);
-      parsed.savedWorkerUrl = window.fixLegacyWorkerUrl(parsed.savedWorkerUrl);
+      const base = JSON.parse(JSON.stringify(window.DEFAULT_STATE));
+      const parsed = raw ? { ...base, ...JSON.parse(raw) } : base;
+
+      // Also read Stranger keys if saved on this browser
+      const stUrl = localStorage.getItem('stranger-fy-url') || '';
+      const stKey = localStorage.getItem('stranger-fy-key') || '';
+      const stApp = localStorage.getItem('stranger-fy-app') || '';
+      const stTok = localStorage.getItem('stranger-fy-tok') || '';
+
+      parsed.workerUrl = window.fixLegacyWorkerUrl(parsed.workerUrl || stUrl);
+      parsed.savedWorkerUrl = window.fixLegacyWorkerUrl(parsed.savedWorkerUrl || stUrl);
+      if (!parsed.workerPassword && stKey) parsed.workerPassword = stKey;
+      if (!parsed.savedWorkerPassword && stKey) parsed.savedWorkerPassword = stKey;
+      if (!parsed.fyersToken && stApp && stTok) parsed.fyersToken = `${stApp}:${stTok}`;
+      if (!parsed.savedFyersToken && stApp && stTok) parsed.savedFyersToken = `${stApp}:${stTok}`;
+
       return parsed;
     } catch (e) {
       return JSON.parse(JSON.stringify(window.DEFAULT_STATE));
@@ -1239,6 +1162,7 @@
     return Boolean(st.isUnlocked && st.fyersConnected && (st.workerUrl || st.fyersToken));
   };
 
+  // Parse Stranger Worker response ({ ok: true, q: { SYM: { c, h, l, o, pc, vwap } } }) & FYERS quotes ({ d: [...] })
   window.ingestFyersPayload = function(json) {
     if (!json) return 0;
     let count = 0;
@@ -1252,7 +1176,18 @@
         const chp = prevClose > 0 ? ((ch / prevClose) * 100) : 0;
         const shortKey = window.toBareSymbol(sym);
         const fullKey = window.toFyersSymbol(shortKey);
-        const entry = { symbol: fullKey, shortKey, ltp, ch, chp, ts: Date.now() };
+        const entry = {
+          symbol: fullKey,
+          shortKey,
+          ltp,
+          high: Number(v.h || ltp),
+          low: Number(v.l || ltp),
+          open: Number(v.o || ltp),
+          vwap: Number(v.vwap || 0),
+          ch,
+          chp,
+          ts: Date.now()
+        };
         window.LIVE_QUOTES_CACHE[fullKey] = entry;
         window.LIVE_QUOTES_CACHE[shortKey] = entry;
         count++;
@@ -1272,7 +1207,18 @@
           const chp = Number(v.chp !== undefined ? v.chp : (v.change_pct || v.pChange || 0));
           const shortKey = window.toBareSymbol(sym);
           const fullKey = window.toFyersSymbol(shortKey);
-          const entry = { symbol: fullKey, shortKey, ltp, ch, chp, ts: Date.now() };
+          const entry = {
+            symbol: fullKey,
+            shortKey,
+            ltp,
+            high: Number(v.high_price || ltp),
+            low: Number(v.low_price || ltp),
+            open: Number(v.open_price || ltp),
+            vwap: Number(v.atp || 0),
+            ch,
+            chp,
+            ts: Date.now()
+          };
           window.LIVE_QUOTES_CACHE[fullKey] = entry;
           window.LIVE_QUOTES_CACHE[shortKey] = entry;
           count++;
@@ -1292,28 +1238,17 @@
       : Object.keys(window.FYERS_SYMBOL_MAP);
 
     const bareSyms = [...new Set(baseList.map(window.toBareSymbol).filter(Boolean))];
-
-    const optPairList = (st.signals || [])
-      .filter(s => s && s.option)
-      .map(s => {
-        const cleanContract = String(s.option).trim().toUpperCase();
-        const fyersOpt = window.toFyersOptionSymbol(cleanContract);
-        return fyersOpt ? { cleanContract, fyersOpt, sym: window.toBareSymbol(s.symbol || cleanContract.split(' ')[0]) } : null;
-      })
-      .filter(Boolean);
-
-    const fyersOptSyms = [...new Set(optPairList.map(x => x.fyersOpt))];
-    const allQueryTokens = [...new Set([...bareSyms, ...fyersOptSyms])];
-    if (!allQueryTokens.length) return null;
+    if (!bareSyms.length) return null;
 
     const workerBase = window.fixLegacyWorkerUrl(st.workerUrl).trim().replace(/\/+$/, '');
     const ownerKey = (st.workerPassword || st.savedWorkerPassword || '').trim();
     const fyersToken = (st.fyersToken || st.savedFyersToken || '').trim();
     let gotAny = false;
 
+    // 1. Exact Stranger Worker call: workerBase + '/q?s=' + syms.join(',') with header 'x-owner-key'
     if (workerBase && ownerKey) {
       try {
-        const url = `${workerBase}/q?s=${encodeURIComponent(allQueryTokens.join(','))}`;
+        const url = `${workerBase}/q?s=${encodeURIComponent(bareSyms.join(','))}`;
         const res = await fetch(url, {
           method: 'GET',
           headers: { 'x-owner-key': ownerKey },
@@ -1321,64 +1256,53 @@
         });
         if (res.ok) {
           const json = await res.json();
-          if (json && json.ok && json.q) {
-            optPairList.forEach(pair => {
-              const hit = json.q[pair.fyersOpt] || json.q[pair.fyersOpt.replace(/^NSE:/, '')];
-              if (hit && Number(hit.c) > 0) {
-                const ltp = Number(hit.c);
-                const pc = Number(hit.pc) > 0 ? Number(hit.pc) : ltp;
-                const ch = ltp - pc;
-                const chp = pc > 0 ? (ch / pc) * 100 : 0;
-                window.LIVE_QUOTES_CACHE[pair.cleanContract] = {
-                  symbol: pair.cleanContract,
-                  shortKey: pair.cleanContract,
-                  ltp,
-                  ch,
-                  chp,
-                  isOption: true,
-                  ts: Date.now()
-                };
-                gotAny = true;
-              }
-            });
-          }
           if (window.ingestFyersPayload(json) > 0) gotAny = true;
         }
       } catch (err) {}
     }
 
-    const missingOpts = optPairList.filter(p => !window.LIVE_QUOTES_CACHE[p.cleanContract] || (Date.now() - window.LIVE_QUOTES_CACHE[p.cleanContract].ts > 4000));
-    if (missingOpts.length && fyersToken) {
-      const uniqueUnderlyings = [...new Set(missingOpts.map(p => p.sym))];
-      for (const uSym of uniqueUnderlyings) {
+    // 2. Direct FYERS API v3 fallback if token is saved in Profile
+    if (!gotAny && fyersToken) {
+      try {
+        const fyersList = bareSyms.map(window.toFyersSymbol).join(',');
+        const res = await fetch(`https://api-t1.fyers.in/data/quotes?symbols=${encodeURIComponent(fyersList)}`, {
+          method: 'GET',
+          headers: { 'Authorization': fyersToken }
+        });
+        if (res.ok) {
+          const json = await res.json();
+          if (window.ingestFyersPayload(json) > 0) gotAny = true;
+        }
+      } catch (e) {}
+    }
+
+    // 3. Live option chain lookup via FYERS v3 if fyersToken is configured
+    const activeSignals = (st.signals || []).filter(s => s && s.option && s.status === 'OPEN');
+    if (activeSignals.length && fyersToken) {
+      const uniqueSyms = [...new Set(activeSignals.map(s => window.toBareSymbol(s.symbol || s.option.split(' ')[0])))];
+      for (const uSym of uniqueSyms) {
         try {
-          const fyersUnderlying = window.toFyersSymbol(uSym);
-          const ocRes = await fetch(`https://api-t1.fyers.in/data/options-chain-v3?symbol=${encodeURIComponent(fyersUnderlying)}&strikecount=10`, {
+          const ocRes = await fetch(`https://api-t1.fyers.in/data/options-chain-v3?symbol=${encodeURIComponent(window.toFyersSymbol(uSym))}&strikecount=10`, {
             method: 'GET',
-            headers: {
-              'Authorization': fyersToken,
-              'Accept': 'application/json'
-            }
+            headers: { 'Authorization': fyersToken, 'Accept': 'application/json' }
           });
           if (ocRes.ok) {
             const ocJson = await ocRes.json();
             const chain = ocJson && ocJson.data && Array.isArray(ocJson.data.optionsChain) ? ocJson.data.optionsChain : [];
-            missingOpts.filter(p => p.sym === uSym).forEach(pair => {
-              const m = pair.cleanContract.match(/\s+(\d+(?:\.\d+)?)\s+(CE|PE)$/);
+            activeSignals.filter(s => window.toBareSymbol(s.symbol || s.option.split(' ')[0]) === uSym).forEach(sig => {
+              const cleanContract = String(sig.option).trim().toUpperCase();
+              const m = cleanContract.match(/\s+(\d+(?:\.\d+)?)\s+(CE|PE)$/);
               if (!m) return;
-              const strikeNum = Number(m[1]);
-              const sideType = m[2];
-              const leg = chain.find(x => Number(x.strike_price) === strikeNum && String(x.option_type || '').toUpperCase() === sideType);
+              const leg = chain.find(x => Number(x.strike_price) === Number(m[1]) && String(x.option_type || '').toUpperCase() === m[2]);
               if (leg && Number(leg.ltp) > 0) {
                 const ltp = Number(leg.ltp);
                 const ch = Number(leg.ltpch || 0);
-                const pc = ltp - ch;
-                window.LIVE_QUOTES_CACHE[pair.cleanContract] = {
-                  symbol: pair.cleanContract,
-                  shortKey: pair.cleanContract,
+                window.LIVE_QUOTES_CACHE[cleanContract] = {
+                  symbol: cleanContract,
+                  shortKey: cleanContract,
                   ltp,
                   ch,
-                  chp: pc > 0 ? (ch / pc) * 100 : 0,
+                  chp: (ltp - ch) > 0 ? (ch / (ltp - ch)) * 100 : 0,
                   isOption: true,
                   ts: Date.now()
                 };
@@ -1390,6 +1314,7 @@
       }
     }
 
+    // 4. Index quotes (NIFTY, BANKNIFTY, SENSEX)
     try {
       const tvRes = await fetch('https://scanner.tradingview.com/india/scan', {
         method: 'POST',
@@ -1549,24 +1474,6 @@
     const sign = val < 0 ? '-' : (showPlus && val > 0 ? '+' : '');
     const abs = Math.abs(val);
     return sign + '₹' + abs.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  };
-
-  window.animateCounter = function(el, targetValue, formatter, duration = 1250) {
-    if (!el) return;
-    const startTime = performance.now();
-    function step(now) {
-      const elapsed = now - startTime;
-      const progress = Math.min(elapsed / duration, 1);
-      const eased = 1 - Math.pow(1 - progress, 4);
-      const current = targetValue * eased;
-      el.textContent = formatter(current);
-      if (progress < 1) {
-        requestAnimationFrame(step);
-      } else {
-        el.textContent = formatter(targetValue);
-      }
-    }
-    requestAnimationFrame(step);
   };
 
   document.addEventListener('click', () => {
