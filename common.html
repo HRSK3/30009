@@ -884,7 +884,7 @@
         <span id="globalFyersBadge" class="pill-badge pill-fyers-off">
           <span class="dot"></span> FYERS: Simulated
         </span>
-        <span class="micro-bar-tagline">Base: ₹30,000 • ICT Stranger Liquidity + FVG/OB</span>
+        <span class="micro-bar-tagline">Base: ₹30,000 • ORB Stranger Auto-Scanner (1 Lot)</span>
       </div>
 
       <div class="status-cluster">
@@ -914,7 +914,7 @@
             <span class="brand-mark">A+</span>
             <div>
               <div style="font-weight:800; font-size:15.5px; letter-spacing:0.4px;">SNIPER A+</div>
-              <div style="font-size:11px; color:var(--text-secondary);">ICT Institutional Suite</div>
+              <div style="font-size:11px; color:var(--text-secondary);">ORB Stranger Suite</div>
             </div>
           </a>
 
@@ -944,13 +944,13 @@
         </div>
 
         <div class="sidebar-rules-card">
-          <div style="font-weight:800; color:var(--accent); margin-bottom:6px; letter-spacing:0.4px;">ICT STRANGER RULES</div>
+          <div style="font-weight:800; color:var(--accent); margin-bottom:6px; letter-spacing:0.4px;">ORB STRANGER RULES</div>
           <div style="display:grid; gap:4px; line-height:1.4;">
-            <div>1. Discount CE / Premium PE</div>
-            <div>2. Liquidity Sweep (PDH/PDL)</div>
-            <div>3. Displacement + MSS Shift</div>
-            <div>4. 5m FVG / OB / Breaker Entry</div>
-            <div>5. Max 1–3 Trades • 3:15 Exit</div>
+            <div>1. 15m ORB + 5m Close Breakout</div>
+            <div>2. 5m &amp; 15m Momentum Agree</div>
+            <div>3. RVOL &ge; 1.3x + VWAP Side</div>
+            <div>4. ATR Fuel &ge; 1.15x TP Dist</div>
+            <div>5. Max 3 Trades • 3:15 Exit</div>
           </div>
         </div>
       </aside>
@@ -1031,6 +1031,21 @@
     'INFY': 'NSE:INFY-EQ',
     'RELIANCE': 'NSE:RELIANCE-EQ'
   };
+
+  window.ORB_UNIVERSE = [
+    { sym: 'HDFCBANK',   lot: 1100, rr: 1.5 },
+    { sym: 'ICICIBANK',  lot: 700,  rr: 2.0 },
+    { sym: 'SBIN',       lot: 750,  rr: 2.0 },
+    { sym: 'AXISBANK',   lot: 625,  rr: 2.0 },
+    { sym: 'KOTAKBANK',  lot: 400,  rr: 2.0 },
+    { sym: 'RELIANCE',   lot: 500,  rr: 2.0 },
+    { sym: 'INFY',       lot: 400,  rr: 2.0 },
+    { sym: 'TCS',        lot: 175,  rr: 2.5 },
+    { sym: 'M&M',        lot: 175,  rr: 2.5 },
+    { sym: 'TATAMOTORS', lot: 550,  rr: 2.0 },
+    { sym: 'BEL',        lot: 1425, rr: 1.5 },
+    { sym: 'HAL',        lot: 150,  rr: 2.5 }
+  ];
 
   window.toFyersSymbol = function(rawSym) {
     if (!rawSym) return '';
@@ -1129,7 +1144,6 @@
       const base = JSON.parse(JSON.stringify(window.DEFAULT_STATE));
       const parsed = raw ? { ...base, ...JSON.parse(raw) } : base;
 
-      // Also read Stranger keys if saved on this browser
       const stUrl = localStorage.getItem('stranger-fy-url') || '';
       const stKey = localStorage.getItem('stranger-fy-key') || '';
       const stApp = localStorage.getItem('stranger-fy-app') || '';
@@ -1162,7 +1176,6 @@
     return Boolean(st.isUnlocked && st.fyersConnected && (st.workerUrl || st.fyersToken));
   };
 
-  // Parse Stranger Worker response ({ ok: true, q: { SYM: { c, h, l, o, pc, vwap } } }) & FYERS quotes ({ d: [...] })
   window.ingestFyersPayload = function(json) {
     if (!json) return 0;
     let count = 0;
@@ -1245,7 +1258,6 @@
     const fyersToken = (st.fyersToken || st.savedFyersToken || '').trim();
     let gotAny = false;
 
-    // 1. Exact Stranger Worker call: workerBase + '/q?s=' + syms.join(',') with header 'x-owner-key'
     if (workerBase && ownerKey) {
       try {
         const url = `${workerBase}/q?s=${encodeURIComponent(bareSyms.join(','))}`;
@@ -1261,7 +1273,6 @@
       } catch (err) {}
     }
 
-    // 2. Direct FYERS API v3 fallback if token is saved in Profile
     if (!gotAny && fyersToken) {
       try {
         const fyersList = bareSyms.map(window.toFyersSymbol).join(',');
@@ -1276,45 +1287,6 @@
       } catch (e) {}
     }
 
-    // 3. Live option chain lookup via FYERS v3 if fyersToken is configured
-    const activeSignals = (st.signals || []).filter(s => s && s.option && s.status === 'OPEN');
-    if (activeSignals.length && fyersToken) {
-      const uniqueSyms = [...new Set(activeSignals.map(s => window.toBareSymbol(s.symbol || s.option.split(' ')[0])))];
-      for (const uSym of uniqueSyms) {
-        try {
-          const ocRes = await fetch(`https://api-t1.fyers.in/data/options-chain-v3?symbol=${encodeURIComponent(window.toFyersSymbol(uSym))}&strikecount=10`, {
-            method: 'GET',
-            headers: { 'Authorization': fyersToken, 'Accept': 'application/json' }
-          });
-          if (ocRes.ok) {
-            const ocJson = await ocRes.json();
-            const chain = ocJson && ocJson.data && Array.isArray(ocJson.data.optionsChain) ? ocJson.data.optionsChain : [];
-            activeSignals.filter(s => window.toBareSymbol(s.symbol || s.option.split(' ')[0]) === uSym).forEach(sig => {
-              const cleanContract = String(sig.option).trim().toUpperCase();
-              const m = cleanContract.match(/\s+(\d+(?:\.\d+)?)\s+(CE|PE)$/);
-              if (!m) return;
-              const leg = chain.find(x => Number(x.strike_price) === Number(m[1]) && String(x.option_type || '').toUpperCase() === m[2]);
-              if (leg && Number(leg.ltp) > 0) {
-                const ltp = Number(leg.ltp);
-                const ch = Number(leg.ltpch || 0);
-                window.LIVE_QUOTES_CACHE[cleanContract] = {
-                  symbol: cleanContract,
-                  shortKey: cleanContract,
-                  ltp,
-                  ch,
-                  chp: (ltp - ch) > 0 ? (ch / (ltp - ch)) * 100 : 0,
-                  isOption: true,
-                  ts: Date.now()
-                };
-                gotAny = true;
-              }
-            });
-          }
-        } catch (e) {}
-      }
-    }
-
-    // 4. Index quotes (NIFTY, BANKNIFTY, SENSEX)
     try {
       const tvRes = await fetch('https://scanner.tradingview.com/india/scan', {
         method: 'POST',
@@ -1378,11 +1350,199 @@
     return window.LIVE_QUOTES_CACHE[mapped] || window.LIVE_QUOTES_CACHE[bare] || null;
   };
 
+  window.getIstClockInfo = function() {
+    const now = new Date();
+    const parts = new Intl.DateTimeFormat('en-US', {
+      timeZone: 'Asia/Kolkata',
+      weekday: 'short',
+      hour: 'numeric',
+      minute: 'numeric',
+      hourCycle: 'h23'
+    }).formatToParts(now);
+    const getP = t => (parts.find(p => p.type === t) || {}).value;
+    const wd = getP('weekday');
+    const mins = Number(getP('hour')) * 60 + Number(getP('minute'));
+    const isWeekday = !['Sat', 'Sun'].includes(wd);
+    // ORB Stranger Window: After first 15m candle (9:30 AM = 570) until 2:30 PM (870); auto square-off at 3:15 PM (915)
+    return {
+      isMarketOpen: isWeekday && mins >= 555 && mins < 930,
+      canTriggerNew: isWeekday && mins >= 570 && mins < 870,
+      isSquareOffTime: isWeekday && mins >= 915,
+      dateStr: new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(now),
+      timeStr: now.toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', hour12: true })
+    };
+  };
+
+  // ORB STRANGER AUTO-SCANNER:
+  // Triggers ONLY when 100% of ORB Stranger rules match AND stock has remaining ATR range capability to achieve TP.
+  window.runAutoOrbStrangerScanner = async function() {
+    if (!window.isFyersLiveActive()) return;
+    const clk = window.getIstClockInfo();
+    const st = window.getState();
+    st.signals = st.signals || [];
+    let changed = false;
+
+    // 1. Manage existing OPEN signals (auto-exit at Target TP, Stop Loss SL, or 3:15 PM square-off)
+    for (const sig of st.signals) {
+      if (sig.date !== clk.dateStr || sig.status !== 'OPEN') continue;
+      const q = window.getLiveQuote(sig.symbol);
+      if (!q || !(Number(q.ltp) > 0)) continue;
+      const ltp = Number(q.ltp);
+      const isCe = sig.side === 'CE';
+      const entry = Number(sig.entry);
+      const sl = Number(sig.sl);
+      const tp = Number(sig.tp);
+      const lot = Number(sig.lotSize) || 500;
+      const dirSign = isCe ? 1 : -1;
+
+      const hitTp = isCe ? ltp >= tp : ltp <= tp;
+      const hitSl = isCe ? ltp <= sl : ltp >= sl;
+
+      if (hitTp || hitSl || clk.isSquareOffTime) {
+        const exitPx = hitTp ? tp : (hitSl ? sl : ltp);
+        sig.exitPrice = Number(exitPx.toFixed(2));
+        sig.pnl = Math.round(dirSign * (exitPx - entry) * 0.55 * lot);
+        sig.status = hitTp ? 'WIN_TP1' : (hitSl ? 'LOSS_SL' : (sig.pnl >= 0 ? 'WIN_SQ' : 'LOSS_SQ'));
+        sig.exitTime = clk.timeStr;
+        changed = true;
+      }
+    }
+
+    // 2. Scan for new ORB Stranger signals (strictly capped at Top 3 per day, 1 lot per trade)
+    const todaySignals = st.signals.filter(s => s.date === clk.dateStr);
+    if (clk.canTriggerNew && todaySignals.length < 3) {
+      let techMap = {};
+      try {
+        const res = await fetch('https://scanner.tradingview.com/india/scan', {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+          body: JSON.stringify({
+            symbols: { tickers: window.ORB_UNIVERSE.map(x => window.toFyersSymbol(x.sym)) },
+            columns: ['close', 'change', 'high', 'low', 'open', 'ATR', 'relative_volume_10d_calc', 'Recommend.All|5', 'Recommend.All|15', 'Recommend.All', 'VWAP']
+          })
+        });
+        if (res.ok) {
+          const j = await res.json();
+          (j.data || []).forEach(row => {
+            if (!row || !row.d) return;
+            const bare = window.toBareSymbol(row.s);
+            const [c, ch, h, l, o, atr, rv, r5, r15, rd, vwap] = row.d;
+            techMap[bare] = {
+              c: Number(c || 0),
+              ch: Number(ch || 0),
+              h: Number(h || 0),
+              l: Number(l || 0),
+              o: Number(o || 0),
+              atr: Number(atr || 0),
+              rv: Number(rv || 0),
+              r5: Number(r5 || 0),
+              r15: Number(r15 || 0),
+              rd: Number(rd || 0),
+              vwap: Number(vwap || 0)
+            };
+          });
+        }
+      } catch (e) {}
+
+      const usedSyms = new Set(todaySignals.map(s => s.symbol));
+      const candidates = [];
+
+      for (const item of window.ORB_UNIVERSE) {
+        if (usedSyms.has(item.sym)) continue;
+        const q = window.getLiveQuote(item.sym);
+        const t = techMap[item.sym];
+        if (!q || !t || !(Number(q.ltp) > 0) || !(t.atr > 0)) continue;
+
+        const ltp = Number(q.ltp);
+        const chp = Number(q.chp || t.ch || 0);
+        const openPx = Number(q.open || t.o || ltp);
+        const highPx = Math.max(Number(q.high || 0), t.h, ltp);
+        const lowPx = Math.min(Number(q.low || Infinity), t.l || ltp, ltp);
+        const vwapPx = Number(q.vwap || t.vwap || 0);
+
+        // Requirement 1: Institutional Volume (RVOL >= 1.3x) & Strong 5m + 15m Alignment
+        if (t.rv < 1.3) continue;
+        const avgScore = (t.r5 + t.r15) / 2;
+        if (Math.abs(avgScore) < 0.30 || Math.sign(t.r5) !== Math.sign(t.r15)) continue;
+        if (Math.abs(t.r5) < 0.25 || Math.abs(t.r15) < 0.25) continue;
+
+        const isUp = avgScore > 0;
+        const dirSign = isUp ? 1 : -1;
+
+        // Daily trend must not oppose
+        if (Math.sign(t.rd) === -dirSign && Math.abs(t.rd) >= 0.15) continue;
+
+        // Requirement 2: Strict Direction vs Open, Prev Close & VWAP
+        if (dirSign * (ltp - openPx) <= 0) continue;
+        if (dirSign * chp <= 0.25) continue;
+        if (vwapPx > 0 && dirSign * (ltp - vwapPx) <= 0) continue;
+
+        // Requirement 3: ORB Breakout Confirmation (price breaking/holding at day breakout extreme within 0.6%)
+        const orbLevel = isUp ? highPx : lowPx;
+        const awayPct = Math.abs(orbLevel - ltp) / ltp * 100;
+        if (awayPct > 0.6) continue;
+
+        // Requirement 4: ATR Target-Achievability Check (Fuel & Headroom to reach TP)
+        const entry = Math.round(ltp * 20) / 20;
+        const riskPts = Math.max(1, Math.round((0.55 * t.atr) * 20) / 20);
+        const tpDist = riskPts * item.rr;
+        const usedRange = Math.max(0, highPx - lowPx);
+        const remainingAtrFuel = Math.max(0, t.atr - usedRange);
+
+        // Stock must NOT be exhausted (<= 85% ATR used) AND must have >= 1.15x TP distance left in its daily ATR
+        if (usedRange > 0.85 * t.atr) continue;
+        if (remainingAtrFuel < tpDist * 1.15) continue;
+
+        const side = isUp ? 'CE' : 'PE';
+        const strike = window.calcOneOtmStrike(ltp, side);
+        const sl = isUp ? Math.round((entry - riskPts) * 20) / 20 : Math.round((entry + riskPts) * 20) / 20;
+        const tp = isUp ? Math.round((entry + tpDist) * 20) / 20 : Math.round((entry - tpDist) * 20) / 20;
+
+        const qualityScore = Math.abs(avgScore) * 3 + Math.min(t.rv, 4) * 0.5 + (remainingAtrFuel / Math.max(1, tpDist));
+
+        candidates.push({
+          score: qualityScore,
+          signal: {
+            id: 'ORB-' + Date.now().toString().slice(-5) + '-' + item.sym,
+            date: clk.dateStr,
+            symbol: item.sym,
+            option: `${item.sym} ${strike}`,
+            side,
+            lotSize: item.lot,
+            rrLabel: `1 : ${item.rr}`,
+            entry,
+            sl,
+            tp,
+            exitPrice: null,
+            entryTime: clk.timeStr,
+            exitTime: '—',
+            status: 'OPEN',
+            pnl: 0,
+            autoTriggered: true
+          }
+        });
+      }
+
+      candidates.sort((a, b) => b.score - a.score);
+      const slotsLeft = 3 - todaySignals.length;
+      for (const pick of candidates.slice(0, slotsLeft)) {
+        st.signals.unshift(pick.signal);
+        changed = true;
+      }
+    }
+
+    if (changed) {
+      window.saveState(st);
+      window.dispatchEvent(new CustomEvent('fyersQuotesUpdated', { detail: window.LIVE_QUOTES_CACHE }));
+    }
+  };
+
   window.startLiveMarketEngine = function() {
     if (window.LIVE_FEED_TIMER) clearInterval(window.LIVE_FEED_TIMER);
     const runCycle = async () => {
       if (window.isFyersLiveActive()) {
         await window.fetchFyersLiveQuotes();
+        await window.runAutoOrbStrangerScanner();
       } else {
         window.dispatchEvent(new CustomEvent('guestMarketTick'));
       }
