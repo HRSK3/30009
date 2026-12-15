@@ -185,7 +185,7 @@
     <div class="card">
       <div class="card-label">Live Top-3 P&amp;L</div>
       <div class="card-value" id="sigLivePnl">₹0.00</div>
-      <div class="card-foot" id="sigLivePnlSub">Exact Option LTP Tracking</div>
+      <div class="card-foot" id="sigLivePnlSub">Live Option Price &amp; P&amp;L</div>
     </div>
   </div>
 
@@ -223,9 +223,14 @@
           <option value="ICICIBANK">ICICIBANK (Lot 700 • 1:2.0 RR)</option>
           <option value="SBIN">SBIN (Lot 750 • 1:2.0 RR)</option>
           <option value="AXISBANK">AXISBANK (Lot 625 • 1:2.0 RR)</option>
+          <option value="KOTAKBANK">KOTAKBANK (Lot 400 • 1:2.0 RR)</option>
           <option value="RELIANCE">RELIANCE (Lot 500 • 1:2.0 RR)</option>
+          <option value="INFY">INFY (Lot 400 • 1:2.0 RR)</option>
+          <option value="TCS">TCS (Lot 175 • 1:2.5 RR)</option>
           <option value="M&M">M&amp;M (Lot 175 • 1:2.5 RR)</option>
+          <option value="TATAMOTORS">TATAMOTORS (Lot 550 • 1:2.0 RR)</option>
           <option value="BEL">BEL (Lot 1425 • 1:1.5 RR)</option>
+          <option value="HAL">HAL (Lot 150 • 1:2.5 RR)</option>
         </select>
       </div>
 
@@ -239,7 +244,7 @@
 
       <div>
         <label style="display:block; font-size:10px; font-weight:700; color:var(--text-secondary); text-transform:uppercase; margin-bottom:4px;">1-OTM Contract</label>
-        <input type="text" id="inOpt" placeholder="e.g. HDFCBANK 880 CE" />
+        <input type="text" id="inOpt" placeholder="e.g. KOTAKBANK 1800 CE" />
       </div>
 
       <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px;">
@@ -266,13 +271,18 @@
 
 <script>
   const LOT_MAP = {
-    'HDFCBANK':  { lot: 1100, rr: 1.5, ltp: 871.50 },
-    'ICICIBANK': { lot: 700,  rr: 2.0, ltp: 1322.00 },
-    'SBIN':      { lot: 750,  rr: 2.0, ltp: 842.00 },
-    'AXISBANK':  { lot: 625,  rr: 2.0, ltp: 1148.00 },
-    'RELIANCE':  { lot: 500,  rr: 2.0, ltp: 1278.00 },
-    'M&M':       { lot: 175,  rr: 2.5, ltp: 3025.00 },
-    'BEL':       { lot: 1425, rr: 1.5, ltp: 314.50 }
+    'HDFCBANK':   { lot: 1100, rr: 1.5, ltp: 878.95 },
+    'ICICIBANK':  { lot: 700,  rr: 2.0, ltp: 1322.00 },
+    'SBIN':       { lot: 750,  rr: 2.0, ltp: 842.00 },
+    'AXISBANK':   { lot: 625,  rr: 2.0, ltp: 1148.00 },
+    'KOTAKBANK':  { lot: 400,  rr: 2.0, ltp: 1785.00 },
+    'RELIANCE':   { lot: 500,  rr: 2.0, ltp: 1278.00 },
+    'INFY':       { lot: 400,  rr: 2.0, ltp: 1915.00 },
+    'TCS':        { lot: 175,  rr: 2.5, ltp: 4280.00 },
+    'M&M':        { lot: 175,  rr: 2.5, ltp: 3025.00 },
+    'TATAMOTORS': { lot: 550,  rr: 2.0, ltp: 792.00 },
+    'BEL':        { lot: 1425, rr: 1.5, ltp: 314.50 },
+    'HAL':        { lot: 150,  rr: 2.5, ltp: 4460.00 }
   };
 
   let manualBoxOpen = false;
@@ -288,9 +298,6 @@
       btn.setAttribute('aria-expanded', manualBoxOpen ? 'true' : 'false');
     }
     if (lbl) lbl.textContent = manualBoxOpen ? 'Hide Add Signal' : 'Add Signal';
-    if (manualBoxOpen && box) {
-      box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    }
   }
 
   function getLiveSpot(sym) {
@@ -304,56 +311,138 @@
     return { ltp: base.ltp, chp: 0 };
   }
 
+  function buildSetupForStock(sym, side, overrideOpt, overrideSpot) {
+    const cleanSym = String(sym || 'HDFCBANK').toUpperCase();
+    const cleanSide = side === 'PE' ? 'PE' : 'CE';
+    const meta = LOT_MAP[cleanSym] || { lot: 500, rr: 2.0, ltp: 1000 };
+    const spot = overrideSpot && Number(overrideSpot) > 0
+      ? { ltp: Number(overrideSpot), chp: getLiveSpot(cleanSym).chp }
+      : getLiveSpot(cleanSym);
+
+    const strike = typeof window.calcOneOtmStrike === 'function'
+      ? window.calcOneOtmStrike(spot.ltp, cleanSide)
+      : `${Math.round(spot.ltp)} ${cleanSide}`;
+
+    const opt = overrideOpt && String(overrideOpt).trim()
+      ? String(overrideOpt).trim()
+      : `${cleanSym} ${strike}`;
+
+    const entry = Math.max(2, Math.round((spot.ltp * 0.018) * 20) / 20);
+    const sl = Math.max(1, Math.round((entry * 0.72) * 20) / 20);
+    const tp = Math.round((entry + (entry - sl) * meta.rr) * 20) / 20;
+
+    return {
+      sym: cleanSym,
+      side: cleanSide,
+      opt,
+      entry,
+      sl,
+      tp,
+      lot: meta.lot,
+      rr: meta.rr,
+      spotLtp: spot.ltp,
+      spotChp: spot.chp
+    };
+  }
+
   function syncDefaults() {
     const sym = document.getElementById('inSym').value;
     const side = document.getElementById('inSide').value;
-    const meta = LOT_MAP[sym] || { lot: 500, rr: 2.0, ltp: 1000 };
-    const spot = getLiveSpot(sym);
-    const strike = typeof window.calcOneOtmStrike === 'function'
-      ? window.calcOneOtmStrike(spot.ltp, side)
-      : `${Math.round(spot.ltp)} ${side}`;
+    const built = buildSetupForStock(sym, side);
 
-    document.getElementById('inOpt').value = `${sym} ${strike}`;
-    const entry = Math.max(5, Math.round((spot.ltp * 0.018) * 20) / 20);
-    const sl = Math.max(2, Math.round((entry * 0.72) * 20) / 20);
-    const tp = Math.round((entry + (entry - sl) * meta.rr) * 20) / 20;
-
-    document.getElementById('inEntry').value = entry.toFixed(2);
-    document.getElementById('inSl').value = sl.toFixed(2);
-    document.getElementById('inTp').value = tp.toFixed(2);
+    document.getElementById('inOpt').value = built.opt;
+    document.getElementById('inEntry').value = built.entry.toFixed(2);
+    document.getElementById('inSl').value = built.sl.toFixed(2);
+    document.getElementById('inTp').value = built.tp.toFixed(2);
   }
 
-  function applyPrefillFromParams() {
+  // Automatically locks the selected stock's signal into the Top 3 list when coming from info.html
+  function autoLockIncomingSignal() {
+    let targetSym = '';
+    let targetSide = '';
+    let targetOpt = '';
+    let targetSpot = null;
+
     try {
       const params = new URLSearchParams(window.location.search);
-      const qSym = (params.get('sym') || '').toUpperCase();
-      const qSide = (params.get('side') || '').toUpperCase();
-      let openedFromPrefill = false;
-      if (qSym && LOT_MAP[qSym]) {
-        document.getElementById('inSym').value = qSym;
-        openedFromPrefill = true;
+      const qSym = (params.get('sym') || '').trim().toUpperCase();
+      const qSide = (params.get('side') || '').trim().toUpperCase();
+      if (qSym) {
+        targetSym = qSym;
+        targetSide = (qSide === 'PE' || qSide === 'CE') ? qSide : 'CE';
       }
-      if (qSide === 'CE' || qSide === 'PE') {
-        document.getElementById('inSide').value = qSide;
-        openedFromPrefill = true;
-      }
-      syncDefaults();
+    } catch (e) {}
 
+    try {
       const raw = sessionStorage.getItem('ict_prefill_signal');
       if (raw) {
         const pf = JSON.parse(raw);
-        if (pf && pf.symbol && LOT_MAP[pf.symbol]) {
-          document.getElementById('inSym').value = pf.symbol;
-          if (pf.side === 'CE' || pf.side === 'PE') document.getElementById('inSide').value = pf.side;
-          syncDefaults();
-          if (pf.option) document.getElementById('inOpt').value = pf.option;
-          openedFromPrefill = true;
+        if (pf && pf.symbol) {
+          targetSym = String(pf.symbol).trim().toUpperCase();
+          targetSide = (pf.side === 'PE' || pf.side === 'CE') ? pf.side : (targetSide || 'CE');
+          targetOpt = pf.option || '';
+          targetSpot = pf.spot || null;
         }
         sessionStorage.removeItem('ict_prefill_signal');
       }
-      if (openedFromPrefill) {
-        toggleManualSignalBox(true);
+    } catch (e) {}
+
+    if (!targetSym) {
+      syncDefaults();
+      return;
+    }
+
+    const selSym = document.getElementById('inSym');
+    if (selSym && LOT_MAP[targetSym]) selSym.value = targetSym;
+    const selSide = document.getElementById('inSide');
+    if (selSide && (targetSide === 'CE' || targetSide === 'PE')) selSide.value = targetSide;
+
+    const built = buildSetupForStock(targetSym, targetSide, targetOpt, targetSpot);
+    document.getElementById('inOpt').value = built.opt;
+    document.getElementById('inEntry').value = built.entry.toFixed(2);
+    document.getElementById('inSl').value = built.sl.toFixed(2);
+    document.getElementById('inTp').value = built.tp.toFixed(2);
+
+    const st = window.getState();
+    const todayStr = new Date().toISOString().slice(0, 10);
+    st.signals = st.signals || [];
+
+    // Avoid duplicating the exact same stock & side already placed at the top today
+    const alreadyTop = st.signals.find(s => s.date === todayStr && s.symbol === built.sym && s.side === built.side && s.status === 'OPEN');
+    if (!alreadyTop) {
+      const todaySigs = st.signals.filter(s => s.date === todayStr);
+      if (todaySigs.length >= 3) {
+        // Replace the 3rd signal so the newly clicked stock from info.html appears in Top 3
+        const thirdId = todaySigs[2].id;
+        st.signals = st.signals.filter(s => s.id !== thirdId);
       }
+
+      const nowStr = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true });
+      st.signals.unshift({
+        id: 'ICT-' + Date.now().toString().slice(-5),
+        date: todayStr,
+        symbol: built.sym,
+        option: built.opt,
+        side: built.side,
+        lotSize: built.lot,
+        rrLabel: `1 : ${built.rr}`,
+        entry: built.entry,
+        sl: built.sl,
+        tp: built.tp,
+        anchorSpotLtp: built.spotLtp,
+        optLtp: built.entry,
+        exitPrice: null,
+        entryTime: nowStr,
+        exitTime: '—',
+        status: 'OPEN',
+        pnl: 0
+      });
+      window.saveState(st);
+    }
+
+    // Clean URL query string so refreshing doesn't re-trigger
+    try {
+      window.history.replaceState({}, document.title, 'signals.html');
     } catch (e) {}
   }
 
@@ -362,10 +451,11 @@
     return spot.chp <= 0;
   }
 
-  // Uses exact option LTP (manual override or closed exitPrice) when set; otherwise tracks option premium from entry
+  // Dynamically moves option price as underlying stock moves, or uses manual Set Opt LTP + live delta
   function computeSignalLiveMetrics(sig) {
-    const spot = getLiveSpot(sig.symbol);
-    const lot = Number(sig.lotSize) || (LOT_MAP[sig.symbol]?.lot || 500);
+    const sym = sig.symbol || (sig.option ? sig.option.split(' ')[0] : 'HDFCBANK');
+    const spot = getLiveSpot(sym);
+    const lot = Number(sig.lotSize) || (LOT_MAP[sym]?.lot || 500);
     const entry = Number(sig.entry) || 10;
     const sl = Number(sig.sl) || (entry * 0.7);
     const tp = Number(sig.tp) || (entry * 1.5);
@@ -379,14 +469,16 @@
       currentOptPx = Number(sig.exitPrice);
       pnlINR = Number(sig.pnl) || Math.round((currentOptPx - entry) * lot);
       pnlPct = entry > 0 ? ((currentOptPx - entry) / entry) * 100 : 0;
-    } else if (Number(sig.optLtp) > 0) {
-      currentOptPx = Number(sig.optLtp);
+    } else {
+      const baseOpt = Number(sig.optLtp) > 0 ? Number(sig.optLtp) : entry;
+      const anchorSpot = Number(sig.anchorSpotLtp) > 0 ? Number(sig.anchorSpotLtp) : spot.ltp;
+      const spotDiff = spot.ltp - anchorSpot;
+      const directionalSpotDelta = sig.side === 'CE' ? spotDiff : -spotDiff;
+      // Option delta (~0.55 on 1-OTM) applied to spot movement so option price moves live with the stock
+      const optDeltaMove = directionalSpotDelta * 0.55;
+      currentOptPx = Math.max(0.5, Number((baseOpt + optDeltaMove).toFixed(2)));
       pnlINR = Math.round((currentOptPx - entry) * lot);
       pnlPct = entry > 0 ? ((currentOptPx - entry) / entry) * 100 : 0;
-    } else {
-      currentOptPx = entry;
-      pnlINR = 0;
-      pnlPct = 0;
     }
 
     const minVal = Math.min(sl, entry, tp, currentOptPx);
@@ -403,7 +495,7 @@
     const rangeHigh = maxVal.toFixed(2);
 
     return {
-      spot, lot, entry, sl, tp, dirOk, currentOptPx, pnlINR, pnlPct,
+      sym, spot, lot, entry, sl, tp, dirOk, currentOptPx, pnlINR, pnlPct,
       slPos, enPos, tpPos, markerPos, rangeLow, rangeHigh
     };
   }
@@ -412,8 +504,8 @@
     const st = window.getState();
     const sig = (st.signals || []).find(s => s.id === id);
     if (!sig) return;
-    const currentVal = Number(sig.optLtp) > 0 ? Number(sig.optLtp) : Number(sig.entry);
-    const input = prompt(`Enter actual option price (₹) for ${sig.option || sig.symbol}:`, currentVal.toFixed(2));
+    const m = computeSignalLiveMetrics(sig);
+    const input = prompt(`Enter actual option price (₹) for ${sig.option || sig.symbol}:`, m.currentOptPx.toFixed(2));
     if (input === null) return;
     const parsed = parseFloat(input);
     if (!(parsed > 0)) {
@@ -421,6 +513,7 @@
       return;
     }
     sig.optLtp = Number(parsed.toFixed(2));
+    sig.anchorSpotLtp = m.spot.ltp;
     window.saveState(st);
     renderTop3Signals();
   }
@@ -428,7 +521,8 @@
   function addTop3Signal() {
     const st = window.getState();
     const todayStr = new Date().toISOString().slice(0, 10);
-    const todaySigs = (st.signals || []).filter(s => s.date === todayStr);
+    st.signals = st.signals || [];
+    const todaySigs = st.signals.filter(s => s.date === todayStr);
 
     if (todaySigs.length >= 3) {
       alert('Strict Top-3 Rule: Only Top 3 signals per day are allowed.');
@@ -442,6 +536,7 @@
     const sl = parseFloat(document.getElementById('inSl').value);
     const tp = parseFloat(document.getElementById('inTp').value);
     const meta = LOT_MAP[sym] || { lot: 500, rr: 2.0 };
+    const spot = getLiveSpot(sym);
 
     if (!opt || !(entry > 0) || !(sl > 0) || !(tp > entry)) {
       alert('Enter valid Option Contract, Entry, Stop Loss, and Target.');
@@ -450,7 +545,7 @@
 
     const nowStr = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true });
     st.signals.unshift({
-      id: 'TOP3-' + Date.now().toString().slice(-4),
+      id: 'TOP3-' + Date.now().toString().slice(-5),
       date: todayStr,
       symbol: sym,
       option: opt,
@@ -460,6 +555,7 @@
       entry: entry,
       sl: sl,
       tp: tp,
+      anchorSpotLtp: spot.ltp,
       optLtp: entry,
       exitPrice: null,
       entryTime: nowStr,
@@ -536,7 +632,7 @@
           <div class="live-trade-head">
             <div style="display:flex; align-items:center; flex-wrap:wrap; gap:8px;">
               <span class="tag tag-accent">#${idx + 1} TOP SIGNAL</span>
-              <b style="font-size:17px;">${sig.option || (sig.symbol + ' ' + sig.side)}</b>
+              <b style="font-size:17px;">${sig.option || (m.sym + ' ' + sig.side)}</b>
               <span class="tag ${isCe ? 'tag-bull' : 'tag-bear'}">${sig.side} • Lot ${m.lot}</span>
               ${dirTag}
             </div>
@@ -633,7 +729,7 @@
       document.querySelectorAll('[data-page="signals.html"]').forEach(el => el.classList.add('active'));
       if (typeof window.applyGlobalChrome === 'function') window.applyGlobalChrome();
 
-      applyPrefillFromParams();
+      autoLockIncomingSignal();
       renderTop3Signals();
 
       window.addEventListener('fyersQuotesUpdated', renderTop3Signals);
