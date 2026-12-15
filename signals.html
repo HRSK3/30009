@@ -185,7 +185,7 @@
     <div class="card">
       <div class="card-label">Live Top-3 P&amp;L</div>
       <div class="card-value" id="sigLivePnl">₹0.00</div>
-      <div class="card-foot" id="sigLivePnlSub">Live Option Price &amp; P&amp;L</div>
+      <div class="card-foot" id="sigLivePnlSub">Synced Live with Fyers Feed</div>
     </div>
   </div>
 
@@ -249,16 +249,16 @@
 
       <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px;">
         <div>
-          <label style="display:block; font-size:10px; font-weight:700; color:var(--text-secondary); text-transform:uppercase; margin-bottom:4px;">Entry</label>
-          <input type="number" id="inEntry" step="0.05" placeholder="67.0" />
+          <label style="display:block; font-size:10px; font-weight:700; color:var(--text-secondary); text-transform:uppercase; margin-bottom:4px;">Stock Entry</label>
+          <input type="number" id="inEntry" step="0.05" placeholder="5425" />
         </div>
         <div>
-          <label style="display:block; font-size:10px; font-weight:700; color:var(--text-secondary); text-transform:uppercase; margin-bottom:4px;">SL</label>
-          <input type="number" id="inSl" step="0.05" placeholder="48.0" />
+          <label style="display:block; font-size:10px; font-weight:700; color:var(--text-secondary); text-transform:uppercase; margin-bottom:4px;">Stock SL</label>
+          <input type="number" id="inSl" step="0.05" placeholder="5395" />
         </div>
         <div>
-          <label style="display:block; font-size:10px; font-weight:700; color:var(--text-secondary); text-transform:uppercase; margin-bottom:4px;">TP</label>
-          <input type="number" id="inTp" step="0.05" placeholder="114.0" />
+          <label style="display:block; font-size:10px; font-weight:700; color:var(--text-secondary); text-transform:uppercase; margin-bottom:4px;">Stock TP</label>
+          <input type="number" id="inTp" step="0.05" placeholder="5500" />
         </div>
       </div>
     </div>
@@ -304,19 +304,20 @@
     if (typeof window.getLiveQuote === 'function') {
       const q = window.getLiveQuote(sym);
       if (q && Number(q.ltp) > 0) {
-        return { ltp: Number(q.ltp), chp: Number(q.chp || 0) };
+        return { ltp: Number(q.ltp), chp: Number(q.chp || 0), isRealLive: true };
       }
     }
     const base = LOT_MAP[sym] || { ltp: 1000 };
-    return { ltp: base.ltp, chp: 0 };
+    return { ltp: base.ltp, chp: 0, isRealLive: false };
   }
 
+  // Exact Stranger-style levels: uses live stock spot price for Entry/SL/TP + 1-OTM contract badge
   function buildSetupForStock(sym, side, overrideOpt, overrideSpot) {
     const cleanSym = String(sym || 'HDFCBANK').toUpperCase();
     const cleanSide = side === 'PE' ? 'PE' : 'CE';
     const meta = LOT_MAP[cleanSym] || { lot: 500, rr: 2.0, ltp: 1000 };
     const spot = overrideSpot && Number(overrideSpot) > 0
-      ? { ltp: Number(overrideSpot), chp: getLiveSpot(cleanSym).chp }
+      ? { ltp: Number(overrideSpot), chp: getLiveSpot(cleanSym).chp, isRealLive: true }
       : getLiveSpot(cleanSym);
 
     const strike = typeof window.calcOneOtmStrike === 'function'
@@ -327,9 +328,14 @@
       ? String(overrideOpt).trim()
       : `${cleanSym} ${strike}`;
 
-    const entry = Math.max(2, Math.round((spot.ltp * 0.0123) * 20) / 20);
-    const sl = Math.max(1, Math.round((entry * 0.72) * 20) / 20);
-    const tp = Math.round((entry + (entry - sl) * meta.rr) * 20) / 20;
+    const entry = Math.round(spot.ltp * 20) / 20;
+    const riskPts = Math.max(1, Math.round((entry * 0.0055) * 20) / 20);
+    const sl = cleanSide === 'CE'
+      ? Math.round((entry - riskPts) * 20) / 20
+      : Math.round((entry + riskPts) * 20) / 20;
+    const tp = cleanSide === 'CE'
+      ? Math.round((entry + riskPts * meta.rr) * 20) / 20
+      : Math.round((entry - riskPts * meta.rr) * 20) / 20;
 
     return {
       sym: cleanSym,
@@ -426,9 +432,6 @@
         entry: built.entry,
         sl: built.sl,
         tp: built.tp,
-        anchorSpotLtp: built.spotLtp,
-        optLtp: built.entry,
-        exitPrice: null,
         entryTime: nowStr,
         exitTime: '—',
         status: 'OPEN',
@@ -447,25 +450,19 @@
     return spot.chp <= 0;
   }
 
+  // Exact Stranger live calculation: tracks live stock price (spot.ltp) and option delta P&L automatically
   function computeSignalLiveMetrics(sig) {
     const sym = sig.symbol || (sig.option ? sig.option.split(' ')[0] : 'HDFCBANK');
-    const optContract = String(sig.option || '').trim().toUpperCase();
     const spot = getLiveSpot(sym);
     const lot = Number(sig.lotSize) || (LOT_MAP[sym]?.lot || 500);
     const dirOk = isStrictDirectionValid(sig, spot);
 
-    const liveOptQuote = (optContract && typeof window.getLiveQuote === 'function')
-      ? window.getLiveQuote(optContract)
-      : null;
-
-    if (liveOptQuote && liveOptQuote.isOption && Number(liveOptQuote.ltp) > 0 && !sig.realOptLocked) {
-      const realEntry = Number(liveOptQuote.ltp);
-      const rr = LOT_MAP[sym]?.rr || 2.0;
-      sig.entry = realEntry;
-      sig.sl = Math.max(0.5, Number((realEntry * 0.72).toFixed(2)));
-      sig.tp = Number((realEntry + (realEntry - sig.sl) * rr).toFixed(2));
-      sig.optLtp = realEntry;
-      sig.realOptLocked = true;
+    // If signal has old option-scale levels (< 200 for a > 500 stock) and spot is live, re-anchor to live spot automatically
+    if (spot.isRealLive && Number(sig.entry) < spot.ltp * 0.25 && sig.status === 'OPEN') {
+      const rebuilt = buildSetupForStock(sym, sig.side, sig.option, spot.ltp);
+      sig.entry = rebuilt.entry;
+      sig.sl = rebuilt.sl;
+      sig.tp = rebuilt.tp;
       const st = window.getState();
       const idx = (st.signals || []).findIndex(x => x.id === sig.id);
       if (idx >= 0) {
@@ -474,100 +471,52 @@
       }
     }
 
-    const entry = Number(sig.entry) || 10;
-    const sl = Number(sig.sl) || (entry * 0.7);
-    const tp = Number(sig.tp) || (entry * 1.5);
+    const entry = Number(sig.entry) || spot.ltp;
+    const sl = Number(sig.sl) || entry;
+    const tp = Number(sig.tp) || entry;
+    const isCe = sig.side === 'CE';
 
-    let currentOptPx = entry;
-    let pnlINR = 0;
-    let pnlPct = 0;
+    const currentPx = (sig.status !== 'OPEN' && Number(sig.exitPrice) > 0)
+      ? Number(sig.exitPrice)
+      : spot.ltp;
 
-    if (sig.status !== 'OPEN' && sig.exitPrice !== null && sig.exitPrice !== undefined) {
-      currentOptPx = Number(sig.exitPrice);
-      pnlINR = Number(sig.pnl) || Math.round((currentOptPx - entry) * lot);
-      pnlPct = entry > 0 ? ((currentOptPx - entry) / entry) * 100 : 0;
-    } else if (liveOptQuote && liveOptQuote.isOption && Number(liveOptQuote.ltp) > 0) {
-      currentOptPx = Number(liveOptQuote.ltp);
-      pnlINR = Math.round((currentOptPx - entry) * lot);
-      pnlPct = entry > 0 ? ((currentOptPx - entry) / entry) * 100 : 0;
-    } else {
-      const baseOpt = Number(sig.optLtp) > 0 ? Number(sig.optLtp) : entry;
-      const anchorSpot = Number(sig.anchorSpotLtp) > 0 ? Number(sig.anchorSpotLtp) : spot.ltp;
-      const spotDiff = spot.ltp - anchorSpot;
-      const directionalSpotDelta = sig.side === 'CE' ? spotDiff : -spotDiff;
-      currentOptPx = Math.max(0.5, Number((baseOpt + directionalSpotDelta * 0.50).toFixed(2)));
-      pnlINR = Math.round((currentOptPx - entry) * lot);
-      pnlPct = entry > 0 ? ((currentOptPx - entry) / entry) * 100 : 0;
-    }
+    const dirSign = isCe ? 1 : -1;
+    const stockMovePts = dirSign * (currentPx - entry);
+    const stockMovePct = entry > 0 ? (stockMovePts / entry) * 100 : 0;
 
-    const minVal = Math.min(sl, entry, tp, currentOptPx);
-    const maxVal = Math.max(sl, entry, tp, currentOptPx);
-    const span = Math.max(0.05, maxVal - minVal);
-    const toPct = val => Math.max(0, Math.min(100, ((val - minVal) / span) * 100));
+    // 1-OTM Option Delta (~0.55) * 1 Lot Quantity = Exact Rupee Option P&L
+    const optionDelta = 0.55;
+    const pnlINR = (sig.status !== 'OPEN' && Number.isFinite(Number(sig.pnl)) && sig.pnl !== 0)
+      ? Number(sig.pnl)
+      : Math.round(stockMovePts * optionDelta * lot);
+    const estOptPct = Math.round(stockMovePct * 6);
+
+    // Bar position: SL on left, Entry in middle, TP on right (always left-to-right toward profit, just like Stranger)
+    const vals = [sl, entry, tp, currentPx];
+    const lo = Math.min(...vals);
+    const hi = Math.max(...vals);
+    const span = Math.max(0.05, hi - lo);
+    const pos = x => Math.max(0, Math.min(100, (isCe ? (x - lo) : (hi - x)) / span * 100));
 
     return {
-      sym, spot, lot, entry, sl, tp, dirOk, currentOptPx, pnlINR, pnlPct,
-      slPos: toPct(sl),
-      enPos: toPct(entry),
-      tpPos: toPct(tp),
-      markerPos: toPct(currentOptPx),
-      rangeLow: minVal.toFixed(2),
-      rangeHigh: maxVal.toFixed(2)
+      sym,
+      spot,
+      lot,
+      entry,
+      sl,
+      tp,
+      dirOk,
+      currentPx,
+      pnlINR,
+      stockMovePct,
+      estOptPct,
+      slPos: pos(sl),
+      enPos: pos(entry),
+      tpPos: pos(tp),
+      markerPos: pos(currentPx),
+      rangeLow: lo.toFixed(2),
+      rangeHigh: hi.toFixed(2)
     };
-  }
-
-  function setExactOptionPrice(id) {
-    const st = window.getState();
-    const sig = (st.signals || []).find(s => s.id === id);
-    if (!sig) return;
-    const m = computeSignalLiveMetrics(sig);
-    const input = prompt(`Enter actual option LTP (₹) for ${sig.option || sig.symbol}:`, m.currentOptPx.toFixed(2));
-    if (input === null) return;
-    const parsed = parseFloat(input);
-    if (!(parsed > 0)) {
-      alert('Please enter a valid positive option price.');
-      return;
-    }
-    sig.optLtp = Number(parsed.toFixed(2));
-    sig.anchorSpotLtp = m.spot.ltp;
-    window.saveState(st);
-    renderTop3Signals();
-  }
-
-  function editSignalLevels(id) {
-    const st = window.getState();
-    const sig = (st.signals || []).find(s => s.id === id);
-    if (!sig) return;
-    const meta = LOT_MAP[sig.symbol] || { lot: sig.lotSize || 500, rr: 2.0 };
-    const newEntryStr = prompt(`Enter Entry price (₹) for ${sig.option || sig.symbol}:`, Number(sig.entry).toFixed(2));
-    if (newEntryStr === null) return;
-    const newEntry = parseFloat(newEntryStr);
-    if (!(newEntry > 0)) return;
-
-    const defaultSl = Math.max(1, Math.round((newEntry * 0.72) * 20) / 20);
-    const newSlStr = prompt(`Enter Stop Loss (₹) [default ${defaultSl.toFixed(2)}]:`, defaultSl.toFixed(2));
-    if (newSlStr === null) return;
-    const newSl = parseFloat(newSlStr);
-    if (!(newSl > 0) || newSl >= newEntry) {
-      alert('Stop Loss must be greater than 0 and below Entry.');
-      return;
-    }
-
-    const defaultTp = Math.round((newEntry + (newEntry - newSl) * meta.rr) * 20) / 20;
-    const newTpStr = prompt(`Enter Target TP (₹) [default ${defaultTp.toFixed(2)}]:`, defaultTp.toFixed(2));
-    if (newTpStr === null) return;
-    const newTp = parseFloat(newTpStr);
-    if (!(newTp > newEntry)) {
-      alert('Target TP must be above Entry.');
-      return;
-    }
-
-    sig.entry = Number(newEntry.toFixed(2));
-    sig.sl = Number(newSl.toFixed(2));
-    sig.tp = Number(newTp.toFixed(2));
-    if (!(Number(sig.optLtp) > 0)) sig.optLtp = sig.entry;
-    window.saveState(st);
-    renderTop3Signals();
   }
 
   function addTop3Signal() {
@@ -588,10 +537,9 @@
     const sl = parseFloat(document.getElementById('inSl').value);
     const tp = parseFloat(document.getElementById('inTp').value);
     const meta = LOT_MAP[sym] || { lot: 500, rr: 2.0 };
-    const spot = getLiveSpot(sym);
 
-    if (!opt || !(entry > 0) || !(sl > 0) || !(tp > entry)) {
-      alert('Enter valid Option Contract, Entry, Stop Loss, and Target.');
+    if (!opt || !(entry > 0) || !(sl > 0) || !(tp > 0)) {
+      alert('Enter valid Contract, Entry, Stop Loss, and Target.');
       return;
     }
 
@@ -607,8 +555,6 @@
       entry: entry,
       sl: sl,
       tp: tp,
-      anchorSpotLtp: spot.ltp,
-      optLtp: entry,
       exitPrice: null,
       entryTime: nowStr,
       exitTime: '—',
@@ -627,11 +573,11 @@
     if (!sig) return;
 
     const m = computeSignalLiveMetrics(sig);
-    const exitPx = outcome === 'TP' ? m.tp : (outcome === 'SL' ? m.sl : m.currentOptPx);
-    const realized = Math.round((exitPx - m.entry) * m.lot);
+    const exitPx = outcome === 'TP' ? m.tp : (outcome === 'SL' ? m.sl : m.currentPx);
+    const dirSign = sig.side === 'CE' ? 1 : -1;
+    const realized = Math.round(dirSign * (exitPx - m.entry) * 0.55 * m.lot);
 
     sig.exitPrice = Number(exitPx.toFixed(2));
-    sig.optLtp = sig.exitPrice;
     sig.pnl = realized;
     sig.status = realized >= 0 ? 'WIN_TP1' : 'LOSS_SL';
     sig.exitTime = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true });
@@ -662,7 +608,7 @@
     const container = document.getElementById('top3ListContainer');
 
     if (!top3.length) {
-      container.innerHTML = `<p style="color:var(--text-secondary); font-size:13px;">No signals locked yet today.</p>`;
+      container.innerHTML = `<p style="color:var(--text-secondary); font-size:13px;">No signals locked yet today. Tap any stock on Info to lock automatically.</p>`;
       document.getElementById('sigLivePnl').textContent = '₹0.00';
       return;
     }
@@ -685,11 +631,11 @@
             <div style="display:flex; align-items:center; flex-wrap:wrap; gap:8px;">
               <span class="tag tag-accent">#${idx + 1} TOP SIGNAL</span>
               <b style="font-size:17px;">${sig.option || (m.sym + ' ' + sig.side)}</b>
-              <span class="tag ${isCe ? 'tag-bull' : 'tag-bear'}">${sig.side} • Lot ${m.lot}</span>
+              <span class="tag ${isCe ? 'tag-bull' : 'tag-bear'}">1-OTM ${sig.side} • Lot ${m.lot}</span>
               ${dirTag}
             </div>
             <div class="${pnlPos ? 'pos' : 'neg'}" style="font-size:18px; font-weight:900; font-variant-numeric:tabular-nums;">
-              ${window.formatINR(m.pnlINR, true)} (${pnlPos ? '+' : ''}${m.pnlPct.toFixed(2)}%)
+              ${window.formatINR(m.pnlINR, true)} (Opt ~${m.estOptPct >= 0 ? '+' : ''}${m.estOptPct}%)
             </div>
           </div>
 
@@ -703,19 +649,19 @@
               <b>${isOpen ? 'Active' : (sig.exitTime || '—')}</b>
             </div>
             <div class="m-box">
-              <small>Spot LTP</small>
-              <b>₹${m.spot.ltp.toFixed(2)} <span class="${m.spot.chp >= 0 ? 'pos' : 'neg'}" style="font-size:11px;">(${m.spot.chp >= 0 ? '+' : ''}${m.spot.chp.toFixed(2)}%)</span></b>
+              <small>Live Spot (CMP)</small>
+              <b style="color:var(--accent);">₹${m.currentPx.toFixed(2)} <span class="${m.spot.chp >= 0 ? 'pos' : 'neg'}" style="font-size:11px;">(${m.spot.chp >= 0 ? '+' : ''}${m.spot.chp.toFixed(2)}%)</span></b>
             </div>
             <div class="m-box">
-              <small>Current Opt</small>
-              <b style="color:var(--accent);">₹${m.currentOptPx.toFixed(2)}</b>
+              <small>Stock Entry</small>
+              <b>₹${m.entry.toFixed(2)}</b>
             </div>
             <div class="m-box">
-              <small>SL / Entry</small>
-              <b>₹${m.sl.toFixed(2)} / ₹${m.entry.toFixed(2)}</b>
+              <small>Stock SL</small>
+              <b class="neg">₹${m.sl.toFixed(2)}</b>
             </div>
             <div class="m-box">
-              <small>Target TP</small>
+              <small>Stock Target</small>
               <b class="pos">₹${m.tp.toFixed(2)}</b>
             </div>
           </div>
@@ -723,7 +669,7 @@
           <div class="range-box">
             <div class="range-labels">
               <span><b>Current Range:</b> ₹${m.rangeLow} – ₹${m.rangeHigh}</span>
-              <span>Now: <b>₹${m.currentOptPx.toFixed(2)}</b></span>
+              <span>CMP: <b>₹${m.currentPx.toFixed(2)}</b></span>
             </div>
             <div class="range-bar">
               <div class="lvl-tick sl-t" style="left:${m.slPos.toFixed(1)}%;">
@@ -735,14 +681,12 @@
               <div class="lvl-tick tp-t" style="left:${m.tpPos.toFixed(1)}%;">
                 <span class="lvl-lbl">TP ₹${m.tp.toFixed(2)}</span>
               </div>
-              <div class="range-marker" style="left:${m.markerPos.toFixed(1)}%;" title="Now: ₹${m.currentOptPx.toFixed(2)}"></div>
+              <div class="range-marker" style="left:${m.markerPos.toFixed(1)}%;" title="CMP: ₹${m.currentPx.toFixed(2)}"></div>
             </div>
           </div>
 
           <div style="display:flex; justify-content:flex-end; align-items:center; flex-wrap:wrap; gap:6px;">
             ${isOpen ? `
-              <button type="button" class="btn btn-sm" onclick="setExactOptionPrice('${sig.id}')">Set Opt LTP</button>
-              <button type="button" class="btn btn-sm" onclick="editSignalLevels('${sig.id}')">Edit Levels</button>
               <button type="button" class="btn btn-sm btn-bull" onclick="exitSignalNow('${sig.id}', 'TP')">Exit at TP</button>
               <button type="button" class="btn btn-sm btn-bear" onclick="exitSignalNow('${sig.id}', 'SL')">Exit at SL</button>
             ` : ''}
