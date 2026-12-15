@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Dashboard — Sniper A+ ICT Terminal</title>
+  <title>Dashboard — Sniper A+ Terminal</title>
   <style>
     .idx-grid {
       display: grid;
@@ -64,7 +64,6 @@
 <body>
 
 <div id="pageContent">
-  <!-- LIVE INDICES ROW -->
   <div class="idx-grid">
     <div class="idx-card" id="boxNifty">
       <div>
@@ -89,7 +88,6 @@
     </div>
   </div>
 
-  <!-- 4 MAIN CAPITAL & PERFORMANCE KPI CARDS -->
   <div class="grid-4">
     <div class="card">
       <div class="card-label">Base Capital</div>
@@ -113,25 +111,23 @@
     </div>
   </div>
 
-  <!-- STRATEGY PERFORMANCE CURVE (FULL WIDTH) -->
   <div class="curve-card">
     <div class="section-shell-head" style="margin-bottom:4px;">
       <div>
         <div style="font-size:14px; font-weight:800; letter-spacing:0.4px;">STRATEGY PERFORMANCE CURVE</div>
-        <div style="font-size:12px; color:var(--text-secondary);">Animated ₹30k → Grown Equity Curve</div>
+        <div style="font-size:12px; color:var(--text-secondary);">Combined Stocks F&amp;O + Indices Equity Curve</div>
       </div>
       <span class="gold-pill" id="peakBadge">PEAK ₹30,000</span>
     </div>
     <svg id="equityCurveSvg" class="curve-svg" viewBox="0 0 700 190" preserveAspectRatio="none"></svg>
   </div>
 
-  <!-- DAY-BY-DAY CAPITAL LEDGER -->
   <div class="section-shell">
     <div class="section-shell-head">
       <div class="section-shell-title">
         <span>📒 Day-by-Day Capital Ledger</span>
       </div>
-      <span class="tag tag-accent">Synced with Signals &amp; Live P&amp;L</span>
+      <span class="tag tag-accent">Synced with Signals &amp; Indices P&amp;L</span>
     </div>
 
     <div style="overflow-x:auto;">
@@ -139,7 +135,7 @@
         <thead>
           <tr>
             <th>Date</th>
-            <th>Source / Trades</th>
+            <th>Source / Trades (Stocks + Indices)</th>
             <th>W / L</th>
             <th>Day P&amp;L</th>
             <th>Capital</th>
@@ -150,7 +146,6 @@
     </div>
   </div>
 
-  <!-- HIDDEN ADJUSTMENT BOX BELOW LEDGER -->
   <div class="adj-toggle-wrap">
     <button type="button" id="adjToggleBtn" class="btn btn-sm" onclick="toggleAdjustmentBox()" aria-expanded="false" aria-controls="adjPanelBox">
       <span>⚙ Manual P&amp;L Adjustment</span>
@@ -176,7 +171,7 @@
       </div>
       <div>
         <label style="display:block; font-size:10.5px; font-weight:700; color:var(--text-secondary); text-transform:uppercase; margin-bottom:4px;">Session Note</label>
-        <input type="text" id="adjNote" placeholder="e.g. 1 ICT A+ Trade on HDFCBANK CE" />
+        <input type="text" id="adjNote" placeholder="e.g. SENSEX + HDFCBANK Session" />
       </div>
     </div>
 
@@ -196,26 +191,6 @@
     if (adjBoxOpen && box) {
       box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
-  }
-
-  function getSignalEffectivePnl(sig) {
-    if (sig.status !== 'OPEN' && sig.exitPrice !== null && sig.exitPrice !== undefined) {
-      return Number(sig.pnl) || 0;
-    }
-    const sym = sig.symbol || (sig.option ? sig.option.split(' ')[0] : '');
-    const lot = Number(sig.lotSize) || 500;
-    const entry = Number(sig.entry) || 10;
-    let chp = 0;
-    if (typeof window.getLiveQuote === 'function') {
-      const q = window.getLiveQuote(sym);
-      if (q && Number.isFinite(Number(q.chp))) {
-        chp = Number(q.chp);
-      }
-    }
-    const signedMove = sig.side === 'PE' ? -chp : chp;
-    const pnlPct = signedMove * 2.8;
-    const currentOptPx = Math.max(0.5, Number((entry * (1 + pnlPct / 100)).toFixed(2)));
-    return Math.round((currentOptPx - entry) * lot);
   }
 
   function updateIndexCards() {
@@ -246,19 +221,30 @@
     const baseCap = Number(window.STARTING_CAPITAL) || 30000;
     const byDate = {};
 
-    (st.signals || []).forEach(sig => {
-      const d = sig.date || '2026-12-14';
+    const addTradeToDate = (sig, mult) => {
+      const d = sig.date || new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date());
       if (!byDate[d]) {
         byDate[d] = { date: d, pnl: 0, wins: 0, losses: 0, sources: [] };
       }
-      const p = getSignalEffectivePnl(sig);
+      let p = Number(sig.pnl) || 0;
+      if (sig.status === 'OPEN' && typeof window.getLiveQuote === 'function') {
+        const q = window.getLiveQuote(sig.symbol);
+        if (q && Number(q.ltp) > 0) {
+          const dirSign = sig.side === 'CE' ? 1 : -1;
+          const lot = Number(sig.lotSize) || 500;
+          p = Math.round(dirSign * (Number(q.ltp) - Number(sig.entry)) * mult * lot);
+        }
+      }
       byDate[d].pnl += p;
       if (sig.status && sig.status !== 'OPEN') {
         if (p >= 0) byDate[d].wins += 1;
         else byDate[d].losses += 1;
       }
-      byDate[d].sources.push(`${sig.symbol || sig.option} (${sig.status || 'OPEN'})`);
-    });
+      byDate[d].sources.push(`${sig.option || sig.symbol} (${sig.status || 'OPEN'})`);
+    };
+
+    (st.signals || []).forEach(sig => addTradeToDate(sig, 0.55));
+    (st.indexSignals || []).forEach(sig => addTradeToDate(sig, 0.50));
 
     (st.manualDailyAdjustments || []).forEach(adj => {
       const d = adj.date;
@@ -413,7 +399,7 @@
           return `
             <tr>
               <td><b>${r.date}</b></td>
-              <td style="color:var(--text-secondary); white-space:normal; max-width:260px;">${r.sourceText}</td>
+              <td style="color:var(--text-secondary); white-space:normal; max-width:280px;">${r.sourceText}</td>
               <td>
                 <span class="tag tag-bull">${r.wins}W</span>
                 <span class="tag tag-bear">${r.losses}L</span>
@@ -457,7 +443,7 @@
 
       const dateInput = document.getElementById('adjDate');
       if (dateInput && !dateInput.value) {
-        dateInput.value = new Date().toISOString().slice(0, 10);
+        dateInput.value = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date());
       }
 
       renderDashboard();
