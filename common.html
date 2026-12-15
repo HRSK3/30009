@@ -626,9 +626,9 @@
       right: 0;
       width: 100%;
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 3px;
-      padding: 7px 8px calc(8px + env(safe-area-inset-bottom, 0px));
+      grid-template-columns: repeat(6, 1fr);
+      gap: 2px;
+      padding: 7px 6px calc(8px + env(safe-area-inset-bottom, 0px));
       background: var(--bg-surface-solid);
       border-top: 1px solid var(--border-color);
       box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.65);
@@ -646,7 +646,7 @@
       border-radius: 11px;
       text-decoration: none;
       color: var(--text-secondary);
-      font-size: 10.5px;
+      font-size: 9.5px;
       font-weight: 700;
       border: 1px solid transparent;
       transition: transform 0.14s ease, background 0.18s ease, color 0.18s ease;
@@ -884,7 +884,7 @@
         <span id="globalFyersBadge" class="pill-badge pill-fyers-off">
           <span class="dot"></span> FYERS: Simulated
         </span>
-        <span class="micro-bar-tagline">Base: ₹30,000 • ORB Stranger Auto-Scanner (1 Lot)</span>
+        <span class="micro-bar-tagline">Base: ₹30,000 • ORB Stocks + ICT Indices (1 Lot)</span>
       </div>
 
       <div class="status-cluster">
@@ -914,7 +914,7 @@
             <span class="brand-mark">A+</span>
             <div>
               <div style="font-weight:800; font-size:15.5px; letter-spacing:0.4px;">SNIPER A+</div>
-              <div style="font-size:11px; color:var(--text-secondary);">ORB Stranger Suite</div>
+              <div style="font-size:11px; color:var(--text-secondary);">ORB + ICT Institutional Suite</div>
             </div>
           </a>
 
@@ -932,25 +932,29 @@
               <span>3. Signals</span>
               <span class="nav-dot"></span>
             </a>
+            <a href="indices.html" data-page="indices.html" class="nav-tab">
+              <span>4. Indices</span>
+              <span class="nav-dot"></span>
+            </a>
             <a href="info.html" data-page="info.html" class="nav-tab">
-              <span>4. Info</span>
+              <span>5. Info</span>
               <span class="nav-dot"></span>
             </a>
             <a href="profile.html" data-page="profile.html" class="nav-tab">
-              <span>5. Profile</span>
+              <span>6. Profile</span>
               <span class="nav-dot"></span>
             </a>
           </nav>
         </div>
 
         <div class="sidebar-rules-card">
-          <div style="font-weight:800; color:var(--accent); margin-bottom:6px; letter-spacing:0.4px;">ORB STRANGER RULES</div>
+          <div style="font-weight:800; color:var(--accent); margin-bottom:6px; letter-spacing:0.4px;">TERMINAL RULES</div>
           <div style="display:grid; gap:4px; line-height:1.4;">
-            <div>1. 15m ORB + 5m Close Breakout</div>
-            <div>2. 5m &amp; 15m Momentum Agree</div>
-            <div>3. RVOL &ge; 1.3x + VWAP Side</div>
-            <div>4. ATR Fuel &ge; 1.15x TP Dist</div>
-            <div>5. Max 3 Trades • 3:15 Exit</div>
+            <div>1. Stocks: ORB Stranger (Max 3)</div>
+            <div>2. Indices: ICT Stranger (Max 2)</div>
+            <div>3. Mon/Thu/Fri NIFTY • Tue/Wed SENSEX</div>
+            <div>4. 1-OTM Option • 1 Lot Per Trade</div>
+            <div>5. Auto Square-Off at 3:15 PM</div>
           </div>
         </div>
       </aside>
@@ -961,14 +965,14 @@
 
   <nav class="mobile-bottom-nav" aria-label="Mobile Navigation">
     <a href="dashboard.html" data-page="dashboard.html" class="mob-nav-item">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
         <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
         <polyline points="9 22 9 12 15 12 15 22"></polyline>
       </svg>
       <span>Home</span>
     </a>
     <a href="industries.html" data-page="industries.html" class="mob-nav-item">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
         <line x1="18" y1="20" x2="18" y2="10"></line>
         <line x1="12" y1="20" x2="12" y2="4"></line>
         <line x1="6" y1="20" x2="6" y2="14"></line>
@@ -976,13 +980,20 @@
       <span>Sectors</span>
     </a>
     <a href="signals.html" data-page="signals.html" class="mob-nav-item">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
         <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
       </svg>
       <span>Signals</span>
     </a>
+    <a href="indices.html" data-page="indices.html" class="mob-nav-item">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="22 7 13.5 15.5 8.5 10.5 2 17"></polyline>
+        <polyline points="16 7 22 7 22 13"></polyline>
+      </svg>
+      <span>Indices</span>
+    </a>
     <a href="info.html" data-page="info.html" class="mob-nav-item">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
         <circle cx="12" cy="12" r="10"></circle>
         <line x1="12" y1="16" x2="12" y2="12"></line>
         <line x1="12" y1="8" x2="12.01" y2="8"></line>
@@ -990,7 +1001,7 @@
       <span>Info</span>
     </a>
     <a href="profile.html" data-page="profile.html" class="mob-nav-item">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
         <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
         <circle cx="12" cy="7" r="4"></circle>
       </svg>
@@ -1060,11 +1071,14 @@
     return String(rawSym).trim().toUpperCase().replace(/^NSE:|^BSE:/, '').replace(/-EQ$|-INDEX$/, '');
   };
 
-  window.calcOneOtmStrike = function(ltp, side = 'CE') {
+  window.calcOneOtmStrike = function(ltp, side = 'CE', sym = '') {
     const price = Number(ltp) || 0;
     if (price <= 0) return '';
+    const cleanSym = String(sym || '').toUpperCase();
     let step = 10;
-    if (price >= 10000) step = 100;
+    if (cleanSym === 'NIFTY') step = 50;
+    else if (cleanSym === 'SENSEX') step = 100;
+    else if (price >= 10000) step = 100;
     else if (price >= 2500) step = 50;
     else if (price >= 1000) step = 20;
     else if (price >= 500) step = 10;
@@ -1103,6 +1117,7 @@
     fyersToken: '',
     customBgUrl: '',
     signals: [],
+    indexSignals: [],
     manualDailyAdjustments: []
   };
 
@@ -1155,6 +1170,10 @@
       if (!parsed.savedWorkerPassword && stKey) parsed.savedWorkerPassword = stKey;
       if (!parsed.fyersToken && stApp && stTok) parsed.fyersToken = `${stApp}:${stTok}`;
       if (!parsed.savedFyersToken && stApp && stTok) parsed.savedFyersToken = `${stApp}:${stTok}`;
+
+      parsed.signals = Array.isArray(parsed.signals) ? parsed.signals : [];
+      parsed.indexSignals = Array.isArray(parsed.indexSignals) ? parsed.indexSignals : [];
+      parsed.manualDailyAdjustments = Array.isArray(parsed.manualDailyAdjustments) ? parsed.manualDailyAdjustments : [];
 
       return parsed;
     } catch (e) {
@@ -1234,6 +1253,13 @@
           };
           window.LIVE_QUOTES_CACHE[fullKey] = entry;
           window.LIVE_QUOTES_CACHE[shortKey] = entry;
+          if (shortKey === 'NIFTY50') {
+            window.LIVE_QUOTES_CACHE['NIFTY'] = entry;
+            window.LIVE_QUOTES_CACHE['NIFTY 50'] = entry;
+          }
+          if (shortKey === 'NIFTYBANK') {
+            window.LIVE_QUOTES_CACHE['BANKNIFTY'] = entry;
+          }
           count++;
         }
       });
@@ -1273,9 +1299,9 @@
       } catch (err) {}
     }
 
-    if (!gotAny && fyersToken) {
+    if (fyersToken) {
       try {
-        const fyersList = bareSyms.map(window.toFyersSymbol).join(',');
+        const fyersList = [...new Set([...bareSyms.map(window.toFyersSymbol), 'NSE:NIFTY50-INDEX', 'NSE:NIFTYBANK-INDEX', 'BSE:SENSEX-INDEX'])].join(',');
         const res = await fetch(`https://api-t1.fyers.in/data/quotes?symbols=${encodeURIComponent(fyersList)}`, {
           method: 'GET',
           headers: { 'Authorization': fyersToken }
@@ -1293,7 +1319,7 @@
         headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
         body: JSON.stringify({
           symbols: { tickers: ['NSE:NIFTY', 'NSE:BANKNIFTY', 'BSE:SENSEX', 'NSE:NIFTYBEES', 'NSE:BANKBEES'] },
-          columns: ['close', 'change', 'change_abs']
+          columns: ['close', 'change', 'change_abs', 'high', 'low']
         })
       });
       if (tvRes.ok) {
@@ -1303,12 +1329,16 @@
             if (!row || !row.d || !(Number(row.d[0]) > 0)) return;
             const shortKey = window.toBareSymbol(row.s);
             const fullKey = window.toFyersSymbol(shortKey);
+            const existing = window.LIVE_QUOTES_CACHE[shortKey];
+            if (existing && (Date.now() - existing.ts < 3000) && existing.symbol.includes('INDEX')) return;
             const entry = {
               symbol: fullKey,
               shortKey,
               ltp: Number(row.d[0]),
               chp: Number(row.d[1] || 0),
               ch: Number(row.d[2] || 0),
+              high: Number(row.d[3] || row.d[0]),
+              low: Number(row.d[4] || row.d[0]),
               ts: Date.now()
             };
             window.LIVE_QUOTES_CACHE[fullKey] = entry;
@@ -1363,8 +1393,8 @@
     const wd = getP('weekday');
     const mins = Number(getP('hour')) * 60 + Number(getP('minute'));
     const isWeekday = !['Sat', 'Sun'].includes(wd);
-    // ORB Stranger Window: After first 15m candle (9:30 AM = 570) until 2:30 PM (870); auto square-off at 3:15 PM (915)
     return {
+      weekday: wd,
       isMarketOpen: isWeekday && mins >= 555 && mins < 930,
       canTriggerNew: isWeekday && mins >= 570 && mins < 870,
       isSquareOffTime: isWeekday && mins >= 915,
@@ -1373,8 +1403,18 @@
     };
   };
 
-  // ORB STRANGER AUTO-SCANNER:
-  // Triggers ONLY when 100% of ORB Stranger rules match AND stock has remaining ATR range capability to achieve TP.
+  window.getScheduledIndexInfo = function() {
+    const wd = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Kolkata', weekday: 'short' }).format(new Date());
+    const isSensex = wd === 'Tue' || wd === 'Wed';
+    return {
+      weekday: wd,
+      sym: isSensex ? 'SENSEX' : 'NIFTY',
+      lot: isSensex ? 20 : 65,
+      step: isSensex ? 100 : 50
+    };
+  };
+
+  // 1. STOCKS F&O AUTO-SCANNER: ORB STRANGER (Max 3/day, 1-OTM Option, 1 Lot)
   window.runAutoOrbStrangerScanner = async function() {
     if (!window.isFyersLiveActive()) return;
     const clk = window.getIstClockInfo();
@@ -1382,7 +1422,6 @@
     st.signals = st.signals || [];
     let changed = false;
 
-    // 1. Manage existing OPEN signals (auto-exit at Target TP, Stop Loss SL, or 3:15 PM square-off)
     for (const sig of st.signals) {
       if (sig.date !== clk.dateStr || sig.status !== 'OPEN') continue;
       const q = window.getLiveQuote(sig.symbol);
@@ -1408,7 +1447,6 @@
       }
     }
 
-    // 2. Scan for new ORB Stranger signals (strictly capped at Top 3 per day, 1 lot per trade)
     const todaySignals = st.signals.filter(s => s.date === clk.dateStr);
     if (clk.canTriggerNew && todaySignals.length < 3) {
       let techMap = {};
@@ -1428,17 +1466,9 @@
             const bare = window.toBareSymbol(row.s);
             const [c, ch, h, l, o, atr, rv, r5, r15, rd, vwap] = row.d;
             techMap[bare] = {
-              c: Number(c || 0),
-              ch: Number(ch || 0),
-              h: Number(h || 0),
-              l: Number(l || 0),
-              o: Number(o || 0),
-              atr: Number(atr || 0),
-              rv: Number(rv || 0),
-              r5: Number(r5 || 0),
-              r15: Number(r15 || 0),
-              rd: Number(rd || 0),
-              vwap: Number(vwap || 0)
+              c: Number(c || 0), ch: Number(ch || 0), h: Number(h || 0), l: Number(l || 0),
+              o: Number(o || 0), atr: Number(atr || 0), rv: Number(rv || 0),
+              r5: Number(r5 || 0), r15: Number(r15 || 0), rd: Number(rd || 0), vwap: Number(vwap || 0)
             };
           });
         }
@@ -1460,7 +1490,6 @@
         const lowPx = Math.min(Number(q.low || Infinity), t.l || ltp, ltp);
         const vwapPx = Number(q.vwap || t.vwap || 0);
 
-        // Requirement 1: Institutional Volume (RVOL >= 1.3x) & Strong 5m + 15m Alignment
         if (t.rv < 1.3) continue;
         const avgScore = (t.r5 + t.r15) / 2;
         if (Math.abs(avgScore) < 0.30 || Math.sign(t.r5) !== Math.sign(t.r15)) continue;
@@ -1468,40 +1497,30 @@
 
         const isUp = avgScore > 0;
         const dirSign = isUp ? 1 : -1;
-
-        // Daily trend must not oppose
         if (Math.sign(t.rd) === -dirSign && Math.abs(t.rd) >= 0.15) continue;
-
-        // Requirement 2: Strict Direction vs Open, Prev Close & VWAP
         if (dirSign * (ltp - openPx) <= 0) continue;
         if (dirSign * chp <= 0.25) continue;
         if (vwapPx > 0 && dirSign * (ltp - vwapPx) <= 0) continue;
 
-        // Requirement 3: ORB Breakout Confirmation (price breaking/holding at day breakout extreme within 0.6%)
         const orbLevel = isUp ? highPx : lowPx;
-        const awayPct = Math.abs(orbLevel - ltp) / ltp * 100;
-        if (awayPct > 0.6) continue;
+        if (Math.abs(orbLevel - ltp) / ltp * 100 > 0.6) continue;
 
-        // Requirement 4: ATR Target-Achievability Check (Fuel & Headroom to reach TP)
         const entry = Math.round(ltp * 20) / 20;
         const riskPts = Math.max(1, Math.round((0.55 * t.atr) * 20) / 20);
         const tpDist = riskPts * item.rr;
         const usedRange = Math.max(0, highPx - lowPx);
         const remainingAtrFuel = Math.max(0, t.atr - usedRange);
 
-        // Stock must NOT be exhausted (<= 85% ATR used) AND must have >= 1.15x TP distance left in its daily ATR
         if (usedRange > 0.85 * t.atr) continue;
         if (remainingAtrFuel < tpDist * 1.15) continue;
 
         const side = isUp ? 'CE' : 'PE';
-        const strike = window.calcOneOtmStrike(ltp, side);
+        const strike = window.calcOneOtmStrike(ltp, side, item.sym);
         const sl = isUp ? Math.round((entry - riskPts) * 20) / 20 : Math.round((entry + riskPts) * 20) / 20;
         const tp = isUp ? Math.round((entry + tpDist) * 20) / 20 : Math.round((entry - tpDist) * 20) / 20;
 
-        const qualityScore = Math.abs(avgScore) * 3 + Math.min(t.rv, 4) * 0.5 + (remainingAtrFuel / Math.max(1, tpDist));
-
         candidates.push({
-          score: qualityScore,
+          score: Math.abs(avgScore) * 3 + Math.min(t.rv, 4) * 0.5 + (remainingAtrFuel / Math.max(1, tpDist)),
           signal: {
             id: 'ORB-' + Date.now().toString().slice(-5) + '-' + item.sym,
             date: clk.dateStr,
@@ -1537,12 +1556,101 @@
     }
   };
 
+  // 2. INDICES AUTO-SCANNER: 5m ICT STRANGER (Mon/Thu/Fri NIFTY; Tue/Wed SENSEX; Strictly Max 2/day, 1 Lot)
+  window.runAutoIndexIctScanner = async function() {
+    if (!window.isFyersLiveActive()) return;
+    const clk = window.getIstClockInfo();
+    const sched = window.getScheduledIndexInfo();
+    const st = window.getState();
+    st.indexSignals = st.indexSignals || [];
+    let changed = false;
+
+    for (const sig of st.indexSignals) {
+      if (sig.date !== clk.dateStr || sig.status !== 'OPEN') continue;
+      const q = window.getLiveQuote(sig.symbol);
+      if (!q || !(Number(q.ltp) > 0)) continue;
+      const ltp = Number(q.ltp);
+      const isCe = sig.side === 'CE';
+      const entry = Number(sig.entry);
+      const sl = Number(sig.sl);
+      const tp = Number(sig.tp);
+      const lot = Number(sig.lotSize) || sched.lot;
+      const dirSign = isCe ? 1 : -1;
+
+      const hitTp = isCe ? ltp >= tp : ltp <= tp;
+      const hitSl = isCe ? ltp <= sl : ltp >= sl;
+
+      if (hitTp || hitSl || clk.isSquareOffTime) {
+        const exitPx = hitTp ? tp : (hitSl ? sl : ltp);
+        sig.exitPrice = Number(exitPx.toFixed(2));
+        sig.pnl = Math.round(dirSign * (exitPx - entry) * 0.50 * lot);
+        sig.status = hitTp ? 'WIN_TP1' : (hitSl ? 'LOSS_SL' : (sig.pnl >= 0 ? 'WIN_SQ' : 'LOSS_SQ'));
+        sig.exitTime = clk.timeStr;
+        changed = true;
+      }
+    }
+
+    const todayIdx = st.indexSignals.filter(s => s.date === clk.dateStr);
+    const hasOpenIdx = todayIdx.some(s => s.status === 'OPEN');
+
+    if (clk.canTriggerNew && todayIdx.length < 2 && !hasOpenIdx) {
+      const q = window.getLiveQuote(sched.sym);
+      if (q && Number(q.ltp) > 0) {
+        const ltp = Number(q.ltp);
+        const chp = Number(q.chp || 0);
+        const hi = Math.max(Number(q.high || ltp), ltp);
+        const lo = Math.min(Number(q.low || ltp), ltp);
+        const span = hi - lo;
+
+        if (span >= (sched.sym === 'SENSEX' ? 180 : 60)) {
+          const eqMid = (hi + lo) / 2;
+          const isDiscountCe = ltp <= eqMid && (ltp - lo) >= span * 0.22 && chp >= 0.15;
+          const isPremiumPe = ltp >= eqMid && (hi - ltp) >= span * 0.22 && chp <= -0.15;
+
+          if (isDiscountCe || isPremiumPe) {
+            const side = isDiscountCe ? 'CE' : 'PE';
+            const strike = window.calcOneOtmStrike(ltp, side, sched.sym);
+            const entry = Math.round(ltp * 20) / 20;
+            const riskPts = sched.sym === 'SENSEX' ? 140 : 45;
+            const sl = side === 'CE' ? entry - riskPts : entry + riskPts;
+            const tp = side === 'CE' ? entry + (riskPts * 2) : entry - (riskPts * 2);
+
+            st.indexSignals.unshift({
+              id: 'IDX-' + Date.now().toString().slice(-5),
+              date: clk.dateStr,
+              symbol: sched.sym,
+              option: `${sched.sym} ${strike}`,
+              side,
+              lotSize: sched.lot,
+              entry,
+              sl,
+              tp,
+              exitPrice: null,
+              entryTime: clk.timeStr,
+              exitTime: '—',
+              status: 'OPEN',
+              pnl: 0,
+              autoTriggered: true
+            });
+            changed = true;
+          }
+        }
+      }
+    }
+
+    if (changed) {
+      window.saveState(st);
+      window.dispatchEvent(new CustomEvent('fyersQuotesUpdated', { detail: window.LIVE_QUOTES_CACHE }));
+    }
+  };
+
   window.startLiveMarketEngine = function() {
     if (window.LIVE_FEED_TIMER) clearInterval(window.LIVE_FEED_TIMER);
     const runCycle = async () => {
       if (window.isFyersLiveActive()) {
         await window.fetchFyersLiveQuotes();
         await window.runAutoOrbStrangerScanner();
+        await window.runAutoIndexIctScanner();
       } else {
         window.dispatchEvent(new CustomEvent('guestMarketTick'));
       }
