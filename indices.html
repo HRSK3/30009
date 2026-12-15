@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Indices — NIFTY &amp; SENSEX ICT Stranger</title>
+  <title>Indices — NIFTY &amp; SENSEX</title>
   <style>
     .idx-hero-grid {
       display: grid;
@@ -13,30 +13,6 @@
     }
     @media (max-width: 780px) {
       .idx-hero-grid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
-    }
-    .sched-strip {
-      display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
-      gap: 8px;
-      margin-bottom: 16px;
-    }
-    @media (max-width: 680px) {
-      .sched-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    }
-    .day-pill {
-      background: var(--bg-elevated);
-      border: 1px solid var(--border-color);
-      border-radius: 12px;
-      padding: 9px 11px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 12px;
-    }
-    .day-pill.today {
-      border-color: var(--border-glow);
-      background: var(--accent-soft);
-      box-shadow: 0 0 14px rgba(168, 85, 247, 0.22);
     }
     .live-trade-card {
       background: var(--card-radial);
@@ -147,10 +123,13 @@
       transition: left 0.3s ease;
       z-index: 4;
     }
-    .below-dot-bar {
+    .below-dots-row {
       display: flex;
       justify-content: center;
       align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 8px;
       margin-bottom: 14px;
     }
     .manual-dot-btn {
@@ -165,6 +144,13 @@
       font-size: 11.5px;
       font-weight: 700;
       cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .manual-dot-btn:hover,
+    .manual-dot-btn.open {
+      border-color: var(--border-glow);
+      color: var(--text-primary);
+      background: var(--accent-soft);
     }
     .manual-dot-btn .mini-dot {
       width: 7px;
@@ -173,8 +159,14 @@
       background: var(--accent);
       box-shadow: 0 0 8px var(--accent);
     }
-    #idxManualBox { display: none; }
-    #idxManualBox.open { display: block; }
+    #idxRulesBox,
+    #idxManualBox {
+      display: none;
+    }
+    #idxRulesBox.open,
+    #idxManualBox.open {
+      display: block;
+    }
     .entry-strip-grid {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -184,113 +176,134 @@
     @media (max-width: 800px) {
       .entry-strip-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
+    .rules-list {
+      display: grid;
+      gap: 6px;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+    }
   </style>
 </head>
 <body>
 
 <div id="pageContent">
+  <!-- TOP 3 CLEAN KPI CARDS -->
   <div class="idx-hero-grid">
     <div class="card">
       <div class="card-label">Active Day Index</div>
       <div class="card-value" id="idxActiveName">—</div>
-      <div class="card-foot" id="idxActiveSpot">Live Spot: —</div>
+      <div class="card-foot" id="idxActiveSpot">—</div>
     </div>
     <div class="card">
       <div class="card-label">Index Entries Today</div>
       <div class="card-value" id="idxDayCount">0 / 2</div>
-      <div class="card-foot">Strictly 2 Entries / Day (1 Lot)</div>
     </div>
     <div class="card">
       <div class="card-label">Live Index P&amp;L</div>
       <div class="card-value" id="idxLivePnl">₹0.00</div>
-      <div class="card-foot">Synced with Dashboard Ledger</div>
     </div>
   </div>
 
-  <div class="sched-strip" id="idxScheduleStrip">
-    <div class="day-pill" data-wd="Mon"><b>MON</b><span class="tag tag-accent">NIFTY</span></div>
-    <div class="day-pill" data-wd="Tue"><b>TUE</b><span class="tag tag-bull">SENSEX</span></div>
-    <div class="day-pill" data-wd="Wed"><b>WED</b><span class="tag tag-bull">SENSEX</span></div>
-    <div class="day-pill" data-wd="Thu"><b>THU</b><span class="tag tag-accent">NIFTY</span></div>
-    <div class="day-pill" data-wd="Fri"><b>FRI</b><span class="tag tag-accent">NIFTY</span></div>
-  </div>
+  <!-- ACTIVE INDEX SIGNAL CARDS (ONLY SHOWN WHEN SIGNALS EXIST) -->
+  <div id="idxSignalsContainer"></div>
 
-  <div class="section-shell">
-    <div class="section-shell-head">
-      <div class="section-shell-title">
-        <span>⚡ ICT Stranger Index Signals (Max 2 Entries / Day • 1-OTM)</span>
-      </div>
-      <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-        <button type="button" class="btn btn-sm btn-primary" id="idxScanBtn" onclick="triggerIndexScanNow()">Scan Index Now</button>
-        <span class="tag tag-bull" id="idxLiveTag">5M ICT STRANGER</span>
-      </div>
-    </div>
-
-    <div id="idxSignalsContainer"></div>
-  </div>
-
-  <div class="below-dot-bar">
+  <!-- TWO SEPARATE DOTS BELOW: RULES & ADD INDEX SIGNAL -->
+  <div class="below-dots-row">
+    <button type="button" id="idxRulesDotBtn" class="manual-dot-btn" onclick="toggleIdxRulesBox()">
+      <span class="mini-dot"></span>
+      <span id="idxRulesDotLabel">Rules</span>
+    </button>
     <button type="button" id="idxDotBtn" class="manual-dot-btn" onclick="toggleIdxManualBox()">
       <span class="mini-dot"></span>
       <span id="idxDotLabel">Add Index Signal</span>
     </button>
   </div>
 
+  <!-- HIDDEN RULES BOX (OPENED BY RULES DOT) -->
+  <div class="section-shell" id="idxRulesBox">
+    <div class="section-shell-head">
+      <div class="section-shell-title">
+        <span>ICT Stranger Index Rules</span>
+      </div>
+      <button type="button" class="btn btn-sm" onclick="toggleIdxRulesBox(false)">Hide</button>
+    </div>
+    <div class="rules-list">
+      <div><b>Day Schedule:</b> Mon, Thu, Fri → <b>NIFTY</b> (50-pt 1-OTM, Lot 65) • Tue, Wed → <b>SENSEX</b> (100-pt 1-OTM, Lot 20)</div>
+      <div><b>Daily Limit:</b> Strictly 2 entries per day, 1 lot per entry</div>
+      <div><b>Setup:</b> 5m ICT Stranger (Discount Zone CE / Premium Zone PE + Liquidity Sweep + Displacement + OB/FVG/Breaker)</div>
+      <div><b>Sync &amp; Exit:</b> Auto square-off at 3:15 PM IST • P&amp;L syncs automatically with Dashboard</div>
+    </div>
+  </div>
+
+  <!-- HIDDEN MANUAL ENTRY BOX (OPENED BY ADD INDEX SIGNAL DOT) -->
   <div class="section-shell" id="idxManualBox">
     <div class="section-shell-head">
       <div class="section-shell-title">
-        <span>Manual Index Signal (Strictly 2 / Day • 1 Lot)</span>
+        <span>Add Index Signal</span>
       </div>
       <button type="button" class="btn btn-sm" onclick="toggleIdxManualBox(false)">Hide</button>
     </div>
 
     <div class="entry-strip-grid">
       <div>
-        <label style="display:block; font-size:10px; font-weight:700; color:var(--text-secondary); text-transform:uppercase; margin-bottom:4px;">Index (Scheduled)</label>
+        <label style="display:block; font-size:10px; font-weight:700; color:var(--text-secondary); text-transform:uppercase; margin-bottom:4px;">Index</label>
         <select id="idxInSym" onchange="syncIdxDefaults()">
-          <option value="NIFTY">NIFTY (Mon/Thu/Fri • Lot 65)</option>
-          <option value="SENSEX">SENSEX (Tue/Wed • Lot 20)</option>
+          <option value="NIFTY">NIFTY</option>
+          <option value="SENSEX">SENSEX</option>
         </select>
       </div>
       <div>
-        <label style="display:block; font-size:10px; font-weight:700; color:var(--text-secondary); text-transform:uppercase; margin-bottom:4px;">Direction (ICT Zone)</label>
+        <label style="display:block; font-size:10px; font-weight:700; color:var(--text-secondary); text-transform:uppercase; margin-bottom:4px;">Direction</label>
         <select id="idxInSide" onchange="syncIdxDefaults()">
-          <option value="CE">CE (Discount Zone Sweep ↑)</option>
-          <option value="PE">PE (Premium Zone Sweep ↓)</option>
+          <option value="CE">CE</option>
+          <option value="PE">PE</option>
         </select>
       </div>
       <div>
-        <label style="display:block; font-size:10px; font-weight:700; color:var(--text-secondary); text-transform:uppercase; margin-bottom:4px;">1-OTM Option Strike</label>
-        <input type="text" id="idxInOpt" placeholder="e.g. SENSEX 84400 CE" />
+        <label style="display:block; font-size:10px; font-weight:700; color:var(--text-secondary); text-transform:uppercase; margin-bottom:4px;">1-OTM Strike</label>
+        <input type="text" id="idxInOpt" placeholder="e.g. SENSEX 84700 CE" />
       </div>
       <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px;">
         <div>
-          <label style="display:block; font-size:10px; font-weight:700; color:var(--text-secondary); text-transform:uppercase; margin-bottom:4px;">Spot Entry</label>
+          <label style="display:block; font-size:10px; font-weight:700; color:var(--text-secondary); text-transform:uppercase; margin-bottom:4px;">Entry</label>
           <input type="number" id="idxInEntry" step="0.05" />
         </div>
         <div>
-          <label style="display:block; font-size:10px; font-weight:700; color:var(--text-secondary); text-transform:uppercase; margin-bottom:4px;">Spot SL</label>
+          <label style="display:block; font-size:10px; font-weight:700; color:var(--text-secondary); text-transform:uppercase; margin-bottom:4px;">SL</label>
           <input type="number" id="idxInSl" step="0.05" />
         </div>
         <div>
-          <label style="display:block; font-size:10px; font-weight:700; color:var(--text-secondary); text-transform:uppercase; margin-bottom:4px;">Spot TP</label>
+          <label style="display:block; font-size:10px; font-weight:700; color:var(--text-secondary); text-transform:uppercase; margin-bottom:4px;">TP</label>
           <input type="number" id="idxInTp" step="0.05" />
         </div>
       </div>
     </div>
 
-    <button type="button" class="btn btn-primary" onclick="addManualIndexSignal()">+ Lock Index Entry (Max 2/Day)</button>
+    <button type="button" class="btn btn-primary" onclick="addManualIndexSignal()">+ Lock Index Entry</button>
   </div>
 </div>
 
 <script>
+  let idxRulesOpen = false;
   let idxManualOpen = false;
+
+  function toggleIdxRulesBox(force) {
+    idxRulesOpen = typeof force === 'boolean' ? force : !idxRulesOpen;
+    const box = document.getElementById('idxRulesBox');
+    const btn = document.getElementById('idxRulesDotBtn');
+    const lbl = document.getElementById('idxRulesDotLabel');
+    if (box) box.classList.toggle('open', idxRulesOpen);
+    if (btn) btn.classList.toggle('open', idxRulesOpen);
+    if (lbl) lbl.textContent = idxRulesOpen ? 'Hide Rules' : 'Rules';
+  }
 
   function toggleIdxManualBox(force) {
     idxManualOpen = typeof force === 'boolean' ? force : !idxManualOpen;
     const box = document.getElementById('idxManualBox');
+    const btn = document.getElementById('idxDotBtn');
     const lbl = document.getElementById('idxDotLabel');
     if (box) box.classList.toggle('open', idxManualOpen);
+    if (btn) btn.classList.toggle('open', idxManualOpen);
     if (lbl) lbl.textContent = idxManualOpen ? 'Hide Add Index Signal' : 'Add Index Signal';
   }
 
@@ -315,7 +328,7 @@
         return { ltp: Number(q.ltp), chp: Number(q.chp || 0) };
       }
     }
-    return { ltp: sym === 'SENSEX' ? 84305.00 : 25858.00, chp: 0 };
+    return { ltp: sym === 'SENSEX' ? 84611.41 : 25858.00, chp: 0 };
   }
 
   function syncIdxDefaults() {
@@ -337,33 +350,11 @@
     document.getElementById('idxInTp').value = tp.toFixed(2);
   }
 
-  async function triggerIndexScanNow() {
-    const btn = document.getElementById('idxScanBtn');
-    if (btn) {
-      btn.disabled = true;
-      btn.textContent = 'Scanning...';
-    }
-    try {
-      if (typeof window.fetchFyersLiveQuotes === 'function') {
-        await window.fetchFyersLiveQuotes();
-      }
-      if (typeof window.runAutoIndexIctScanner === 'function') {
-        await window.runAutoIndexIctScanner();
-      }
-    } finally {
-      if (btn) {
-        btn.disabled = false;
-        btn.textContent = 'Scan Index Now';
-      }
-      renderIndicesPage();
-    }
-  }
-
   function addManualIndexSignal() {
     const sched = getScheduledIndexToday();
     const sym = document.getElementById('idxInSym').value;
     if (sym !== sched.sym) {
-      alert(`Day Schedule Rule: Today (${sched.weekday}) only allows ${sched.sym} signals.`);
+      alert(`Today only allows ${sched.sym} signals.`);
       return;
     }
 
@@ -373,7 +364,7 @@
     const todayIdx = st.indexSignals.filter(s => s.date === todayStr);
 
     if (todayIdx.length >= 2) {
-      alert('Strict Index Cap: Maximum 2 index entries per day are allowed.');
+      alert('Maximum 2 index entries per day allowed.');
       return;
     }
 
@@ -385,7 +376,7 @@
     const lot = sym === 'SENSEX' ? 20 : 65;
 
     if (!opt || !(entry > 0) || !(sl > 0) || !(tp > 0)) {
-      alert('Enter valid 1-OTM Option Strike, Spot Entry, Spot SL, and Spot TP.');
+      alert('Enter valid strike, Entry, SL, and TP.');
       return;
     }
 
@@ -443,14 +434,10 @@
     const sched = getScheduledIndexToday();
     const spot = getIndexLiveSpot(sched.sym);
 
-    document.getElementById('idxActiveName').textContent = `${sched.sym} (${sched.weekday})`;
+    document.getElementById('idxActiveName').textContent = sched.sym;
     const spotEl = document.getElementById('idxActiveSpot');
-    spotEl.textContent = `Live Spot: ₹${spot.ltp.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} (${spot.chp >= 0 ? '+' : ''}${spot.chp.toFixed(2)}%)`;
+    spotEl.textContent = `₹${spot.ltp.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} (${spot.chp >= 0 ? '+' : ''}${spot.chp.toFixed(2)}%)`;
     spotEl.className = 'card-foot ' + (spot.chp >= 0 ? 'pos' : 'neg');
-
-    document.querySelectorAll('#idxScheduleStrip .day-pill').forEach(el => {
-      el.classList.toggle('today', el.dataset.wd === sched.weekday);
-    });
 
     const st = window.getState();
     const todayStr = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date());
@@ -462,7 +449,7 @@
     const container = document.getElementById('idxSignalsContainer');
 
     if (!dayIdxSignals.length) {
-      container.innerHTML = `<p style="color:var(--text-secondary); font-size:13px;">Scanning <b>${sched.sym}</b> (1-OTM ${sched.step}-pt strike, Lot ${sched.lot}) for 5m ICT Stranger setup: Discount CE / Premium PE + Liquidity Sweep + Displacement + OB/FVG/Breaker retest...</p>`;
+      container.innerHTML = '';
       document.getElementById('idxLivePnl').textContent = '₹0.00';
       document.getElementById('idxLivePnl').className = 'card-value';
       return;
@@ -497,10 +484,9 @@
         <div class="live-trade-card ${isCe ? 'ce-dir' : 'pe-dir'}">
           <div class="live-trade-head">
             <div style="display:flex; align-items:center; flex-wrap:wrap; gap:8px;">
-              <span class="tag tag-accent">#${i + 1} INDEX ENTRY</span>
+              <span class="tag tag-accent">#${i + 1}</span>
               <b style="font-size:17px;">${sig.option}</b>
-              <span class="tag ${isCe ? 'tag-bull' : 'tag-bear'}">1-OTM ${sig.side} • 1 Lot (${lot})</span>
-              <span class="tag tag-warn">5m ICT STRANGER</span>
+              <span class="tag ${isCe ? 'tag-bull' : 'tag-bear'}">${sig.side} • Lot ${lot}</span>
             </div>
             <div class="${pnlPos ? 'pos' : 'neg'}" style="font-size:18px; font-weight:900; font-variant-numeric:tabular-nums;">
               ${window.formatINR(pnlINR, true)} (${movePts >= 0 ? '+' : ''}${movePts.toFixed(1)} pts)
@@ -511,14 +497,14 @@
             <div class="m-box"><small>Entry Time</small><b>${sig.entryTime || '09:40 AM'}</b></div>
             <div class="m-box"><small>Exit Time</small><b>${isOpen ? 'Active' : (sig.exitTime || '—')}</b></div>
             <div class="m-box"><small>Live ${sig.symbol}</small><b style="color:var(--accent);">₹${cmp.toFixed(2)}</b></div>
-            <div class="m-box"><small>Spot Entry</small><b>₹${entry.toFixed(2)}</b></div>
-            <div class="m-box"><small>Spot SL</small><b class="neg">₹${sl.toFixed(2)}</b></div>
-            <div class="m-box"><small>Spot Target</small><b class="pos">₹${tp.toFixed(2)}</b></div>
+            <div class="m-box"><small>Entry</small><b>₹${entry.toFixed(2)}</b></div>
+            <div class="m-box"><small>SL</small><b class="neg">₹${sl.toFixed(2)}</b></div>
+            <div class="m-box"><small>Target</small><b class="pos">₹${tp.toFixed(2)}</b></div>
           </div>
 
           <div class="range-box">
             <div class="range-labels">
-              <span><b>Current Range:</b> ₹${lo.toFixed(2)} – ₹${hi.toFixed(2)}</span>
+              <span><b>Range:</b> ₹${lo.toFixed(2)} – ₹${hi.toFixed(2)}</span>
               <span>CMP: <b>₹${cmp.toFixed(2)}</b></span>
             </div>
             <div class="range-bar">
@@ -575,7 +561,10 @@
       if (sel) sel.value = sched.sym;
       syncIdxDefaults();
       renderIndicesPage();
-      triggerIndexScanNow();
+
+      if (typeof window.runAutoIndexIctScanner === 'function') {
+        window.runAutoIndexIctScanner().then(renderIndicesPage);
+      }
 
       window.addEventListener('fyersQuotesUpdated', renderIndicesPage);
       window.addEventListener('guestMarketTick', renderIndicesPage);
