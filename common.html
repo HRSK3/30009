@@ -884,7 +884,7 @@
         <span id="globalFyersBadge" class="pill-badge pill-fyers-off">
           <span class="dot"></span> FYERS: Simulated
         </span>
-        <span class="micro-bar-tagline">Base: ₹30,000 • ORB Stocks + ICT Indices (1 Lot)</span>
+        <span class="micro-bar-tagline">Base: ₹30,000 • Auto-Scan From 9:30 AM (1 Lot)</span>
       </div>
 
       <div class="status-cluster">
@@ -1017,6 +1017,7 @@
   window.LIVE_QUOTES_CACHE = {};
   window.LIVE_FEED_TIMER = null;
   window.LAST_FYERS_OK = false;
+  window.CATCHUP_DONE_DATE = '';
 
   window.FYERS_SYMBOL_MAP = {
     'NIFTY': 'NSE:NIFTY50-INDEX',
@@ -1190,9 +1191,16 @@
     window.applyGlobalChrome();
   };
 
-  window.isFyersLiveActive = function() {
+  // Autonomous feed active whenever credentials exist — even before Owner Mode is unlocked!
+  window.hasAutonomousFeedCredentials = function() {
     const st = window.getState();
-    return Boolean(st.isUnlocked && st.fyersConnected && (st.workerUrl || st.fyersToken));
+    const hasWorker = Boolean(st.workerUrl && (st.workerPassword || st.savedWorkerPassword));
+    const hasToken = Boolean(st.fyersToken || st.savedFyersToken);
+    return hasWorker || hasToken;
+  };
+
+  window.isFyersLiveActive = function() {
+    return window.hasAutonomousFeedCredentials();
   };
 
   window.ingestFyersPayload = function(json) {
@@ -1270,7 +1278,7 @@
 
   window.fetchFyersLiveQuotes = async function(symbolList) {
     const st = window.getState();
-    if (!window.isFyersLiveActive()) return null;
+    if (!window.hasAutonomousFeedCredentials()) return null;
 
     const baseList = symbolList && symbolList.length
       ? symbolList
@@ -1372,7 +1380,7 @@
   };
 
   window.getLiveQuote = function(symbolOrName) {
-    if (!window.isFyersLiveActive()) return null;
+    if (!window.hasAutonomousFeedCredentials()) return null;
     const key = String(symbolOrName || '').trim().toUpperCase();
     if (window.LIVE_QUOTES_CACHE[key]) return window.LIVE_QUOTES_CACHE[key];
     const mapped = window.toFyersSymbol(key);
@@ -1395,6 +1403,7 @@
     const isWeekday = !['Sat', 'Sun'].includes(wd);
     return {
       weekday: wd,
+      mins,
       isMarketOpen: isWeekday && mins >= 555 && mins < 930,
       canTriggerNew: isWeekday && mins >= 570 && mins < 870,
       isSquareOffTime: isWeekday && mins >= 915,
@@ -1414,9 +1423,218 @@
     };
   };
 
-  // 1. STOCKS F&O AUTO-SCANNER: ORB STRANGER (Max 3/day, 1-OTM Option, 1 Lot)
+  // INTRADAY 5-MIN HISTORICAL CATCH-UP (Reconstructs entries from 9:30 AM IST if site was opened later)
+  window.catchUpIntradaySignals = async function() {
+    const st = window.getState();
+    const fyersToken = (st.fyersToken || st.savedFyersToken || '').trim();
+    const clk = window.getIstClockInfo();
+    if (!fyersToken || !clk.isMarketOpen || clk.mins < 575) return;
+    if (window.CATCHUP_DONE_DATE === clk.dateStr) return;
+
+    const todayStockSigs = (st.signals || []).filter(s => s.date === clk.dateStr);
+    const todayIdxSigs = (st.indexSignals || []).filter(s => s.date === clk.dateStr);
+    if (todayStockSigs.length > 0 && todayIdxSigs.length > 0) {
+      window.CATCHUP_DONE_DATE = clk.dateStr;
+      return;
+    }
+
+    const fetch5mCandles = async (fyersSym) => {
+      try {
+        const url = `https://api-t1.fyers.in/data/history?symbol=${encodeURIComponent(fyersSym)}&resolution=5&date_format=1&range_from=${clk.dateStr}&range_to=${clk.dateStr}&cont_flag=1`;
+        const res = await fetch(url, { headers: { 'Authorization': fyersToken } });
+        if (!res.ok) return [];
+        const j = await res.json();
+        return Array.isArray(j.candles) ? j.candles : [];
+      } catch (e) {
+        return [];
+      }
+    };
+
+    const formatEpochIst = (sec) => {
+      return new Date(sec * 1000).toLocaleTimeString('en-IN', {
+        timeZone: 'Asia/Kolkata',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: true
+      });
+    };
+
+    let changed = false;
+
+    // A. Catch up 15m ORB + 5m Close Breakout for F&O Stocks (from 9:30 AM candle onward)
+    if (todayStockSigs.length === 0) {
+      const usedSyms = new Set();
+      let addedCount = 0;
+
+      for (const item of window.ORB_UNIVERSE) {
+        if (addedCount >= 3) break;
+        const candles = await fetch5mCandles(window.toFyersSymbol(item.sym));
+        // First 3 candles (0, 1, 2) = 9:15, 9:20, 9:25 -> 15-minute Opening Range (9:15 - 9:30)
+        if (candles.length < 4) continue;
+
+        const orbCandles = candles.slice(0, 3);
+        const orh = Math.max(...orbCandles.map(c => Number(c[2])));
+        const orl = Math.min(...orbCandles.map(c => Number(c[3])));
+        const avgOrbVol = orbCandles.reduce((s, c) => s + Number(c[5] || 0), 0) / 3;
+        const orbRange = orh - orl;
+        if (!(orbRange > 0)) continue;
+
+        for (let i = 3; i < candles.length; i++) {
+          const [ts, o, h, l, c, vol] = candles[i];
+          const cTime = new Date(ts * 1000);
+          const istParts = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Kolkata', hour: 'numeric', minute: 'numeric', hourCycle: 'h23' }).formatToParts(cTime);
+          const cMins = Number((istParts.find(p => p.type === 'hour') || {}).value) * 60 + Number((istParts.find(p => p.type === 'minute') || {}).value);
+          if (cMins < 570 || cMins >= 870) continue;
+
+          const breakCe = Number(c) > orh && Number(c) > Number(o) && Number(vol) >= avgOrbVol * 1.15;
+          const breakPe = Number(c) < orl && Number(c) < Number(o) && Number(vol) >= avgOrbVol * 1.15;
+
+          if ((breakCe || breakPe) && !usedSyms.has(item.sym)) {
+            const side = breakCe ? 'CE' : 'PE';
+            const entry = Math.round(Number(c) * 20) / 20;
+            const riskPts = Math.max(1, Math.round((orbRange * 0.55) * 20) / 20);
+            const tpDist = riskPts * item.rr;
+            const sl = breakCe ? Math.round((entry - riskPts) * 20) / 20 : Math.round((entry + riskPts) * 20) / 20;
+            const tp = breakCe ? Math.round((entry + tpDist) * 20) / 20 : Math.round((entry - tpDist) * 20) / 20;
+            const strike = window.calcOneOtmStrike(entry, side, item.sym);
+
+            // Simulate subsequent candles up to now to see if TP or SL already hit
+            let status = 'OPEN';
+            let exitPrice = null;
+            let exitTime = '—';
+            let pnl = 0;
+
+            for (let j = i + 1; j < candles.length; j++) {
+              const [fTs, , fH, fL] = candles[j];
+              const hitTp = breakCe ? Number(fH) >= tp : Number(fL) <= tp;
+              const hitSl = breakCe ? Number(fL) <= sl : Number(fH) >= sl;
+              if (hitSl || hitTp) {
+                exitPrice = hitSl ? sl : tp;
+                exitTime = formatEpochIst(fTs);
+                status = hitSl ? 'LOSS_SL' : 'WIN_TP1';
+                pnl = Math.round((breakCe ? 1 : -1) * (exitPrice - entry) * 0.55 * item.lot);
+                break;
+              }
+            }
+
+            st.signals.unshift({
+              id: 'ORB-' + ts + '-' + item.sym,
+              date: clk.dateStr,
+              symbol: item.sym,
+              option: `${item.sym} ${strike}`,
+              side,
+              lotSize: item.lot,
+              rrLabel: `1 : ${item.rr}`,
+              entry,
+              sl,
+              tp,
+              exitPrice,
+              entryTime: formatEpochIst(ts),
+              exitTime,
+              status,
+              pnl,
+              autoTriggered: true
+            });
+
+            usedSyms.add(item.sym);
+            addedCount++;
+            changed = true;
+            break;
+          }
+        }
+      }
+    }
+
+    // B. Catch up 5m ICT Stranger for Scheduled Index (Max 2 entries/day)
+    if (todayIdxSigs.length === 0) {
+      const sched = window.getScheduledIndexInfo();
+      const idxCandles = await fetch5mCandles(window.toFyersSymbol(sched.sym));
+      if (idxCandles.length >= 4) {
+        let addedIdx = 0;
+        let runHigh = Number(idxCandles[0][2]);
+        let runLow = Number(idxCandles[0][3]);
+
+        for (let i = 1; i < idxCandles.length; i++) {
+          if (addedIdx >= 2) break;
+          const [ts, o, h, l, c] = idxCandles[i];
+          const cTime = new Date(ts * 1000);
+          const istParts = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Kolkata', hour: 'numeric', minute: 'numeric', hourCycle: 'h23' }).formatToParts(cTime);
+          const cMins = Number((istParts.find(p => p.type === 'hour') || {}).value) * 60 + Number((istParts.find(p => p.type === 'minute') || {}).value);
+
+          const prevHigh = runHigh;
+          const prevLow = runLow;
+          runHigh = Math.max(runHigh, Number(h));
+          runLow = Math.min(runLow, Number(l));
+          if (cMins < 570 || cMins >= 870) continue;
+
+          const eqMid = (prevHigh + prevLow) / 2;
+          // Sweep below prevLow in Discount Zone (< EQ) + bullish displacement close -> CE
+          const sweepCe = Number(l) < prevLow && Number(c) > prevLow && Number(c) <= eqMid && Number(c) > Number(o);
+          // Sweep above prevHigh in Premium Zone (> EQ) + bearish displacement close -> PE
+          const sweepPe = Number(h) > prevHigh && Number(c) < prevHigh && Number(c) >= eqMid && Number(c) < Number(o);
+
+          if (sweepCe || sweepPe) {
+            const side = sweepCe ? 'CE' : 'PE';
+            const entry = Math.round(Number(c) * 20) / 20;
+            const riskPts = sched.sym === 'SENSEX' ? 140 : 45;
+            const sl = sweepCe ? entry - riskPts : entry + riskPts;
+            const tp = sweepCe ? entry + (riskPts * 2) : entry - (riskPts * 2);
+            const strike = window.calcOneOtmStrike(entry, side, sched.sym);
+
+            let status = 'OPEN';
+            let exitPrice = null;
+            let exitTime = '—';
+            let pnl = 0;
+
+            for (let j = i + 1; j < idxCandles.length; j++) {
+              const [fTs, , fH, fL] = idxCandles[j];
+              const hitTp = sweepCe ? Number(fH) >= tp : Number(fL) <= tp;
+              const hitSl = sweepCe ? Number(fL) <= sl : Number(fH) >= sl;
+              if (hitSl || hitTp) {
+                exitPrice = hitSl ? sl : tp;
+                exitTime = formatEpochIst(fTs);
+                status = hitSl ? 'LOSS_SL' : 'WIN_TP1';
+                pnl = Math.round((sweepCe ? 1 : -1) * (exitPrice - entry) * 0.50 * sched.lot);
+                break;
+              }
+            }
+
+            st.indexSignals.unshift({
+              id: 'IDX-' + ts + '-' + addedIdx,
+              date: clk.dateStr,
+              symbol: sched.sym,
+              option: `${sched.sym} ${strike}`,
+              side,
+              lotSize: sched.lot,
+              entry,
+              sl,
+              tp,
+              exitPrice,
+              entryTime: formatEpochIst(ts),
+              exitTime,
+              status,
+              pnl,
+              autoTriggered: true
+            });
+
+            addedIdx++;
+            changed = true;
+            i += 3; // cooldown 15m before checking next index entry
+          }
+        }
+      }
+    }
+
+    window.CATCHUP_DONE_DATE = clk.dateStr;
+    if (changed) {
+      window.saveState(st);
+      window.dispatchEvent(new CustomEvent('fyersQuotesUpdated', { detail: window.LIVE_QUOTES_CACHE }));
+    }
+  };
+
+  // 1. LIVE STOCKS F&O AUTO-SCANNER: ORB STRANGER (Runs automatically from 9:30 AM)
   window.runAutoOrbStrangerScanner = async function() {
-    if (!window.isFyersLiveActive()) return;
+    if (!window.hasAutonomousFeedCredentials()) return;
     const clk = window.getIstClockInfo();
     const st = window.getState();
     st.signals = st.signals || [];
@@ -1556,9 +1774,9 @@
     }
   };
 
-  // 2. INDICES AUTO-SCANNER: 5m ICT STRANGER (Mon/Thu/Fri NIFTY; Tue/Wed SENSEX; Strictly Max 2/day, 1 Lot)
+  // 2. LIVE INDICES AUTO-SCANNER: 5m ICT STRANGER (Runs automatically from 9:30 AM)
   window.runAutoIndexIctScanner = async function() {
-    if (!window.isFyersLiveActive()) return;
+    if (!window.hasAutonomousFeedCredentials()) return;
     const clk = window.getIstClockInfo();
     const sched = window.getScheduledIndexInfo();
     const st = window.getState();
@@ -1647,8 +1865,9 @@
   window.startLiveMarketEngine = function() {
     if (window.LIVE_FEED_TIMER) clearInterval(window.LIVE_FEED_TIMER);
     const runCycle = async () => {
-      if (window.isFyersLiveActive()) {
+      if (window.hasAutonomousFeedCredentials()) {
         await window.fetchFyersLiveQuotes();
+        await window.catchUpIntradaySignals();
         await window.runAutoOrbStrangerScanner();
         await window.runAutoIndexIctScanner();
       } else {
@@ -1718,18 +1937,18 @@
         modeBadge.innerHTML = '<span class="dot pulse"></span> OWNER PRO LIVE';
       } else {
         modeBadge.className = 'pill-badge pill-guest';
-        modeBadge.innerHTML = '<span class="dot"></span> GUEST MODE';
+        modeBadge.innerHTML = '<span class="dot"></span> GUEST MODE (AUTO-SCAN)';
       }
     }
 
     const fyersBadge = document.getElementById('globalFyersBadge');
     if (fyersBadge) {
-      if (st.isUnlocked && st.fyersConnected && window.LAST_FYERS_OK) {
+      if (window.hasAutonomousFeedCredentials() && window.LAST_FYERS_OK) {
         fyersBadge.className = 'pill-badge pill-fyers-on';
         fyersBadge.innerHTML = '<span class="dot pulse"></span> FYERS: Live Feed OK';
-      } else if (st.isUnlocked && st.fyersConnected) {
+      } else if (window.hasAutonomousFeedCredentials()) {
         fyersBadge.className = 'pill-badge pill-guest';
-        fyersBadge.innerHTML = '<span class="dot"></span> FYERS: Check Token/Worker';
+        fyersBadge.innerHTML = '<span class="dot"></span> FYERS: Connecting...';
       } else {
         fyersBadge.className = 'pill-badge pill-fyers-off';
         fyersBadge.innerHTML = '<span class="dot"></span> FYERS: Simulated';
