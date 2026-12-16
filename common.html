@@ -884,7 +884,7 @@
         <span id="globalFyersBadge" class="pill-badge pill-fyers-off">
           <span class="dot"></span> UPSTOX: Simulated
         </span>
-        <span class="micro-bar-tagline">Base: ₹30,000 • Upstox Live Feed (9:30 AM Auto-Scan)</span>
+        <span class="micro-bar-tagline" id="topCircleStatus">Base: ₹30,000 • Circle (0/5 Active)</span>
       </div>
 
       <div class="status-cluster">
@@ -1010,9 +1010,43 @@
   </nav>
 </div>
 
-<script id="commonScript">
-  window.STORAGE_KEY = 'sniper_terminal_v4';
-  window.DEFAULT_WORKER_URL = '';
+<script id="commonScript" type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import {
+    getAuth,
+    createUserWithEmailAndPassword,
+    signInWithEmailAndPassword,
+    signOut,
+    onAuthStateChanged,
+    updateProfile
+  } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+  import {
+    getFirestore,
+    doc,
+    getDoc,
+    setDoc,
+    runTransaction
+  } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyAKVnIdRV4RhV9MhPu4d6GuJKn3KiSgiPQ",
+    authDomain: "project-879520559194913660.firebaseapp.com",
+    projectId: "project-879520559194913660",
+    storageBucket: "project-879520559194913660.firebasestorage.app",
+    messagingSenderId: "195474056997",
+    appId: "1:195474056997:web:c00f16aac64e9ea5965ccc",
+    measurementId: "G-030C46EDN7"
+  };
+
+  const fbApp = initializeApp(firebaseConfig);
+  const fbAuth = getAuth(fbApp);
+  const fbDb = getFirestore(fbApp);
+
+  window.MAX_CIRCLE_USERS = 5;
+  window.CURRENT_USER = null;
+  window.CIRCLE_REGISTRY = { activeUids: [], members: {}, adminUid: '' };
+  window.STORAGE_KEY_PREFIX = 'sniper_30009_user_';
+  window.GUEST_STORAGE_KEY = 'sniper_30009_guest';
   window.STARTING_CAPITAL = 30000;
   window.LIVE_QUOTES_CACHE = {};
   window.LIVE_FEED_TIMER = null;
@@ -1144,22 +1178,296 @@
 
   window.DEFAULT_STATE = {
     theme: 'violet-obsidian',
+    displayName: '',
     isUnlocked: false,
-    fyersConnected: false,
     upstoxConnected: false,
-    savedOwnerPassword: '',
     savedUpstoxToken: '',
     upstoxToken: '',
-    savedFyersToken: '',
-    fyersToken: '',
-    workerUrl: '',
-    workerPassword: '',
     customBgUrl: '',
     signals: [],
     indexSignals: [],
     manualDailyAdjustments: []
   };
 
+  window.cleanUpstoxToken = function(raw) {
+    return String(raw || '').trim().replace(/^Bearer\s+/i, '');
+  };
+
+  function getActiveStorageKey() {
+    return window.CURRENT_USER && window.CURRENT_USER.uid
+      ? window.STORAGE_KEY_PREFIX + window.CURRENT_USER.uid
+      : window.GUEST_STORAGE_KEY;
+  }
+
+  function getDeviceTokenStorageKey() {
+    return window.CURRENT_USER && window.CURRENT_USER.uid
+      ? 'upstox_device_tok_' + window.CURRENT_USER.uid
+      : '';
+  }
+
+  window.getState = function() {
+    try {
+      const key = getActiveStorageKey();
+      const raw = localStorage.getItem(key);
+      const base = JSON.parse(JSON.stringify(window.DEFAULT_STATE));
+      const parsed = raw ? { ...base, ...JSON.parse(raw) } : base;
+
+      if (window.CURRENT_USER && window.CURRENT_USER.uid) {
+        parsed.isUnlocked = true;
+        parsed.displayName = window.CURRENT_USER.displayName || parsed.displayName || 'Owner';
+        const devTok = localStorage.getItem(getDeviceTokenStorageKey()) || '';
+        parsed.upstoxToken = window.cleanUpstoxToken(devTok);
+        parsed.savedUpstoxToken = parsed.upstoxToken;
+      } else {
+        parsed.isUnlocked = false;
+        parsed.upstoxToken = '';
+        parsed.savedUpstoxToken = '';
+      }
+
+      parsed.signals = Array.isArray(parsed.signals) ? parsed.signals : [];
+      parsed.indexSignals = Array.isArray(parsed.indexSignals) ? parsed.indexSignals : [];
+      parsed.manualDailyAdjustments = Array.isArray(parsed.manualDailyAdjustments) ? parsed.manualDailyAdjustments : [];
+      return parsed;
+    } catch (e) {
+      return JSON.parse(JSON.stringify(window.DEFAULT_STATE));
+    }
+  };
+
+  let cloudSyncTimer = null;
+
+  window.saveState = function(state) {
+    const key = getActiveStorageKey();
+    if (window.CURRENT_USER && window.CURRENT_USER.uid) {
+      state.isUnlocked = true;
+      if (state.upstoxToken !== undefined) {
+        const cleaned = window.cleanUpstoxToken(state.upstoxToken);
+        state.upstoxToken = cleaned;
+        state.savedUpstoxToken = cleaned;
+        localStorage.setItem(getDeviceTokenStorageKey(), cleaned);
+      }
+    } else {
+      state.isUnlocked = false;
+      state.upstoxToken = '';
+      state.savedUpstoxToken = '';
+    }
+
+    localStorage.setItem(key, JSON.stringify(state));
+    window.applyGlobalChrome();
+
+    // Sync profile & trading ledger (never the device-private Upstox token) to Firestore
+    if (window.CURRENT_USER && window.CURRENT_USER.uid) {
+      if (cloudSyncTimer) clearTimeout(cloudSyncTimer);
+      cloudSyncTimer = setTimeout(async () => {
+        try {
+          const uid = window.CURRENT_USER.uid;
+          await setDoc(doc(fbDb, 'users', uid), {
+            displayName: state.displayName || window.CURRENT_USER.displayName || '',
+            theme: state.theme || 'violet-obsidian',
+            signals: state.signals || [],
+            indexSignals: state.indexSignals || [],
+            manualDailyAdjustments: state.manualDailyAdjustments || [],
+            updatedAt: Date.now()
+          }, { merge: true });
+        } catch (e) {}
+      }, 600);
+    }
+  };
+
+  window.getActiveUpstoxToken = function() {
+    if (!window.CURRENT_USER || !window.CURRENT_USER.uid) return '';
+    const st = window.getState();
+    return window.cleanUpstoxToken(st.upstoxToken || '');
+  };
+
+  window.hasAutonomousFeedCredentials = function() {
+    return Boolean(window.CURRENT_USER && window.getActiveUpstoxToken());
+  };
+
+  window.isFyersLiveActive = function() {
+    return window.hasAutonomousFeedCredentials();
+  };
+
+  // --- FIREBASE CIRCLE AUTHENTICATION (STRICT 5-ACTIVE-USERS LOCK) ---
+  function nameToCircleEmail(rawName) {
+    const clean = String(rawName || '').trim().toLowerCase().replace(/[^a-z0-9._-]/g, '');
+    return clean ? `${clean}@circle30009.app` : '';
+  }
+
+  window.refreshCircleRegistry = async function() {
+    try {
+      const snap = await getDoc(doc(fbDb, 'circle_meta', 'registry'));
+      if (snap.exists()) {
+        const data = snap.data();
+        window.CIRCLE_REGISTRY = {
+          activeUids: Array.isArray(data.activeUids) ? data.activeUids : [],
+          members: data.members && typeof data.members === 'object' ? data.members : {},
+          adminUid: data.adminUid || ''
+        };
+      }
+    } catch (e) {}
+    window.applyGlobalChrome();
+    return window.CIRCLE_REGISTRY;
+  };
+
+  async function claimCircleSlot(uid, displayName) {
+    const regRef = doc(fbDb, 'circle_meta', 'registry');
+    await runTransaction(fbDb, async (tx) => {
+      const snap = await tx.get(regRef);
+      const data = snap.exists() ? snap.data() : { activeUids: [], members: {}, adminUid: '' };
+      const activeUids = Array.isArray(data.activeUids) ? [...data.activeUids] : [];
+      const members = data.members && typeof data.members === 'object' ? { ...data.members } : {};
+      const adminUid = data.adminUid || uid;
+
+      if (!activeUids.includes(uid)) {
+        if (activeUids.length >= window.MAX_CIRCLE_USERS) {
+          throw new Error('CIRCLE_FULL');
+        }
+        activeUids.push(uid);
+      }
+
+      members[uid] = {
+        name: displayName || 'Member',
+        lastActive: Date.now()
+      };
+
+      tx.set(regRef, { activeUids, members, adminUid }, { merge: true });
+      window.CIRCLE_REGISTRY = { activeUids, members, adminUid };
+    });
+  }
+
+  async function releaseCircleSlot(uid) {
+    if (!uid) return;
+    const regRef = doc(fbDb, 'circle_meta', 'registry');
+    try {
+      await runTransaction(fbDb, async (tx) => {
+        const snap = await tx.get(regRef);
+        if (!snap.exists()) return;
+        const data = snap.data();
+        const activeUids = (data.activeUids || []).filter(id => id !== uid);
+        const members = { ...(data.members || {}) };
+        delete members[uid];
+        tx.set(regRef, { activeUids, members }, { merge: true });
+        window.CIRCLE_REGISTRY = { activeUids, members, adminUid: data.adminUid || '' };
+      });
+    } catch (e) {}
+  }
+
+  async function loadUserCloudProfile(user) {
+    const snap = await getDoc(doc(fbDb, 'users', user.uid));
+    const localSt = window.getState();
+    if (snap.exists()) {
+      const cloud = snap.data();
+      const merged = {
+        ...localSt,
+        displayName: cloud.displayName || user.displayName || 'Owner',
+        theme: cloud.theme || localSt.theme || 'violet-obsidian',
+        signals: Array.isArray(cloud.signals) ? cloud.signals : localSt.signals,
+        indexSignals: Array.isArray(cloud.indexSignals) ? cloud.indexSignals : localSt.indexSignals,
+        manualDailyAdjustments: Array.isArray(cloud.manualDailyAdjustments) ? cloud.manualDailyAdjustments : localSt.manualDailyAdjustments,
+        isUnlocked: true
+      };
+      localStorage.setItem(getActiveStorageKey(), JSON.stringify(merged));
+    } else {
+      localSt.displayName = user.displayName || 'Owner';
+      localSt.isUnlocked = true;
+      window.saveState(localSt);
+    }
+  }
+
+  window.circleSignUp = async function(memberName, password) {
+    const cleanName = String(memberName || '').trim();
+    const email = nameToCircleEmail(cleanName);
+    if (!cleanName || !email || String(password || '').length < 6) {
+      throw new Error('Enter a valid Name and a Password of at least 6 characters.');
+    }
+
+    const reg = await window.refreshCircleRegistry();
+    if (reg.activeUids.length >= window.MAX_CIRCLE_USERS) {
+      throw new Error('Circle Full (5/5 Active): Maximum 5 people allowed in a session.');
+    }
+
+    const cred = await createUserWithEmailAndPassword(fbAuth, email, password);
+    await updateProfile(cred.user, { displayName: cleanName });
+
+    try {
+      await claimCircleSlot(cred.user.uid, cleanName);
+    } catch (err) {
+      await signOut(fbAuth);
+      throw new Error('Circle Full (5/5 Active): Maximum 5 people allowed in a session.');
+    }
+
+    window.CURRENT_USER = { uid: cred.user.uid, displayName: cleanName };
+    const st = window.getState();
+    st.displayName = cleanName;
+    st.isUnlocked = true;
+    window.saveState(st);
+    window.dispatchEvent(new CustomEvent('circleAuthChanged'));
+  };
+
+  window.circleSignIn = async function(memberName, password) {
+    const cleanName = String(memberName || '').trim();
+    const email = nameToCircleEmail(cleanName);
+    if (!cleanName || !email || !password) {
+      throw new Error('Enter your Name and Password.');
+    }
+
+    const cred = await signInWithEmailAndPassword(fbAuth, email, password);
+    const displayName = cred.user.displayName || cleanName;
+
+    try {
+      await claimCircleSlot(cred.user.uid, displayName);
+    } catch (err) {
+      await signOut(fbAuth);
+      throw new Error('Circle Full (5/5 Active): 5 members are already logged in.');
+    }
+
+    window.CURRENT_USER = { uid: cred.user.uid, displayName };
+    await loadUserCloudProfile(cred.user);
+    window.CATCHUP_DONE_DATE = '';
+    window.applyGlobalChrome();
+    window.dispatchEvent(new CustomEvent('circleAuthChanged'));
+    window.dispatchEvent(new CustomEvent('fyersQuotesUpdated', { detail: window.LIVE_QUOTES_CACHE }));
+  };
+
+  window.circleSignOut = async function() {
+    const uid = window.CURRENT_USER ? window.CURRENT_USER.uid : '';
+    await releaseCircleSlot(uid);
+    window.CURRENT_USER = null;
+    window.LIVE_QUOTES_CACHE = {};
+    window.LAST_FYERS_OK = false;
+    await signOut(fbAuth);
+    window.applyGlobalChrome();
+    window.dispatchEvent(new CustomEvent('circleAuthChanged'));
+    window.dispatchEvent(new CustomEvent('guestMarketTick'));
+  };
+
+  window.adminRemoveMember = async function(targetUid) {
+    if (!window.CURRENT_USER || window.CIRCLE_REGISTRY.adminUid !== window.CURRENT_USER.uid) return;
+    await releaseCircleSlot(targetUid);
+    window.applyGlobalChrome();
+    window.dispatchEvent(new CustomEvent('circleAuthChanged'));
+  };
+
+  onAuthStateChanged(fbAuth, async (user) => {
+    await window.refreshCircleRegistry();
+    if (user) {
+      try {
+        await claimCircleSlot(user.uid, user.displayName || 'Member');
+        window.CURRENT_USER = { uid: user.uid, displayName: user.displayName || 'Member' };
+        await loadUserCloudProfile(user);
+      } catch (e) {
+        window.CURRENT_USER = null;
+        await signOut(fbAuth);
+      }
+    } else {
+      window.CURRENT_USER = null;
+    }
+    window.applyGlobalChrome();
+    window.dispatchEvent(new CustomEvent('circleAuthChanged'));
+    window.dispatchEvent(new CustomEvent('fyersQuotesUpdated', { detail: window.LIVE_QUOTES_CACHE }));
+  });
+
+  // --- UPSTOX LIVE FEED & SCANNERS ---
   window.registerTerminalPWA = function() {
     if (!document.querySelector('link[rel="manifest"]')) {
       const m = document.createElement('link');
@@ -1167,68 +1475,9 @@
       m.href = 'manifest.json';
       document.head.appendChild(m);
     }
-    const metas = [
-      { name: 'theme-color', content: '#090612' },
-      { name: 'mobile-web-app-capable', content: 'yes' },
-      { name: 'apple-mobile-web-app-capable', content: 'yes' }
-    ];
-    metas.forEach(item => {
-      if (!document.querySelector(`meta[name="${item.name}"]`)) {
-        const meta = document.createElement('meta');
-        meta.name = item.name;
-        meta.content = item.content;
-        document.head.appendChild(meta);
-      }
-    });
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('./sw.js').catch(() => {});
     }
-  };
-
-  window.cleanUpstoxToken = function(raw) {
-    return String(raw || '').trim().replace(/^Bearer\s+/i, '');
-  };
-
-  window.getState = function() {
-    try {
-      const raw = localStorage.getItem(window.STORAGE_KEY);
-      const base = JSON.parse(JSON.stringify(window.DEFAULT_STATE));
-      const parsed = raw ? { ...base, ...JSON.parse(raw) } : base;
-
-      parsed.upstoxToken = window.cleanUpstoxToken(parsed.upstoxToken || parsed.savedUpstoxToken || '');
-      parsed.savedUpstoxToken = window.cleanUpstoxToken(parsed.savedUpstoxToken || parsed.upstoxToken || '');
-      parsed.signals = Array.isArray(parsed.signals) ? parsed.signals : [];
-      parsed.indexSignals = Array.isArray(parsed.indexSignals) ? parsed.indexSignals : [];
-      parsed.manualDailyAdjustments = Array.isArray(parsed.manualDailyAdjustments) ? parsed.manualDailyAdjustments : [];
-
-      return parsed;
-    } catch (e) {
-      return JSON.parse(JSON.stringify(window.DEFAULT_STATE));
-    }
-  };
-
-  window.saveState = function(state) {
-    if (state.upstoxToken !== undefined) {
-      state.upstoxToken = window.cleanUpstoxToken(state.upstoxToken);
-    }
-    if (state.upstoxToken) {
-      state.savedUpstoxToken = state.upstoxToken;
-    }
-    localStorage.setItem(window.STORAGE_KEY, JSON.stringify(state));
-    window.applyGlobalChrome();
-  };
-
-  window.getActiveUpstoxToken = function() {
-    const st = window.getState();
-    return window.cleanUpstoxToken(st.upstoxToken || st.savedUpstoxToken || '');
-  };
-
-  window.hasAutonomousFeedCredentials = function() {
-    return Boolean(window.getActiveUpstoxToken());
-  };
-
-  window.isFyersLiveActive = function() {
-    return window.hasAutonomousFeedCredentials();
   };
 
   window.ingestUpstoxPayload = function(json, requestedPairs) {
@@ -1910,21 +2159,22 @@
     document.documentElement.setAttribute('data-theme', st.theme || 'violet-obsidian');
     window.renderThemePopover();
 
-    if (st.customBgUrl && st.customBgUrl.trim()) {
-      document.documentElement.style.setProperty('--bg-image', `url("${st.customBgUrl.trim()}")`);
-    } else {
-      document.documentElement.style.setProperty('--bg-image', 'none');
-    }
-
     const modeBadge = document.getElementById('globalModeBadge');
     if (modeBadge) {
-      if (st.isUnlocked) {
+      if (window.CURRENT_USER) {
+        const label = (window.CURRENT_USER.displayName || 'OWNER').toUpperCase();
         modeBadge.className = 'pill-badge pill-pro';
-        modeBadge.innerHTML = '<span class="dot pulse"></span> OWNER PRO LIVE';
+        modeBadge.innerHTML = `<span class="dot pulse"></span> OWNER: ${label}`;
       } else {
         modeBadge.className = 'pill-badge pill-guest';
-        modeBadge.innerHTML = '<span class="dot"></span> GUEST MODE (AUTO-SCAN)';
+        modeBadge.innerHTML = '<span class="dot"></span> GUEST MODE';
       }
+    }
+
+    const activeCount = (window.CIRCLE_REGISTRY.activeUids || []).length;
+    const circleInfo = document.getElementById('topCircleStatus');
+    if (circleInfo) {
+      circleInfo.textContent = `Base: ₹30,000 • Circle (${activeCount}/5 Active)`;
     }
 
     const fyersBadge = document.getElementById('globalFyersBadge');
