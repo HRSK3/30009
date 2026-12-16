@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Profile — Upstox Daily Token &amp; Owner Gate</title>
+  <title>Profile — Circle Login &amp; Upstox Token</title>
   <style>
     .profile-stack {
       display: grid;
@@ -31,6 +31,22 @@
       font-size: 12.5px;
       margin-bottom: 14px;
     }
+    .auth-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .member-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-color);
+      margin-bottom: 8px;
+      font-size: 13px;
+    }
   </style>
 </head>
 <body>
@@ -41,59 +57,63 @@
     <div class="section-shell">
       <div class="section-shell-head">
         <div class="section-shell-title">
-          <span>🔐 Upstox Daily Access Token &amp; Owner Gate</span>
+          <span>🔐 Circle Member Access &amp; Upstox Daily Token</span>
         </div>
-        <span class="tag tag-warn" id="profileLockTag">GUEST MODE</span>
+        <span class="tag tag-warn" id="profileSlotBadge">0 / 5 ACTIVE</span>
       </div>
 
       <div class="status-banner" id="profileStatusBanner">
-        Paste your <b>Upstox Daily Access Token</b> below to stream real-time NSE/BSE quotes and replay today's 5-minute intraday candles automatically.
+        Log in with your <b>Name &amp; Password</b> to switch from Guest Mode to Owner Live Mode and load your personal saved data.
       </div>
 
-      <div id="firstTimeSetupBox" style="display:none;">
+      <div id="guestAuthBox">
+        <div class="auth-tabs">
+          <button type="button" class="btn btn-sm btn-primary" id="tabLoginBtn" onclick="switchAuthTab('login')">Member Login</button>
+          <button type="button" class="btn btn-sm" id="tabSignupBtn" onclick="switchAuthTab('signup')">New Member (Max 5)</button>
+        </div>
+
         <div class="field-group">
-          <label>Set Owner Password</label>
-          <input type="password" id="setupOwnerPass" placeholder="Create password to protect token" />
+          <label>Member Name</label>
+          <input type="text" id="authNameInput" placeholder="Enter your name" autocomplete="username" />
         </div>
         <div class="field-group">
-          <label>Upstox Daily Access Token</label>
-          <input type="password" id="setupUpstoxToken" placeholder="Paste Upstox daily access token (eyJ...)" />
+          <label>Password (Hidden)</label>
+          <input type="password" id="authPassInput" placeholder="••••••••" autocomplete="current-password" onkeydown="if(event.key==='Enter') submitCircleAuth()" />
         </div>
-        <button type="button" class="btn btn-primary" onclick="saveFirstTimeOwner()">Save Token &amp; Connect Upstox</button>
+
+        <button type="button" class="btn btn-primary" id="authSubmitBtn" onclick="submitCircleAuth()">Login to Owner Mode</button>
       </div>
 
-      <div id="guestUnlockBox" style="display:none;">
+      <div id="loggedInOwnerBox" style="display:none;">
         <div class="field-group">
-          <label>Enter Owner Password</label>
-          <input type="password" id="unlockPassInput" placeholder="Enter your Owner Password" onkeydown="if(event.key==='Enter') unlockOwnerMode()" />
-        </div>
-        <div style="display:flex; gap:10px; flex-wrap:wrap;">
-          <button type="button" class="btn btn-primary" onclick="unlockOwnerMode()">Unlock Owner Pro</button>
-          <button type="button" class="btn btn-sm" onclick="quickUpdateTokenPrompt()">Update Today's Upstox Token</button>
-        </div>
-      </div>
-
-      <div id="ownerProBox" style="display:none;">
-        <div class="field-group">
-          <label>Upstox Daily Access Token (Refresh Daily Before 9:30 AM)</label>
+          <label>Your Personal Upstox Daily Access Token (Private to This Device)</label>
           <input type="password" id="proUpstoxToken" placeholder="Paste today's Upstox daily access token" />
         </div>
-        <div style="display:flex; gap:10px; flex-wrap:wrap;">
-          <button type="button" class="btn btn-primary" id="saveConnectBtn" onclick="saveAndConnectUpstox()">Save &amp; Test Upstox Live Feed</button>
-          <button type="button" class="btn" onclick="lockToGuestMode()">Lock UI (Keep Auto-Scan Active)</button>
+
+        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px;">
+          <button type="button" class="btn btn-primary" id="saveConnectBtn" onclick="saveAndConnectUpstox()">Save &amp; Test Upstox Feed</button>
+          <button type="button" class="btn btn-bear" id="signOutBtn" onclick="handleCircleSignOut()">Sign Out (Free Session Slot)</button>
         </div>
       </div>
     </div>
 
-    <div class="section-shell">
+    <div class="section-shell" id="adminCircleBox" style="display:none;">
       <div class="section-shell-head">
         <div class="section-shell-title">
-          <span>🗂 Ledger &amp; Signal Reset</span>
+          <span>👑 Active Circle Sessions (Max 5)</span>
+        </div>
+      </div>
+      <div id="activeMembersList"></div>
+    </div>
+
+    <div class="section-shell" id="personalResetBox" style="display:none;">
+      <div class="section-shell-head">
+        <div class="section-shell-title">
+          <span>🗂 Your Saved Data Controls</span>
         </div>
       </div>
       <div style="display:flex; gap:10px; flex-wrap:wrap;">
         <button type="button" class="btn btn-sm" onclick="clearTodaySignals()">Clear Today's Auto Signals</button>
-        <button type="button" class="btn btn-sm btn-bear" onclick="resetFullTerminal()">Reset All Stored Data</button>
       </div>
     </div>
 
@@ -101,89 +121,111 @@
 </div>
 
 <script>
+  let authMode = 'login';
+
+  function switchAuthTab(mode) {
+    authMode = mode;
+    const isLogin = mode === 'login';
+    document.getElementById('tabLoginBtn').className = 'btn btn-sm ' + (isLogin ? 'btn-primary' : '');
+    document.getElementById('tabSignupBtn').className = 'btn btn-sm ' + (!isLogin ? 'btn-primary' : '');
+    document.getElementById('authSubmitBtn').textContent = isLogin ? 'Login to Owner Mode' : 'Create Profile & Login';
+  }
+
   function renderProfileUI() {
-    const st = window.getState();
-    const lockTag = document.getElementById('profileLockTag');
+    const reg = window.CIRCLE_REGISTRY || { activeUids: [], members: {}, adminUid: '' };
+    const activeCount = (reg.activeUids || []).length;
+    const slotBadge = document.getElementById('profileSlotBadge');
+    if (slotBadge) {
+      slotBadge.textContent = `${activeCount} / 5 ACTIVE`;
+      slotBadge.className = 'tag ' + (activeCount >= 5 ? 'tag-bear' : 'tag-bull');
+    }
+
     const banner = document.getElementById('profileStatusBanner');
-    const setupBox = document.getElementById('firstTimeSetupBox');
-    const unlockBox = document.getElementById('guestUnlockBox');
-    const proBox = document.getElementById('ownerProBox');
+    const guestBox = document.getElementById('guestAuthBox');
+    const ownerBox = document.getElementById('loggedInOwnerBox');
+    const adminBox = document.getElementById('adminCircleBox');
+    const resetBox = document.getElementById('personalResetBox');
 
-    const hasOwnerPass = Boolean(st.savedOwnerPassword && st.savedOwnerPassword.trim());
-    const hasToken = Boolean(st.upstoxToken || st.savedUpstoxToken);
+    if (!window.CURRENT_USER) {
+      guestBox.style.display = 'block';
+      ownerBox.style.display = 'none';
+      adminBox.style.display = 'none';
+      resetBox.style.display = 'none';
 
-    setupBox.style.display = 'none';
-    unlockBox.style.display = 'none';
-    proBox.style.display = 'none';
+      if (activeCount >= 5) {
+        banner.innerHTML = '<span class="neg"><b>Session Locked (5 / 5 Active):</b> All 5 circle slots are currently signed in. Wait for a member to sign out.</span>';
+      } else {
+        banner.innerHTML = `<b>Guest Mode:</b> ${5 - activeCount} of 5 circle slots available. Sign in with your Name &amp; Password to load your saved profile and enter your Upstox daily token.`;
+      }
+      return;
+    }
 
-    if (!hasOwnerPass) {
-      setupBox.style.display = 'block';
-      lockTag.textContent = 'SETUP REQUIRED';
-      lockTag.className = 'tag tag-warn';
-    } else if (!st.isUnlocked) {
-      unlockBox.style.display = 'block';
-      lockTag.textContent = hasToken ? 'LOCKED (AUTO-SCAN ON)' : 'GUEST MODE';
-      lockTag.className = 'tag tag-warn';
-      banner.innerHTML = hasToken
-        ? 'Your <b>Upstox Daily Access Token</b> is saved and scanning in the background. Unlock Owner Mode to edit or paste a fresh daily token.'
-        : 'Enter your Owner Password to paste your Upstox Daily Access Token.';
+    guestBox.style.display = 'none';
+    ownerBox.style.display = 'block';
+    resetBox.style.display = 'block';
+
+    const st = window.getState();
+    document.getElementById('proUpstoxToken').value = st.upstoxToken || '';
+
+    const name = window.CURRENT_USER.displayName || 'Owner';
+    banner.innerHTML = window.LAST_FYERS_OK
+      ? `<span class="pos"><b>Owner Live (${name}):</b> Your saved profile is loaded and your personal Upstox live feed is active.</span>`
+      : `<b>Owner Live (${name}):</b> Your saved profile is loaded. Paste your personal <b>Upstox Daily Access Token</b> below to activate live data on this device.`;
+
+    if (reg.adminUid === window.CURRENT_USER.uid) {
+      adminBox.style.display = 'block';
+      const listEl = document.getElementById('activeMembersList');
+      listEl.innerHTML = (reg.activeUids || []).map((uid, idx) => {
+        const m = (reg.members || {})[uid] || {};
+        const isSelf = uid === window.CURRENT_USER.uid;
+        return `
+          <div class="member-row">
+            <div>
+              <b>#${idx + 1} ${m.name || 'Member'}</b> ${isSelf ? '<span class="tag tag-bull">YOU (ADMIN)</span>' : ''}
+            </div>
+            ${!isSelf ? `<button type="button" class="btn btn-sm btn-bear" onclick="window.adminRemoveMember('${uid}')">Free Slot</button>` : ''}
+          </div>
+        `;
+      }).join('');
     } else {
-      proBox.style.display = 'block';
-      lockTag.textContent = 'OWNER PRO LIVE';
-      lockTag.className = 'tag tag-bull';
-      document.getElementById('proUpstoxToken').value = st.upstoxToken || st.savedUpstoxToken || '';
-      banner.innerHTML = window.LAST_FYERS_OK
-        ? '<span class="pos"><b>Connected:</b> Upstox API v2 live quotes &amp; 5m intraday candles are active.</span>'
-        : 'Paste your <b>Upstox Daily Access Token</b> (valid for 1 trading day) and click <b>Save &amp; Test Upstox Live Feed</b>.';
+      adminBox.style.display = 'none';
     }
   }
 
-  async function saveFirstTimeOwner() {
-    const pass = document.getElementById('setupOwnerPass').value.trim();
-    const tok = window.cleanUpstoxToken(document.getElementById('setupUpstoxToken').value);
-    if (!pass || !tok) {
-      alert('Please enter both an Owner Password and your Upstox Daily Access Token.');
+  async function submitCircleAuth() {
+    const name = document.getElementById('authNameInput').value.trim();
+    const pass = document.getElementById('authPassInput').value;
+    const btn = document.getElementById('authSubmitBtn');
+
+    if (!name || !pass) {
+      alert('Please enter your Name and Password.');
       return;
     }
-    const st = window.getState();
-    st.savedOwnerPassword = pass;
-    st.upstoxToken = tok;
-    st.savedUpstoxToken = tok;
-    st.upstoxConnected = true;
-    st.isUnlocked = true;
-    window.saveState(st);
-    await testAndRefreshUpstox();
-    renderProfileUI();
-  }
 
-  function unlockOwnerMode() {
-    const entered = document.getElementById('unlockPassInput').value.trim();
-    const st = window.getState();
-    if (entered !== st.savedOwnerPassword) {
-      alert('Incorrect Owner Password.');
-      return;
+    btn.disabled = true;
+    const origText = btn.textContent;
+    btn.textContent = authMode === 'login' ? 'Signing In...' : 'Creating Profile...';
+
+    try {
+      if (authMode === 'login') {
+        await window.circleSignIn(name, pass);
+      } else {
+        await window.circleSignUp(name, pass);
+      }
+      document.getElementById('authPassInput').value = '';
+      renderProfileUI();
+    } catch (err) {
+      alert(err && err.message ? err.message : 'Authentication failed. Check Name/Password and ensure 5-user limit is not full.');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = origText;
     }
-    st.isUnlocked = true;
-    window.saveState(st);
-    renderProfileUI();
-  }
-
-  async function quickUpdateTokenPrompt() {
-    const tok = window.cleanUpstoxToken(prompt('Paste today\'s Upstox Daily Access Token:'));
-    if (!tok) return;
-    const st = window.getState();
-    st.upstoxToken = tok;
-    st.savedUpstoxToken = tok;
-    st.upstoxConnected = true;
-    window.saveState(st);
-    await testAndRefreshUpstox();
-    renderProfileUI();
   }
 
   async function saveAndConnectUpstox() {
     const tok = window.cleanUpstoxToken(document.getElementById('proUpstoxToken').value);
     if (!tok) {
-      alert('Please paste your Upstox Daily Access Token.');
+      alert('Please paste your personal Upstox Daily Access Token.');
       return;
     }
     const st = window.getState();
@@ -191,16 +233,10 @@
     st.savedUpstoxToken = tok;
     st.upstoxConnected = true;
     window.saveState(st);
-    await testAndRefreshUpstox();
-    renderProfileUI();
-  }
 
-  async function testAndRefreshUpstox() {
     const btn = document.getElementById('saveConnectBtn');
-    if (btn) {
-      btn.disabled = true;
-      btn.textContent = 'Testing Upstox...';
-    }
+    btn.disabled = true;
+    btn.textContent = 'Testing Upstox...';
     try {
       window.CATCHUP_DONE_DATE = '';
       const q = await window.fetchFyersLiveQuotes(['NIFTY', 'SENSEX', 'HDFCBANK', 'RELIANCE', 'HAL']);
@@ -209,38 +245,37 @@
         await window.runAutoOrbStrangerScanner();
         await window.runAutoIndexIctScanner();
       } else {
-        alert('Upstox API rejected the token or market feed returned empty. Verify that today\'s Upstox access token is active.');
+        alert('Upstox API rejected the token. Paste a valid today\'s Upstox daily access token.');
       }
     } finally {
-      if (btn) {
-        btn.disabled = false;
-        btn.textContent = 'Save & Test Upstox Live Feed';
-      }
+      btn.disabled = false;
+      btn.textContent = 'Save & Test Upstox Feed';
+      renderProfileUI();
     }
   }
 
-  function lockToGuestMode() {
-    const st = window.getState();
-    st.isUnlocked = false;
-    window.saveState(st);
-    renderProfileUI();
+  async function handleCircleSignOut() {
+    const btn = document.getElementById('signOutBtn');
+    btn.disabled = true;
+    btn.textContent = 'Signing Out...';
+    try {
+      await window.circleSignOut();
+      renderProfileUI();
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Sign Out (Free Session Slot)';
+    }
   }
 
   function clearTodaySignals() {
-    if (!confirm('Clear today\'s auto-triggered Stock & Index signals and re-scan?')) return;
+    if (!confirm('Clear today\'s auto-triggered Stock & Index signals?')) return;
     const st = window.getState();
     const todayStr = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date());
     st.signals = (st.signals || []).filter(s => s.date !== todayStr);
     st.indexSignals = (st.indexSignals || []).filter(s => s.date !== todayStr);
     window.CATCHUP_DONE_DATE = '';
     window.saveState(st);
-    renderProfileUI();
-  }
-
-  function resetFullTerminal() {
-    if (!confirm('Erase all saved tokens, signals, and ledger history on this browser?')) return;
-    localStorage.removeItem(window.STORAGE_KEY);
-    location.reload();
+    alert('Today\'s signals cleared.');
   }
 
   fetch('common.html')
@@ -261,15 +296,15 @@
       const script = doc.getElementById('commonScript');
       if (script) {
         const s = document.createElement('script');
+        s.type = 'module';
         s.textContent = script.textContent;
         document.body.appendChild(s);
       }
 
       document.querySelectorAll('[data-page="profile.html"]').forEach(el => el.classList.add('active'));
-      if (typeof window.applyGlobalChrome === 'function') window.applyGlobalChrome();
-
-      renderProfileUI();
+      window.addEventListener('circleAuthChanged', renderProfileUI);
       window.addEventListener('fyersQuotesUpdated', renderProfileUI);
+      setTimeout(renderProfileUI, 350);
     });
 </script>
 </body>
