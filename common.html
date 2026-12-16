@@ -1010,38 +1010,7 @@
   </nav>
 </div>
 
-<script id="commonScript" type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-  import {
-    getAuth,
-    createUserWithEmailAndPassword,
-    signInWithEmailAndPassword,
-    signOut,
-    onAuthStateChanged,
-    updateProfile
-  } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-  import {
-    getFirestore,
-    doc,
-    getDoc,
-    setDoc,
-    runTransaction
-  } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-
-  const firebaseConfig = {
-    apiKey: "AIzaSyAKVnIdRV4RhV9MhPu4d6GuJKn3KiSgiPQ",
-    authDomain: "project-879520559194913660.firebaseapp.com",
-    projectId: "project-879520559194913660",
-    storageBucket: "project-879520559194913660.firebasestorage.app",
-    messagingSenderId: "195474056997",
-    appId: "1:195474056997:web:c00f16aac64e9ea5965ccc",
-    measurementId: "G-030C46EDN7"
-  };
-
-  const fbApp = initializeApp(firebaseConfig);
-  const fbAuth = getAuth(fbApp);
-  const fbDb = getFirestore(fbApp);
-
+<script id="commonScript">
   window.MAX_CIRCLE_USERS = 5;
   window.CURRENT_USER = null;
   window.CIRCLE_REGISTRY = { activeUids: [], members: {}, adminUid: '' };
@@ -1053,6 +1022,44 @@
   window.LAST_FYERS_OK = false;
   window.CATCHUP_DONE_DATE = '';
   window.DYNAMIC_UPSTOX_KEYS = {};
+
+  let fbAuth = null;
+  let fbDb = null;
+
+  function loadScriptOnce(src) {
+    return new Promise((resolve, reject) => {
+      if (document.querySelector(`script[src="${src}"]`)) return resolve();
+      const s = document.createElement('script');
+      s.src = src;
+      s.onload = resolve;
+      s.onerror = reject;
+      document.head.appendChild(s);
+    });
+  }
+
+  async function ensureFirebaseReady() {
+    if (fbAuth && fbDb) return true;
+    await loadScriptOnce('https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js');
+    await loadScriptOnce('https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js');
+    await loadScriptOnce('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js');
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAKVnIdRV4RhV9MhPu4d6GuJKn3KiSgiPQ",
+      authDomain: "project-879520559194913660.firebaseapp.com",
+      projectId: "project-879520559194913660",
+      storageBucket: "project-879520559194913660.firebasestorage.app",
+      messagingSenderId: "195474056997",
+      appId: "1:195474056997:web:c00f16aac64e9ea5965ccc",
+      measurementId: "G-030C46EDN7"
+    };
+
+    if (!window.firebase.apps.length) {
+      window.firebase.initializeApp(firebaseConfig);
+    }
+    fbAuth = window.firebase.auth();
+    fbDb = window.firebase.firestore();
+    return true;
+  }
 
   window.UPSTOX_INSTRUMENT_MAP = {
     'NIFTY': 'NSE_INDEX|Nifty 50',
@@ -1254,13 +1261,12 @@
     localStorage.setItem(key, JSON.stringify(state));
     window.applyGlobalChrome();
 
-    // Sync profile & trading ledger (never the device-private Upstox token) to Firestore
-    if (window.CURRENT_USER && window.CURRENT_USER.uid) {
+    if (window.CURRENT_USER && window.CURRENT_USER.uid && fbDb) {
       if (cloudSyncTimer) clearTimeout(cloudSyncTimer);
       cloudSyncTimer = setTimeout(async () => {
         try {
           const uid = window.CURRENT_USER.uid;
-          await setDoc(doc(fbDb, 'users', uid), {
+          await fbDb.collection('users').doc(uid).set({
             displayName: state.displayName || window.CURRENT_USER.displayName || '',
             theme: state.theme || 'violet-obsidian',
             signals: state.signals || [],
@@ -1287,16 +1293,16 @@
     return window.hasAutonomousFeedCredentials();
   };
 
-  // --- FIREBASE CIRCLE AUTHENTICATION (STRICT 5-ACTIVE-USERS LOCK) ---
   function nameToCircleEmail(rawName) {
     const clean = String(rawName || '').trim().toLowerCase().replace(/[^a-z0-9._-]/g, '');
     return clean ? `${clean}@circle30009.app` : '';
   }
 
   window.refreshCircleRegistry = async function() {
+    await ensureFirebaseReady();
     try {
-      const snap = await getDoc(doc(fbDb, 'circle_meta', 'registry'));
-      if (snap.exists()) {
+      const snap = await fbDb.collection('circle_meta').doc('registry').get();
+      if (snap.exists) {
         const data = snap.data();
         window.CIRCLE_REGISTRY = {
           activeUids: Array.isArray(data.activeUids) ? data.activeUids : [],
@@ -1310,10 +1316,11 @@
   };
 
   async function claimCircleSlot(uid, displayName) {
-    const regRef = doc(fbDb, 'circle_meta', 'registry');
-    await runTransaction(fbDb, async (tx) => {
+    await ensureFirebaseReady();
+    const regRef = fbDb.collection('circle_meta').doc('registry');
+    await fbDb.runTransaction(async (tx) => {
       const snap = await tx.get(regRef);
-      const data = snap.exists() ? snap.data() : { activeUids: [], members: {}, adminUid: '' };
+      const data = snap.exists ? snap.data() : { activeUids: [], members: {}, adminUid: '' };
       const activeUids = Array.isArray(data.activeUids) ? [...data.activeUids] : [];
       const members = data.members && typeof data.members === 'object' ? { ...data.members } : {};
       const adminUid = data.adminUid || uid;
@@ -1337,11 +1344,12 @@
 
   async function releaseCircleSlot(uid) {
     if (!uid) return;
-    const regRef = doc(fbDb, 'circle_meta', 'registry');
+    await ensureFirebaseReady();
+    const regRef = fbDb.collection('circle_meta').doc('registry');
     try {
-      await runTransaction(fbDb, async (tx) => {
+      await fbDb.runTransaction(async (tx) => {
         const snap = await tx.get(regRef);
-        if (!snap.exists()) return;
+        if (!snap.exists) return;
         const data = snap.data();
         const activeUids = (data.activeUids || []).filter(id => id !== uid);
         const members = { ...(data.members || {}) };
@@ -1353,9 +1361,10 @@
   }
 
   async function loadUserCloudProfile(user) {
-    const snap = await getDoc(doc(fbDb, 'users', user.uid));
+    await ensureFirebaseReady();
+    const snap = await fbDb.collection('users').doc(user.uid).get();
     const localSt = window.getState();
-    if (snap.exists()) {
+    if (snap.exists) {
       const cloud = snap.data();
       const merged = {
         ...localSt,
@@ -1375,6 +1384,7 @@
   }
 
   window.circleSignUp = async function(memberName, password) {
+    await ensureFirebaseReady();
     const cleanName = String(memberName || '').trim();
     const email = nameToCircleEmail(cleanName);
     if (!cleanName || !email || String(password || '').length < 6) {
@@ -1386,13 +1396,13 @@
       throw new Error('Circle Full (5/5 Active): Maximum 5 people allowed in a session.');
     }
 
-    const cred = await createUserWithEmailAndPassword(fbAuth, email, password);
-    await updateProfile(cred.user, { displayName: cleanName });
+    const cred = await fbAuth.createUserWithEmailAndPassword(email, password);
+    await cred.user.updateProfile({ displayName: cleanName });
 
     try {
       await claimCircleSlot(cred.user.uid, cleanName);
     } catch (err) {
-      await signOut(fbAuth);
+      await fbAuth.signOut();
       throw new Error('Circle Full (5/5 Active): Maximum 5 people allowed in a session.');
     }
 
@@ -1405,19 +1415,20 @@
   };
 
   window.circleSignIn = async function(memberName, password) {
+    await ensureFirebaseReady();
     const cleanName = String(memberName || '').trim();
     const email = nameToCircleEmail(cleanName);
     if (!cleanName || !email || !password) {
       throw new Error('Enter your Name and Password.');
     }
 
-    const cred = await signInWithEmailAndPassword(fbAuth, email, password);
+    const cred = await fbAuth.signInWithEmailAndPassword(email, password);
     const displayName = cred.user.displayName || cleanName;
 
     try {
       await claimCircleSlot(cred.user.uid, displayName);
     } catch (err) {
-      await signOut(fbAuth);
+      await fbAuth.signOut();
       throw new Error('Circle Full (5/5 Active): 5 members are already logged in.');
     }
 
@@ -1426,16 +1437,20 @@
     window.CATCHUP_DONE_DATE = '';
     window.applyGlobalChrome();
     window.dispatchEvent(new CustomEvent('circleAuthChanged'));
+    if (window.hasAutonomousFeedCredentials()) {
+      await window.fetchFyersLiveQuotes();
+    }
     window.dispatchEvent(new CustomEvent('fyersQuotesUpdated', { detail: window.LIVE_QUOTES_CACHE }));
   };
 
   window.circleSignOut = async function() {
+    await ensureFirebaseReady();
     const uid = window.CURRENT_USER ? window.CURRENT_USER.uid : '';
     await releaseCircleSlot(uid);
     window.CURRENT_USER = null;
     window.LIVE_QUOTES_CACHE = {};
     window.LAST_FYERS_OK = false;
-    await signOut(fbAuth);
+    await fbAuth.signOut();
     window.applyGlobalChrome();
     window.dispatchEvent(new CustomEvent('circleAuthChanged'));
     window.dispatchEvent(new CustomEvent('guestMarketTick'));
@@ -1448,26 +1463,31 @@
     window.dispatchEvent(new CustomEvent('circleAuthChanged'));
   };
 
-  onAuthStateChanged(fbAuth, async (user) => {
-    await window.refreshCircleRegistry();
-    if (user) {
-      try {
-        await claimCircleSlot(user.uid, user.displayName || 'Member');
-        window.CURRENT_USER = { uid: user.uid, displayName: user.displayName || 'Member' };
-        await loadUserCloudProfile(user);
-      } catch (e) {
+  async function initCircleAuthListener() {
+    await ensureFirebaseReady();
+    fbAuth.onAuthStateChanged(async (user) => {
+      await window.refreshCircleRegistry();
+      if (user) {
+        try {
+          await claimCircleSlot(user.uid, user.displayName || 'Member');
+          window.CURRENT_USER = { uid: user.uid, displayName: user.displayName || 'Member' };
+          await loadUserCloudProfile(user);
+        } catch (e) {
+          window.CURRENT_USER = null;
+          await fbAuth.signOut();
+        }
+      } else {
         window.CURRENT_USER = null;
-        await signOut(fbAuth);
       }
-    } else {
-      window.CURRENT_USER = null;
-    }
-    window.applyGlobalChrome();
-    window.dispatchEvent(new CustomEvent('circleAuthChanged'));
-    window.dispatchEvent(new CustomEvent('fyersQuotesUpdated', { detail: window.LIVE_QUOTES_CACHE }));
-  });
+      window.applyGlobalChrome();
+      window.dispatchEvent(new CustomEvent('circleAuthChanged'));
+      if (window.hasAutonomousFeedCredentials()) {
+        await window.fetchFyersLiveQuotes();
+      }
+      window.dispatchEvent(new CustomEvent('fyersQuotesUpdated', { detail: window.LIVE_QUOTES_CACHE }));
+    });
+  }
 
-  // --- UPSTOX LIVE FEED & SCANNERS ---
   window.registerTerminalPWA = function() {
     if (!document.querySelector('link[rel="manifest"]')) {
       const m = document.createElement('link');
@@ -2204,6 +2224,8 @@
     if (pop) pop.classList.remove('open');
   });
 
+  window.applyGlobalChrome();
+  initCircleAuthListener();
   window.startLiveMarketEngine();
 </script>
 </body>
