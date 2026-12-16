@@ -882,9 +882,9 @@
           <span class="dot"></span> GUEST MODE
         </span>
         <span id="globalFyersBadge" class="pill-badge pill-fyers-off">
-          <span class="dot"></span> FYERS: Simulated
+          <span class="dot"></span> UPSTOX: Simulated
         </span>
-        <span class="micro-bar-tagline">Base: ₹30,000 • Auto-Scan From 9:30 AM (1 Lot)</span>
+        <span class="micro-bar-tagline">Base: ₹30,000 • Upstox Live Feed (9:30 AM Auto-Scan)</span>
       </div>
 
       <div class="status-cluster">
@@ -914,7 +914,7 @@
             <span class="brand-mark">A+</span>
             <div>
               <div style="font-weight:800; font-size:15.5px; letter-spacing:0.4px;">SNIPER A+</div>
-              <div style="font-size:11px; color:var(--text-secondary);">ORB + ICT Institutional Suite</div>
+              <div style="font-size:11px; color:var(--text-secondary);">ORB + ICT Upstox Suite</div>
             </div>
           </a>
 
@@ -1012,36 +1012,37 @@
 
 <script id="commonScript">
   window.STORAGE_KEY = 'sniper_terminal_v4';
-  window.DEFAULT_WORKER_URL = 'https://stranger-fyers.hrithikrainask0048.workers.dev';
+  window.DEFAULT_WORKER_URL = '';
   window.STARTING_CAPITAL = 30000;
   window.LIVE_QUOTES_CACHE = {};
   window.LIVE_FEED_TIMER = null;
   window.LAST_FYERS_OK = false;
   window.CATCHUP_DONE_DATE = '';
+  window.DYNAMIC_UPSTOX_KEYS = {};
 
-  window.FYERS_SYMBOL_MAP = {
-    'NIFTY': 'NSE:NIFTY50-INDEX',
-    'NIFTY 50': 'NSE:NIFTY50-INDEX',
-    'BANKNIFTY': 'NSE:NIFTYBANK-INDEX',
-    'BANK NIFTY': 'NSE:NIFTYBANK-INDEX',
-    'SENSEX': 'BSE:SENSEX-INDEX',
-    'FINNIFTY': 'NSE:FINNIFTY-INDEX',
-    'INDIAVIX': 'NSE:INDIAVIX-INDEX',
-    'HDFCBANK': 'NSE:HDFCBANK-EQ',
-    'ICICIBANK': 'NSE:ICICIBANK-EQ',
-    'SBIN': 'NSE:SBIN-EQ',
-    'AXISBANK': 'NSE:AXISBANK-EQ',
-    'KOTAKBANK': 'NSE:KOTAKBANK-EQ',
-    'M&M': 'NSE:M&M-EQ',
-    'TATAMOTORS': 'NSE:TATAMOTORS-EQ',
-    'MARUTI': 'NSE:MARUTI-EQ',
-    'BAJAJ-AUTO': 'NSE:BAJAJ-AUTO-EQ',
-    'BEL': 'NSE:BEL-EQ',
-    'HAL': 'NSE:HAL-EQ',
-    'LT': 'NSE:LT-EQ',
-    'TCS': 'NSE:TCS-EQ',
-    'INFY': 'NSE:INFY-EQ',
-    'RELIANCE': 'NSE:RELIANCE-EQ'
+  window.UPSTOX_INSTRUMENT_MAP = {
+    'NIFTY': 'NSE_INDEX|Nifty 50',
+    'NIFTY 50': 'NSE_INDEX|Nifty 50',
+    'BANKNIFTY': 'NSE_INDEX|Nifty Bank',
+    'BANK NIFTY': 'NSE_INDEX|Nifty Bank',
+    'SENSEX': 'BSE_INDEX|SENSEX',
+    'FINNIFTY': 'NSE_INDEX|Nifty Fin Service',
+    'INDIAVIX': 'NSE_INDEX|India VIX',
+    'HDFCBANK': 'NSE_EQ|INE040A01034',
+    'ICICIBANK': 'NSE_EQ|INE090A01021',
+    'SBIN': 'NSE_EQ|INE062A01020',
+    'AXISBANK': 'NSE_EQ|INE238A01034',
+    'KOTAKBANK': 'NSE_EQ|INE237A01028',
+    'RELIANCE': 'NSE_EQ|INE002A01018',
+    'INFY': 'NSE_EQ|INE009A01021',
+    'TCS': 'NSE_EQ|INE467B01029',
+    'M&M': 'NSE_EQ|INE101A01026',
+    'TATAMOTORS': 'NSE_EQ|INE155A01022',
+    'BEL': 'NSE_EQ|INE263A01024',
+    'HAL': 'NSE_EQ|INE066F01012',
+    'LT': 'NSE_EQ|INE018A01030',
+    'MARUTI': 'NSE_EQ|INE585B01010',
+    'BAJAJ-AUTO': 'NSE_EQ|INE917I01010'
   };
 
   window.ORB_UNIVERSE = [
@@ -1059,17 +1060,53 @@
     { sym: 'HAL',        lot: 150,  rr: 2.5 }
   ];
 
+  window.toBareSymbol = function(rawSym) {
+    if (!rawSym) return '';
+    return String(rawSym).trim().toUpperCase().replace(/^NSE:|^BSE:/, '').replace(/-EQ$|-INDEX$/, '');
+  };
+
   window.toFyersSymbol = function(rawSym) {
     if (!rawSym) return '';
     const clean = String(rawSym).trim().toUpperCase();
     if (clean.includes(':')) return clean;
-    if (window.FYERS_SYMBOL_MAP[clean]) return window.FYERS_SYMBOL_MAP[clean];
+    if (clean === 'NIFTY' || clean === 'NIFTY 50') return 'NSE:NIFTY50-INDEX';
+    if (clean === 'BANKNIFTY' || clean === 'BANK NIFTY') return 'NSE:NIFTYBANK-INDEX';
+    if (clean === 'SENSEX') return 'BSE:SENSEX-INDEX';
     return `NSE:${clean}-EQ`;
   };
 
-  window.toBareSymbol = function(rawSym) {
-    if (!rawSym) return '';
-    return String(rawSym).trim().toUpperCase().replace(/^NSE:|^BSE:/, '').replace(/-EQ$|-INDEX$/, '');
+  window.toUpstoxInstrumentKey = function(rawSym) {
+    const bare = window.toBareSymbol(rawSym);
+    if (!bare) return '';
+    if (bare.includes('|')) return bare;
+    return window.UPSTOX_INSTRUMENT_MAP[bare] || window.DYNAMIC_UPSTOX_KEYS[bare] || '';
+  };
+
+  window.resolveUpstoxInstrumentKey = async function(rawSym, token) {
+    const existing = window.toUpstoxInstrumentKey(rawSym);
+    if (existing) return existing;
+    const bare = window.toBareSymbol(rawSym);
+    if (!bare || !token) return '';
+    try {
+      const url = `https://api.upstox.com/v2/instruments/search?query=${encodeURIComponent(bare)}&exchanges=NSE&segments=EQ&records=5`;
+      const res = await fetch(url, {
+        method: 'GET',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Accept': 'application/json'
+        }
+      });
+      if (res.ok) {
+        const j = await res.json();
+        const items = Array.isArray(j.data) ? j.data : [];
+        const match = items.find(x => String(x.trading_symbol || '').toUpperCase() === bare && x.segment === 'NSE_EQ') || items[0];
+        if (match && match.instrument_key) {
+          window.DYNAMIC_UPSTOX_KEYS[bare] = match.instrument_key;
+          return match.instrument_key;
+        }
+      }
+    } catch (e) {}
+    return '';
   };
 
   window.calcOneOtmStrike = function(ltp, side = 'CE', sym = '') {
@@ -1109,13 +1146,14 @@
     theme: 'violet-obsidian',
     isUnlocked: false,
     fyersConnected: false,
+    upstoxConnected: false,
     savedOwnerPassword: '',
-    savedWorkerUrl: window.DEFAULT_WORKER_URL,
-    savedWorkerPassword: '',
+    savedUpstoxToken: '',
+    upstoxToken: '',
     savedFyersToken: '',
-    workerUrl: window.DEFAULT_WORKER_URL,
-    workerPassword: '',
     fyersToken: '',
+    workerUrl: '',
+    workerPassword: '',
     customBgUrl: '',
     signals: [],
     indexSignals: [],
@@ -1147,11 +1185,8 @@
     }
   };
 
-  window.fixLegacyWorkerUrl = function(url) {
-    if (!url || url === 'https://stranger-fyers.workers.dev') {
-      return window.DEFAULT_WORKER_URL;
-    }
-    return url;
+  window.cleanUpstoxToken = function(raw) {
+    return String(raw || '').trim().replace(/^Bearer\s+/i, '');
   };
 
   window.getState = function() {
@@ -1160,18 +1195,8 @@
       const base = JSON.parse(JSON.stringify(window.DEFAULT_STATE));
       const parsed = raw ? { ...base, ...JSON.parse(raw) } : base;
 
-      const stUrl = localStorage.getItem('stranger-fy-url') || '';
-      const stKey = localStorage.getItem('stranger-fy-key') || '';
-      const stApp = localStorage.getItem('stranger-fy-app') || '';
-      const stTok = localStorage.getItem('stranger-fy-tok') || '';
-
-      parsed.workerUrl = window.fixLegacyWorkerUrl(parsed.workerUrl || stUrl);
-      parsed.savedWorkerUrl = window.fixLegacyWorkerUrl(parsed.savedWorkerUrl || stUrl);
-      if (!parsed.workerPassword && stKey) parsed.workerPassword = stKey;
-      if (!parsed.savedWorkerPassword && stKey) parsed.savedWorkerPassword = stKey;
-      if (!parsed.fyersToken && stApp && stTok) parsed.fyersToken = `${stApp}:${stTok}`;
-      if (!parsed.savedFyersToken && stApp && stTok) parsed.savedFyersToken = `${stApp}:${stTok}`;
-
+      parsed.upstoxToken = window.cleanUpstoxToken(parsed.upstoxToken || parsed.savedUpstoxToken || '');
+      parsed.savedUpstoxToken = window.cleanUpstoxToken(parsed.savedUpstoxToken || parsed.upstoxToken || '');
       parsed.signals = Array.isArray(parsed.signals) ? parsed.signals : [];
       parsed.indexSignals = Array.isArray(parsed.indexSignals) ? parsed.indexSignals : [];
       parsed.manualDailyAdjustments = Array.isArray(parsed.manualDailyAdjustments) ? parsed.manualDailyAdjustments : [];
@@ -1183,187 +1208,131 @@
   };
 
   window.saveState = function(state) {
-    state.workerUrl = window.fixLegacyWorkerUrl(state.workerUrl);
-    if (state.workerUrl) state.savedWorkerUrl = state.workerUrl;
-    if (state.workerPassword) state.savedWorkerPassword = state.workerPassword;
-    if (state.fyersToken) state.savedFyersToken = state.fyersToken;
+    if (state.upstoxToken !== undefined) {
+      state.upstoxToken = window.cleanUpstoxToken(state.upstoxToken);
+    }
+    if (state.upstoxToken) {
+      state.savedUpstoxToken = state.upstoxToken;
+    }
     localStorage.setItem(window.STORAGE_KEY, JSON.stringify(state));
     window.applyGlobalChrome();
   };
 
-  // Autonomous feed active whenever credentials exist — even before Owner Mode is unlocked!
-  window.hasAutonomousFeedCredentials = function() {
+  window.getActiveUpstoxToken = function() {
     const st = window.getState();
-    const hasWorker = Boolean(st.workerUrl && (st.workerPassword || st.savedWorkerPassword));
-    const hasToken = Boolean(st.fyersToken || st.savedFyersToken);
-    return hasWorker || hasToken;
+    return window.cleanUpstoxToken(st.upstoxToken || st.savedUpstoxToken || '');
+  };
+
+  window.hasAutonomousFeedCredentials = function() {
+    return Boolean(window.getActiveUpstoxToken());
   };
 
   window.isFyersLiveActive = function() {
     return window.hasAutonomousFeedCredentials();
   };
 
-  window.ingestFyersPayload = function(json) {
-    if (!json) return 0;
+  window.ingestUpstoxPayload = function(json, requestedPairs) {
+    if (!json || json.status !== 'success' || !json.data || typeof json.data !== 'object') return 0;
     let count = 0;
 
-    if (json.ok && json.q && typeof json.q === 'object') {
-      Object.entries(json.q).forEach(([sym, v]) => {
-        if (!v || !(Number(v.c) > 0)) return;
-        const ltp = Number(v.c);
-        const prevClose = Number(v.pc) > 0 ? Number(v.pc) : (Number(v.o) > 0 ? Number(v.o) : ltp);
-        const ch = ltp - prevClose;
-        const chp = prevClose > 0 ? ((ch / prevClose) * 100) : 0;
-        const shortKey = window.toBareSymbol(sym);
-        const fullKey = window.toFyersSymbol(shortKey);
-        const entry = {
-          symbol: fullKey,
-          shortKey,
-          ltp,
-          high: Number(v.h || ltp),
-          low: Number(v.l || ltp),
-          open: Number(v.o || ltp),
-          vwap: Number(v.vwap || 0),
-          ch,
-          chp,
-          ts: Date.now()
-        };
-        window.LIVE_QUOTES_CACHE[fullKey] = entry;
-        window.LIVE_QUOTES_CACHE[shortKey] = entry;
-        count++;
+    const tokenToBare = {};
+    Object.entries(window.UPSTOX_INSTRUMENT_MAP).forEach(([bare, ikey]) => {
+      if (!tokenToBare[ikey]) tokenToBare[ikey] = bare;
+    });
+    Object.entries(window.DYNAMIC_UPSTOX_KEYS).forEach(([bare, ikey]) => {
+      tokenToBare[ikey] = bare;
+    });
+    if (Array.isArray(requestedPairs)) {
+      requestedPairs.forEach(p => {
+        if (p.ikey && p.bare) tokenToBare[p.ikey] = p.bare;
       });
-      if (count > 0) return count;
     }
 
-    const rows = json.d || json.data || (Array.isArray(json) ? json : null);
-    if (Array.isArray(rows)) {
-      rows.forEach(item => {
-        const sym = item.n || item.symbol;
-        const v = item.v || item;
-        const rawPrice = v.lp !== undefined ? v.lp : (v.ltp !== undefined ? v.ltp : v.last_price);
-        if (sym && rawPrice !== undefined && Number(rawPrice) > 0) {
-          const ltp = Number(rawPrice);
-          const ch = Number(v.ch !== undefined ? v.ch : (v.change || 0));
-          const chp = Number(v.chp !== undefined ? v.chp : (v.change_pct || v.pChange || 0));
-          const shortKey = window.toBareSymbol(sym);
-          const fullKey = window.toFyersSymbol(shortKey);
-          const entry = {
-            symbol: fullKey,
-            shortKey,
-            ltp,
-            high: Number(v.high_price || ltp),
-            low: Number(v.low_price || ltp),
-            open: Number(v.open_price || ltp),
-            vwap: Number(v.atp || 0),
-            ch,
-            chp,
-            ts: Date.now()
-          };
-          window.LIVE_QUOTES_CACHE[fullKey] = entry;
-          window.LIVE_QUOTES_CACHE[shortKey] = entry;
-          if (shortKey === 'NIFTY50') {
-            window.LIVE_QUOTES_CACHE['NIFTY'] = entry;
-            window.LIVE_QUOTES_CACHE['NIFTY 50'] = entry;
-          }
-          if (shortKey === 'NIFTYBANK') {
-            window.LIVE_QUOTES_CACHE['BANKNIFTY'] = entry;
-          }
-          count++;
-        }
-      });
-    }
+    Object.entries(json.data).forEach(([respKey, v]) => {
+      if (!v || !(Number(v.last_price) > 0)) return;
+      const ikey = String(v.instrument_token || respKey.replace(':', '|'));
+      const symbolPart = respKey.includes(':') ? respKey.split(':')[1].toUpperCase() : '';
+      const bare = tokenToBare[ikey] || window.toBareSymbol(symbolPart);
+      if (!bare) return;
+
+      const ltp = Number(v.last_price);
+      const ohlc = v.ohlc || {};
+      const prevClose = Number(ohlc.close) > 0 ? Number(ohlc.close) : (Number(ohlc.open) > 0 ? Number(ohlc.open) : ltp);
+      const ch = Number.isFinite(Number(v.net_change)) && Number(v.net_change) !== 0
+        ? Number(v.net_change)
+        : (ltp - prevClose);
+      const chp = prevClose > 0 ? ((ch / prevClose) * 100) : 0;
+
+      const fullKey = window.toFyersSymbol(bare);
+      const entry = {
+        symbol: fullKey,
+        shortKey: bare,
+        instrumentKey: ikey,
+        ltp,
+        high: Number(ohlc.high || ltp),
+        low: Number(ohlc.low || ltp),
+        open: Number(ohlc.open || ltp),
+        vwap: Number(v.average_price || 0),
+        ch,
+        chp,
+        ts: Date.now()
+      };
+
+      window.LIVE_QUOTES_CACHE[fullKey] = entry;
+      window.LIVE_QUOTES_CACHE[bare] = entry;
+      if (bare === 'NIFTY' || bare === 'NIFTY 50') {
+        window.LIVE_QUOTES_CACHE['NSE:NIFTY50-INDEX'] = entry;
+        window.LIVE_QUOTES_CACHE['NIFTY'] = entry;
+        window.LIVE_QUOTES_CACHE['NIFTY 50'] = entry;
+      }
+      if (bare === 'BANKNIFTY' || bare === 'NIFTY BANK') {
+        window.LIVE_QUOTES_CACHE['NSE:NIFTYBANK-INDEX'] = entry;
+        window.LIVE_QUOTES_CACHE['BANKNIFTY'] = entry;
+      }
+      if (bare === 'SENSEX') {
+        window.LIVE_QUOTES_CACHE['BSE:SENSEX-INDEX'] = entry;
+        window.LIVE_QUOTES_CACHE['SENSEX'] = entry;
+      }
+      count++;
+    });
 
     return count;
   };
 
   window.fetchFyersLiveQuotes = async function(symbolList) {
-    const st = window.getState();
-    if (!window.hasAutonomousFeedCredentials()) return null;
+    const token = window.getActiveUpstoxToken();
+    if (!token) return null;
 
     const baseList = symbolList && symbolList.length
       ? symbolList
-      : Object.keys(window.FYERS_SYMBOL_MAP);
+      : Object.keys(window.UPSTOX_INSTRUMENT_MAP);
 
     const bareSyms = [...new Set(baseList.map(window.toBareSymbol).filter(Boolean))];
     if (!bareSyms.length) return null;
 
-    const workerBase = window.fixLegacyWorkerUrl(st.workerUrl).trim().replace(/\/+$/, '');
-    const ownerKey = (st.workerPassword || st.savedWorkerPassword || '').trim();
-    const fyersToken = (st.fyersToken || st.savedFyersToken || '').trim();
+    const pairs = [];
+    for (const bare of bareSyms) {
+      const ikey = await window.resolveUpstoxInstrumentKey(bare, token);
+      if (ikey) pairs.push({ bare, ikey });
+    }
+
+    const uniqueIkeys = [...new Set(pairs.map(p => p.ikey))];
+    if (!uniqueIkeys.length) return null;
+
     let gotAny = false;
-
-    if (workerBase && ownerKey) {
-      try {
-        const url = `${workerBase}/q?s=${encodeURIComponent(bareSyms.join(','))}`;
-        const res = await fetch(url, {
-          method: 'GET',
-          headers: { 'x-owner-key': ownerKey },
-          cache: 'no-store'
-        });
-        if (res.ok) {
-          const json = await res.json();
-          if (window.ingestFyersPayload(json) > 0) gotAny = true;
-        }
-      } catch (err) {}
-    }
-
-    if (fyersToken) {
-      try {
-        const fyersList = [...new Set([...bareSyms.map(window.toFyersSymbol), 'NSE:NIFTY50-INDEX', 'NSE:NIFTYBANK-INDEX', 'BSE:SENSEX-INDEX'])].join(',');
-        const res = await fetch(`https://api-t1.fyers.in/data/quotes?symbols=${encodeURIComponent(fyersList)}`, {
-          method: 'GET',
-          headers: { 'Authorization': fyersToken }
-        });
-        if (res.ok) {
-          const json = await res.json();
-          if (window.ingestFyersPayload(json) > 0) gotAny = true;
-        }
-      } catch (e) {}
-    }
-
     try {
-      const tvRes = await fetch('https://scanner.tradingview.com/india/scan', {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
-        body: JSON.stringify({
-          symbols: { tickers: ['NSE:NIFTY', 'NSE:BANKNIFTY', 'BSE:SENSEX', 'NSE:NIFTYBEES', 'NSE:BANKBEES'] },
-          columns: ['close', 'change', 'change_abs', 'high', 'low']
-        })
+      const url = `https://api.upstox.com/v2/market-quote/quotes?instrument_key=${encodeURIComponent(uniqueIkeys.join(','))}`;
+      const res = await fetch(url, {
+        method: 'GET',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Accept': 'application/json'
+        },
+        cache: 'no-store'
       });
-      if (tvRes.ok) {
-        const tvJson = await tvRes.json();
-        if (tvJson && Array.isArray(tvJson.data)) {
-          tvJson.data.forEach(row => {
-            if (!row || !row.d || !(Number(row.d[0]) > 0)) return;
-            const shortKey = window.toBareSymbol(row.s);
-            const fullKey = window.toFyersSymbol(shortKey);
-            const existing = window.LIVE_QUOTES_CACHE[shortKey];
-            if (existing && (Date.now() - existing.ts < 3000) && existing.symbol.includes('INDEX')) return;
-            const entry = {
-              symbol: fullKey,
-              shortKey,
-              ltp: Number(row.d[0]),
-              chp: Number(row.d[1] || 0),
-              ch: Number(row.d[2] || 0),
-              high: Number(row.d[3] || row.d[0]),
-              low: Number(row.d[4] || row.d[0]),
-              ts: Date.now()
-            };
-            window.LIVE_QUOTES_CACHE[fullKey] = entry;
-            window.LIVE_QUOTES_CACHE[shortKey] = entry;
-            if (shortKey === 'NIFTY') {
-              window.LIVE_QUOTES_CACHE['NSE:NIFTY50-INDEX'] = entry;
-              window.LIVE_QUOTES_CACHE['NIFTY 50'] = entry;
-            }
-            if (shortKey === 'BANKNIFTY') {
-              window.LIVE_QUOTES_CACHE['NSE:NIFTYBANK-INDEX'] = entry;
-            }
-            if (shortKey === 'SENSEX') {
-              window.LIVE_QUOTES_CACHE['BSE:SENSEX-INDEX'] = entry;
-            }
-            gotAny = true;
-          });
-        }
+      if (res.ok) {
+        const json = await res.json();
+        if (window.ingestUpstoxPayload(json, pairs) > 0) gotAny = true;
       }
     } catch (e) {}
 
@@ -1423,14 +1392,13 @@
     };
   };
 
-  // INTRADAY 5-MIN HISTORICAL CATCH-UP (Reconstructs entries from 9:30 AM IST if site was opened later)
   window.catchUpIntradaySignals = async function() {
-    const st = window.getState();
-    const fyersToken = (st.fyersToken || st.savedFyersToken || '').trim();
+    const token = window.getActiveUpstoxToken();
     const clk = window.getIstClockInfo();
-    if (!fyersToken || !clk.isMarketOpen || clk.mins < 575) return;
+    if (!token || !clk.isMarketOpen || clk.mins < 575) return;
     if (window.CATCHUP_DONE_DATE === clk.dateStr) return;
 
+    const st = window.getState();
     const todayStockSigs = (st.signals || []).filter(s => s.date === clk.dateStr);
     const todayIdxSigs = (st.indexSignals || []).filter(s => s.date === clk.dateStr);
     if (todayStockSigs.length > 0 && todayIdxSigs.length > 0) {
@@ -1438,13 +1406,36 @@
       return;
     }
 
-    const fetch5mCandles = async (fyersSym) => {
+    const fetchUpstox5mCandles = async (ikey) => {
       try {
-        const url = `https://api-t1.fyers.in/data/history?symbol=${encodeURIComponent(fyersSym)}&resolution=5&date_format=1&range_from=${clk.dateStr}&range_to=${clk.dateStr}&cont_flag=1`;
-        const res = await fetch(url, { headers: { 'Authorization': fyersToken } });
+        const url = `https://api.upstox.com/v2/historical-candle/intraday/${encodeURIComponent(ikey)}/1minute`;
+        const res = await fetch(url, {
+          method: 'GET',
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'Accept': 'application/json'
+          }
+        });
         if (!res.ok) return [];
         const j = await res.json();
-        return Array.isArray(j.candles) ? j.candles : [];
+        const raw1m = j && j.data && Array.isArray(j.data.candles) ? j.data.candles.slice().reverse() : [];
+        if (!raw1m.length) return [];
+
+        const buckets = {};
+        for (const c of raw1m) {
+          const dt = new Date(c[0]);
+          const epochSec = Math.floor(dt.getTime() / 1000);
+          const b5 = Math.floor(epochSec / 300) * 300;
+          if (!buckets[b5]) {
+            buckets[b5] = [b5, Number(c[1]), Number(c[2]), Number(c[3]), Number(c[4]), Number(c[5] || 0)];
+          } else {
+            buckets[b5][2] = Math.max(buckets[b5][2], Number(c[2]));
+            buckets[b5][3] = Math.min(buckets[b5][3], Number(c[3]));
+            buckets[b5][4] = Number(c[4]);
+            buckets[b5][5] += Number(c[5] || 0);
+          }
+        }
+        return Object.values(buckets).sort((a, b) => a[0] - b[0]);
       } catch (e) {
         return [];
       }
@@ -1461,15 +1452,15 @@
 
     let changed = false;
 
-    // A. Catch up 15m ORB + 5m Close Breakout for F&O Stocks (from 9:30 AM candle onward)
     if (todayStockSigs.length === 0) {
       const usedSyms = new Set();
       let addedCount = 0;
 
       for (const item of window.ORB_UNIVERSE) {
         if (addedCount >= 3) break;
-        const candles = await fetch5mCandles(window.toFyersSymbol(item.sym));
-        // First 3 candles (0, 1, 2) = 9:15, 9:20, 9:25 -> 15-minute Opening Range (9:15 - 9:30)
+        const ikey = window.toUpstoxInstrumentKey(item.sym);
+        if (!ikey) continue;
+        const candles = await fetchUpstox5mCandles(ikey);
         if (candles.length < 4) continue;
 
         const orbCandles = candles.slice(0, 3);
@@ -1498,7 +1489,6 @@
             const tp = breakCe ? Math.round((entry + tpDist) * 20) / 20 : Math.round((entry - tpDist) * 20) / 20;
             const strike = window.calcOneOtmStrike(entry, side, item.sym);
 
-            // Simulate subsequent candles up to now to see if TP or SL already hit
             let status = 'OPEN';
             let exitPrice = null;
             let exitTime = '—';
@@ -1545,10 +1535,10 @@
       }
     }
 
-    // B. Catch up 5m ICT Stranger for Scheduled Index (Max 2 entries/day)
     if (todayIdxSigs.length === 0) {
       const sched = window.getScheduledIndexInfo();
-      const idxCandles = await fetch5mCandles(window.toFyersSymbol(sched.sym));
+      const idxKey = window.toUpstoxInstrumentKey(sched.sym);
+      const idxCandles = idxKey ? await fetchUpstox5mCandles(idxKey) : [];
       if (idxCandles.length >= 4) {
         let addedIdx = 0;
         let runHigh = Number(idxCandles[0][2]);
@@ -1568,9 +1558,7 @@
           if (cMins < 570 || cMins >= 870) continue;
 
           const eqMid = (prevHigh + prevLow) / 2;
-          // Sweep below prevLow in Discount Zone (< EQ) + bullish displacement close -> CE
           const sweepCe = Number(l) < prevLow && Number(c) > prevLow && Number(c) <= eqMid && Number(c) > Number(o);
-          // Sweep above prevHigh in Premium Zone (> EQ) + bearish displacement close -> PE
           const sweepPe = Number(h) > prevHigh && Number(c) < prevHigh && Number(c) >= eqMid && Number(c) < Number(o);
 
           if (sweepCe || sweepPe) {
@@ -1619,7 +1607,7 @@
 
             addedIdx++;
             changed = true;
-            i += 3; // cooldown 15m before checking next index entry
+            i += 3;
           }
         }
       }
@@ -1632,7 +1620,6 @@
     }
   };
 
-  // 1. LIVE STOCKS F&O AUTO-SCANNER: ORB STRANGER (Runs automatically from 9:30 AM)
   window.runAutoOrbStrangerScanner = async function() {
     if (!window.hasAutonomousFeedCredentials()) return;
     const clk = window.getIstClockInfo();
@@ -1774,7 +1761,6 @@
     }
   };
 
-  // 2. LIVE INDICES AUTO-SCANNER: 5m ICT STRANGER (Runs automatically from 9:30 AM)
   window.runAutoIndexIctScanner = async function() {
     if (!window.hasAutonomousFeedCredentials()) return;
     const clk = window.getIstClockInfo();
@@ -1945,13 +1931,13 @@
     if (fyersBadge) {
       if (window.hasAutonomousFeedCredentials() && window.LAST_FYERS_OK) {
         fyersBadge.className = 'pill-badge pill-fyers-on';
-        fyersBadge.innerHTML = '<span class="dot pulse"></span> FYERS: Live Feed OK';
+        fyersBadge.innerHTML = '<span class="dot pulse"></span> UPSTOX: Live Feed OK';
       } else if (window.hasAutonomousFeedCredentials()) {
         fyersBadge.className = 'pill-badge pill-guest';
-        fyersBadge.innerHTML = '<span class="dot"></span> FYERS: Connecting...';
+        fyersBadge.innerHTML = '<span class="dot"></span> UPSTOX: Check Daily Token';
       } else {
         fyersBadge.className = 'pill-badge pill-fyers-off';
-        fyersBadge.innerHTML = '<span class="dot"></span> FYERS: Simulated';
+        fyersBadge.innerHTML = '<span class="dot"></span> UPSTOX: Simulated';
       }
     }
   };
