@@ -1,351 +1,322 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="violet-obsidian">
+<html lang="en">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-<title>Profile — SNIPER A+ Institutional Terminal</title>
-<style>
-  body { background: #090612; color: #f8fafc; margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif; }
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Profile — Upstox Daily Token &amp; Owner Gate</title>
+  <style>
+    .profile-stack {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 16px;
+      max-width: 780px;
+    }
+    .field-group {
+      margin-bottom: 12px;
+    }
+    .field-group label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 5px;
+    }
+    .status-banner {
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-elevated);
+      font-size: 12.5px;
+      margin-bottom: 14px;
+    }
+    .theme-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+    @media (max-width: 640px) {
+      .theme-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .theme-swatch-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 11px;
+      border-radius: 11px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-color);
+      color: var(--text-primary);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: left;
+    }
+    .theme-swatch-btn.active {
+      border-color: var(--border-glow);
+      background: var(--accent-soft);
+    }
+  </style>
 </head>
 <body>
-<div id="pageContent" style="display:none;">
 
-  <section class="section-shell">
-    <div class="section-shell-head">
-      <div class="section-shell-title">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-        </svg>
-        <span>Profile &amp; FYERS Gateway</span>
+<div id="pageContent">
+  <div class="profile-stack">
+
+    <div class="section-shell">
+      <div class="section-shell-head">
+        <div class="section-shell-title">
+          <span>🔐 Upstox Daily Access Token &amp; Owner Gate</span>
+        </div>
+        <span class="tag tag-warn" id="profileLockTag">GUEST MODE</span>
       </div>
-      <span id="profileModePill" class="pill-badge pill-guest"><span class="dot"></span> GUEST MODE</span>
-    </div>
 
-    <div class="grid-2" style="margin-bottom:0;">
-      <div class="card">
-        <div style="display:flex; align-items:center; gap:10px; margin-bottom:12px;">
-          <div class="icon-tile icon-tile-violet">🔑</div>
-          <div>
-            <div class="card-label">ACCESS MODE GATE</div>
-            <div style="font-size:16px; font-weight:800;" id="profileModeText">Guest Mode</div>
-          </div>
+      <div class="status-banner" id="profileStatusBanner">
+        Paste your <b>Upstox Daily Access Token</b> below to stream real-time NSE/BSE quotes and replay today's 5-minute intraday candles automatically.
+      </div>
+
+      <div id="firstTimeSetupBox" style="display:none;">
+        <div class="field-group">
+          <label>Set Owner Password</label>
+          <input type="password" id="setupOwnerPass" placeholder="Create password to protect token" />
         </div>
-
-        <p style="font-size:12px; color:var(--text-secondary); margin-bottom:12px;">
-          Your Cloudflare Worker URL, secret, and FYERS token stay stored in your Owner Vault. Entering your password unlocks Owner Mode and connects directly to FYERS Live Mode.
-        </p>
-
-        <div id="unlockFormBox">
-          <label style="font-size:11.5px; color:var(--text-secondary); font-weight:700;">Enter Owner Password</label>
-          <div style="display:flex; gap:8px; margin-top:6px;">
-            <input type="password" id="profilePasswordInput" placeholder="Enter password..." onkeydown="if(event.key==='Enter') unlockProfile()" />
-            <button class="btn btn-primary" onclick="unlockProfile()">Unlock</button>
-          </div>
-          <div id="savedVaultHint" style="font-size:11.5px; color:var(--bull); margin-top:8px; display:none;">
-            ✓ Saved FYERS credentials detected in Owner Vault (auto-connects on unlock)
-          </div>
-          <div id="unlockErrorMsg" style="color:var(--bear); font-size:12px; margin-top:8px; display:none;">
-            Incorrect password. Please try again.
-          </div>
+        <div class="field-group">
+          <label>Upstox Daily Access Token</label>
+          <input type="password" id="setupUpstoxToken" placeholder="Paste Upstox daily access token (eyJ...)" />
         </div>
+        <button type="button" class="btn btn-primary" onclick="saveFirstTimeOwner()">Save Token &amp; Connect Upstox</button>
+      </div>
 
-        <div id="unlockedBanner" style="display:none; margin-top:12px; padding:12px; border-radius:12px; background:var(--bull-soft); border:1px solid rgba(16,185,129,0.38);">
-          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-            <span style="color:var(--bull); font-weight:800; font-size:13px;">✓ Owner Pro Live Mode Active</span>
-            <button class="btn btn-sm" onclick="lockBackToGuest()">Lock to Guest</button>
-          </div>
+      <div id="guestUnlockBox" style="display:none;">
+        <div class="field-group">
+          <label>Enter Owner Password</label>
+          <input type="password" id="unlockPassInput" placeholder="Enter your Owner Password" onkeydown="if(event.key==='Enter') unlockOwnerMode()" />
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-primary" onclick="unlockOwnerMode()">Unlock Owner Pro</button>
+          <button type="button" class="btn btn-sm" onclick="quickUpdateTokenPrompt()">Update Today's Upstox Token</button>
         </div>
       </div>
 
-      <div class="card" id="credentialsVaultCard">
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:12px; flex-wrap:wrap;">
-          <div style="display:flex; align-items:center; gap:10px;">
-            <div class="icon-tile icon-tile-bull">⚡</div>
-            <div>
-              <div class="card-label">FYERS CLOUDFLARE FEED</div>
-              <div style="font-size:15.5px; font-weight:800;">Live Data Credentials</div>
-            </div>
-          </div>
-          <span id="vaultFyersPill" class="pill-badge pill-fyers-off"><span class="dot"></span> Simulated</span>
+      <div id="ownerProBox" style="display:none;">
+        <div class="field-group">
+          <label>Upstox Daily Access Token (Refresh Daily Before 9:30 AM)</label>
+          <input type="password" id="proUpstoxToken" placeholder="Paste today's Upstox daily access token" />
         </div>
-
-        <div id="vaultLockedOverlay" style="padding:20px 14px; text-align:center; background:rgba(12,8,24,0.65); border-radius:12px; border:1px dashed var(--border-glow);">
-          <div style="font-size:22px; margin-bottom:6px;">🔒</div>
-          <div style="font-weight:800; font-size:14px;">Credentials Locked in Guest Mode</div>
-          <div style="font-size:12px; color:var(--text-secondary); margin-top:4px;">
-            Enter your password to reveal and auto-connect your saved Cloudflare Worker URL and FYERS Access Token.
-          </div>
-        </div>
-
-        <div id="vaultUnlockedForm" style="display:none;">
-          <div style="display:grid; gap:10px;">
-            <div>
-              <label style="font-size:11.5px; color:var(--text-secondary);">Cloudflare Worker URL (Live Data Pull)</label>
-              <input type="url" id="cfWorkerUrl" placeholder="https://stranger-fyers.your-subdomain.workers.dev" />
-            </div>
-            <div>
-              <label style="font-size:11.5px; color:var(--text-secondary);">Cloudflare Worker Secret / Password</label>
-              <input type="password" id="cfWorkerPass" placeholder="Password set in Cloudflare Worker" />
-            </div>
-            <div>
-              <label style="font-size:11.5px; color:var(--text-secondary);">FYERS API v3 Access Token (Auto Token)</label>
-              <input type="password" id="fyersAccessToken" placeholder="Paste FYERS access_token here..." />
-            </div>
-            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:4px;">
-              <button class="btn btn-primary" onclick="connectFyersLive()">Save &amp; Connect FYERS</button>
-              <button class="btn btn-bear" onclick="disconnectFyersLive()">Disconnect</button>
-            </div>
-            <div id="fyersStatusNote" style="font-size:12px; color:var(--text-secondary);"></div>
-          </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-primary" id="saveConnectBtn" onclick="saveAndConnectUpstox()">Save &amp; Test Upstox Live Feed</button>
+          <button type="button" class="btn" onclick="lockToGuestMode()">Lock UI (Keep Auto-Scan Active)</button>
         </div>
       </div>
     </div>
-  </section>
 
-  <section class="card" style="margin-bottom:0;">
-    <div style="display:flex; align-items:center; gap:10px; margin-bottom:10px;">
-      <div class="icon-tile icon-tile-violet">🖼</div>
-      <div>
-        <div class="card-label">BACKGROUND PICTURE LAYER</div>
-        <div style="font-size:15px; font-weight:800;">Custom Terminal Wallpaper</div>
+    <div class="section-shell">
+      <div class="section-shell-head">
+        <div class="section-shell-title">
+          <span>🎨 Terminal Theme (12 Themes)</span>
+        </div>
+      </div>
+      <div class="theme-grid" id="profileThemeGrid"></div>
+    </div>
+
+    <div class="section-shell">
+      <div class="section-shell-head">
+        <div class="section-shell-title">
+          <span>🗂 Ledger &amp; Signal Reset</span>
+        </div>
+      </div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <button type="button" class="btn btn-sm" onclick="clearTodaySignals()">Clear Today's Auto Signals</button>
+        <button type="button" class="btn btn-sm btn-bear" onclick="resetFullTerminal()">Reset All Stored Data</button>
       </div>
     </div>
-    <p style="font-size:12px; color:var(--text-secondary); margin-bottom:12px;">
-      Paste any image URL or local filename (e.g. <code>bg.jpg</code>) to display behind the frosted dark-violet glass cards across all 4 pages:
-    </p>
-    <div style="display:flex; gap:8px; flex-wrap:wrap;">
-      <input type="text" id="customBgInput" placeholder="e.g. bg.jpg or https://..." style="max-width:420px;" />
-      <button class="btn btn-primary" onclick="saveCustomBg()">Apply Background</button>
-      <button class="btn" onclick="clearCustomBg()">Clear</button>
-    </div>
-  </section>
 
+  </div>
 </div>
 
 <script>
+  function renderProfileUI() {
+    const st = window.getState();
+    const lockTag = document.getElementById('profileLockTag');
+    const banner = document.getElementById('profileStatusBanner');
+    const setupBox = document.getElementById('firstTimeSetupBox');
+    const unlockBox = document.getElementById('guestUnlockBox');
+    const proBox = document.getElementById('ownerProBox');
 
-  function renderProfile() {
-    const st = getState();
+    const hasOwnerPass = Boolean(st.savedOwnerPassword && st.savedOwnerPassword.trim());
+    const hasToken = Boolean(st.upstoxToken || st.savedUpstoxToken);
 
-    const modePill = document.getElementById('profileModePill');
-    const modeText = document.getElementById('profileModeText');
-    const unlockForm = document.getElementById('unlockFormBox');
-    const unlockedBanner = document.getElementById('unlockedBanner');
-    const vaultLocked = document.getElementById('vaultLockedOverlay');
-    const vaultForm = document.getElementById('vaultUnlockedForm');
-    const vaultFyersPill = document.getElementById('vaultFyersPill');
-    const savedHint = document.getElementById('savedVaultHint');
+    setupBox.style.display = 'none';
+    unlockBox.style.display = 'none';
+    proBox.style.display = 'none';
 
-    const hasSavedCreds = Boolean(st.savedFyersToken || st.fyersToken || st.savedWorkerPassword || st.workerPassword || st.savedWorkerUrl);
-
-    if (st.isUnlocked) {
-      modePill.className = 'pill-badge pill-pro';
-      modePill.innerHTML = '<span class="dot pulse"></span> OWNER PRO LIVE';
-      modeText.textContent = 'Owner Pro Live Mode';
-      unlockForm.style.display = 'none';
-      unlockedBanner.style.display = 'block';
-      vaultLocked.style.display = 'none';
-      vaultForm.style.display = 'block';
-
-      document.getElementById('cfWorkerUrl').value = st.workerUrl || st.savedWorkerUrl || '';
-      document.getElementById('cfWorkerPass').value = st.workerPassword || st.savedWorkerPassword || '';
-      document.getElementById('fyersAccessToken').value = st.fyersToken || st.savedFyersToken || '';
+    if (!hasOwnerPass) {
+      setupBox.style.display = 'block';
+      lockTag.textContent = 'SETUP REQUIRED';
+      lockTag.className = 'tag tag-warn';
+    } else if (!st.isUnlocked) {
+      unlockBox.style.display = 'block';
+      lockTag.textContent = hasToken ? 'LOCKED (AUTO-SCAN ON)' : 'GUEST MODE';
+      lockTag.className = 'tag tag-warn';
+      banner.innerHTML = hasToken
+        ? 'Your <b>Upstox Daily Access Token</b> is saved and scanning in the background. Unlock Owner Mode to edit or paste a fresh daily token.'
+        : 'Enter your Owner Password to paste your Upstox Daily Access Token.';
     } else {
-      modePill.className = 'pill-badge pill-guest';
-      modePill.innerHTML = '<span class="dot"></span> GUEST';
-      modeText.textContent = 'Guest Mode (Simulated Prices)';
-      unlockForm.style.display = 'block';
-      unlockedBanner.style.display = 'none';
-      vaultLocked.style.display = 'block';
-      vaultForm.style.display = 'none';
-      if (savedHint) savedHint.style.display = hasSavedCreds ? 'block' : 'none';
+      proBox.style.display = 'block';
+      lockTag.textContent = 'OWNER PRO LIVE';
+      lockTag.className = 'tag tag-bull';
+      document.getElementById('proUpstoxToken').value = st.upstoxToken || st.savedUpstoxToken || '';
+      banner.innerHTML = window.LAST_FYERS_OK
+        ? '<span class="pos"><b>Connected:</b> Upstox API v2 live quotes &amp; 5m intraday candles are active.</span>'
+        : 'Paste your <b>Upstox Daily Access Token</b> (valid for 1 trading day) and click <b>Save &amp; Test Upstox Live Feed</b>.';
     }
 
-    if (st.isUnlocked && st.fyersConnected) {
-      vaultFyersPill.className = 'pill-badge pill-fyers-on';
-      vaultFyersPill.innerHTML = '<span class="dot pulse"></span> Live API Connected';
-    } else {
-      vaultFyersPill.className = 'pill-badge pill-fyers-off';
-      vaultFyersPill.innerHTML = '<span class="dot"></span> Simulated';
-    }
-
-    document.getElementById('customBgInput').value = st.customBgUrl || '';
-  }
-
-  async function unlockProfile() {
-    const val = document.getElementById('profilePasswordInput').value.trim();
-    const err = document.getElementById('unlockErrorMsg');
-    const st = getState();
-    const validPass = st.savedOwnerPassword || 'hrsk';
-
-    if (val === validPass) {
-      err.style.display = 'none';
-      document.getElementById('profilePasswordInput').value = '';
-
-      st.savedOwnerPassword = validPass;
-      st.isUnlocked = true;
-
-      /* RESTORE SAVED API CREDENTIALS & AUTO-CONNECT DIRECTLY TO FYERS LIVE MODE */
-      st.workerUrl = st.savedWorkerUrl || st.workerUrl || 'https://stranger-fyers.workers.dev';
-      st.workerPassword = st.savedWorkerPassword || st.workerPassword || '';
-      st.fyersToken = st.savedFyersToken || st.fyersToken || '';
-
-      if (st.fyersToken || st.workerPassword || st.workerUrl) {
-        st.fyersConnected = true;
-      }
-
-      saveState(st);
-      renderProfile();
-
-      const note = document.getElementById('fyersStatusNote');
-      if (st.fyersConnected && note) {
-        note.style.color = 'var(--bull)';
-        note.textContent = '✓ Auto-connected using saved Owner Vault credentials. Pulling live FYERS prices...';
-        if (typeof window.fetchFyersLiveQuotes === 'function') {
-          const quotes = await window.fetchFyersLiveQuotes();
-          if (quotes) {
-            note.textContent = '✓ Live FYERS Quotes active across Dashboard, Industries & Signals!';
-          }
-        }
-      }
-    } else {
-      err.style.display = 'block';
+    const grid = document.getElementById('profileThemeGrid');
+    if (grid && Array.isArray(window.THEMES_LIST)) {
+      const active = st.theme || 'violet-obsidian';
+      grid.innerHTML = window.THEMES_LIST.map(t => `
+        <button type="button" class="theme-swatch-btn ${t.id === active ? 'active' : ''}" onclick="window.setGlobalTheme('${t.id}'); renderProfileUI();">
+          <span style="width:12px; height:12px; border-radius:50%; background:${t.accent}; flex-shrink:0;"></span>
+          <span>${t.name}</span>
+        </button>
+      `).join('');
     }
   }
 
-  function lockBackToGuest() {
-    const st = getState();
-    /* KEEP SAVED CREDENTIALS INTACT IN STORAGE FOR NEXT UNLOCK */
-    if (st.workerUrl) st.savedWorkerUrl = st.workerUrl;
-    if (st.workerPassword) st.savedWorkerPassword = st.workerPassword;
-    if (st.fyersToken) st.savedFyersToken = st.fyersToken;
-    st.isUnlocked = false;
-    st.fyersConnected = false;
-    saveState(st);
-    renderProfile();
-  }
-
-  async function connectFyersLive() {
-    const url = document.getElementById('cfWorkerUrl').value.trim();
-    const pass = document.getElementById('cfWorkerPass').value.trim();
-    const token = document.getElementById('fyersAccessToken').value.trim();
-    const note = document.getElementById('fyersStatusNote');
-
-    if (!url && !token) {
-      note.style.color = 'var(--bear)';
-      note.textContent = 'Please enter your Cloudflare Worker URL or FYERS Access Token.';
+  async function saveFirstTimeOwner() {
+    const pass = document.getElementById('setupOwnerPass').value.trim();
+    const tok = window.cleanUpstoxToken(document.getElementById('setupUpstoxToken').value);
+    if (!pass || !tok) {
+      alert('Please enter both an Owner Password and your Upstox Daily Access Token.');
       return;
     }
+    const st = window.getState();
+    st.savedOwnerPassword = pass;
+    st.upstoxToken = tok;
+    st.savedUpstoxToken = tok;
+    st.upstoxConnected = true;
+    st.isUnlocked = true;
+    window.saveState(st);
+    await testAndRefreshUpstox();
+    renderProfileUI();
+  }
 
-    const st = getState();
-    st.workerUrl = url;
-    st.workerPassword = pass;
-    st.fyersToken = token;
-    st.savedWorkerUrl = url;
-    st.savedWorkerPassword = pass;
-    st.savedFyersToken = token;
-    st.fyersConnected = true;
-    saveState(st);
-    renderProfile();
+  function unlockOwnerMode() {
+    const entered = document.getElementById('unlockPassInput').value.trim();
+    const st = window.getState();
+    if (entered !== st.savedOwnerPassword) {
+      alert('Incorrect Owner Password.');
+      return;
+    }
+    st.isUnlocked = true;
+    window.saveState(st);
+    renderProfileUI();
+  }
 
-    note.style.color = 'var(--bull)';
-    note.textContent = 'Credentials saved to Owner Vault & FYERS Live Mode activated across all pages...';
+  async function quickUpdateTokenPrompt() {
+    const tok = window.cleanUpstoxToken(prompt('Paste today\'s Upstox Daily Access Token:'));
+    if (!tok) return;
+    const st = window.getState();
+    st.upstoxToken = tok;
+    st.savedUpstoxToken = tok;
+    st.upstoxConnected = true;
+    window.saveState(st);
+    await testAndRefreshUpstox();
+    renderProfileUI();
+  }
 
-    if (typeof window.fetchFyersLiveQuotes === 'function') {
-      const quotes = await window.fetchFyersLiveQuotes();
-      if (quotes) {
-        note.textContent = '✓ Verified Live FYERS Feed — Real-time prices active across all 4 pages!';
+  async function saveAndConnectUpstox() {
+    const tok = window.cleanUpstoxToken(document.getElementById('proUpstoxToken').value);
+    if (!tok) {
+      alert('Please paste your Upstox Daily Access Token.');
+      return;
+    }
+    const st = window.getState();
+    st.upstoxToken = tok;
+    st.savedUpstoxToken = tok;
+    st.upstoxConnected = true;
+    window.saveState(st);
+    await testAndRefreshUpstox();
+    renderProfileUI();
+  }
+
+  async function testAndRefreshUpstox() {
+    const btn = document.getElementById('saveConnectBtn');
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = 'Testing Upstox...';
+    }
+    try {
+      window.CATCHUP_DONE_DATE = '';
+      const q = await window.fetchFyersLiveQuotes(['NIFTY', 'SENSEX', 'HDFCBANK', 'RELIANCE', 'HAL']);
+      if (q && window.LAST_FYERS_OK) {
+        await window.catchUpIntradaySignals();
+        await window.runAutoOrbStrangerScanner();
+        await window.runAutoIndexIctScanner();
       } else {
-        note.style.color = 'var(--warn)';
-        note.textContent = 'Saved & Connected. Waiting for worker/API quote response (check token expiry if prices stay static).';
+        alert('Upstox API rejected the token or market feed returned empty. Verify that today\'s Upstox access token is active.');
+      }
+    } finally {
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = 'Save & Test Upstox Live Feed';
       }
     }
   }
 
-  function disconnectFyersLive() {
-    const st = getState();
-    st.fyersConnected = false;
-    saveState(st);
-    renderProfile();
-    const note = document.getElementById('fyersStatusNote');
-    note.style.color = 'var(--warn)';
-    note.textContent = 'FYERS live feed paused (saved credentials kept in vault).';
+  function lockToGuestMode() {
+    const st = window.getState();
+    st.isUnlocked = false;
+    window.saveState(st);
+    renderProfileUI();
   }
 
-  function saveCustomBg() {
-    const url = document.getElementById('customBgInput').value.trim();
-    const st = getState();
-    st.customBgUrl = url;
-    saveState(st);
+  function clearTodaySignals() {
+    if (!confirm('Clear today\'s auto-triggered Stock & Index signals and re-scan?')) return;
+    const st = window.getState();
+    const todayStr = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date());
+    st.signals = (st.signals || []).filter(s => s.date !== todayStr);
+    st.indexSignals = (st.indexSignals || []).filter(s => s.date !== todayStr);
+    window.CATCHUP_DONE_DATE = '';
+    window.saveState(st);
+    renderProfileUI();
   }
 
-  function clearCustomBg() {
-    const st = getState();
-    st.customBgUrl = '';
-    saveState(st);
-    document.getElementById('customBgInput').value = '';
+  function resetFullTerminal() {
+    if (!confirm('Erase all saved tokens, signals, and ledger history on this browser?')) return;
+    localStorage.removeItem(window.STORAGE_KEY);
+    location.reload();
   }
 
-  window.onCommonReady = function() {
-    renderProfile();
-  };
+  fetch('common.html')
+    .then(r => r.text())
+    .then(html => {
+      const doc = new DOMParser().parseFromString(html, 'text/html');
+      const style = doc.getElementById('commonStyles');
+      if (style) document.head.appendChild(style);
 
-</script>
-
-<script>
-  (async function connectCommonHtml() {
-    try {
-      const res = await fetch('common.html', { cache: 'no-cache' });
-      if (!res.ok) throw new Error('HTTP ' + res.status);
-      const htmlText = await res.text();
-      const doc = new DOMParser().parseFromString(htmlText, 'text/html');
-
-      const styleEl = doc.getElementById('commonStyles');
-      if (styleEl) document.head.appendChild(styleEl.cloneNode(true));
-
-      const layoutEl = doc.getElementById('commonLayout');
-      const pageHost = document.getElementById('pageContent');
-      if (layoutEl && pageHost) {
-        const shellClone = layoutEl.cloneNode(true);
-        const workspace = shellClone.querySelector('#mainWorkspace');
-        while (pageHost.firstChild) {
-          workspace.appendChild(pageHost.firstChild);
-        }
-
-        const currentFile = (window.location.pathname.split('/').pop() || 'dashboard.html').toLowerCase();
-        shellClone.querySelectorAll('.nav-tab, .mob-nav-item').forEach(tab => {
-          if ((tab.getAttribute('data-page') || '').toLowerCase() === currentFile) {
-            tab.classList.add('active');
-          }
-        });
-
-        pageHost.replaceWith(shellClone);
+      const layout = doc.getElementById('commonLayout');
+      const pageContent = document.getElementById('pageContent');
+      if (layout && pageContent) {
+        const mainArea = layout.querySelector('#mainWorkspace');
+        mainArea.appendChild(pageContent);
+        document.body.prepend(layout);
       }
 
-      const scriptEl = doc.getElementById('commonScript');
-      if (scriptEl) {
+      const script = doc.getElementById('commonScript');
+      if (script) {
         const s = document.createElement('script');
-        s.textContent = scriptEl.textContent;
+        s.textContent = script.textContent;
         document.body.appendChild(s);
       }
 
+      document.querySelectorAll('[data-page="profile.html"]').forEach(el => el.classList.add('active'));
       if (typeof window.applyGlobalChrome === 'function') window.applyGlobalChrome();
-      if (typeof window.onCommonReady === 'function') window.onCommonReady();
-    } catch (err) {
-      const pageHost = document.getElementById('pageContent');
-      if (pageHost) {
-        pageHost.style.display = 'block';
-        pageHost.style.padding = '16px';
-        pageHost.insertAdjacentHTML('afterbegin',
-          '<div style="background:#130e24;border:1px solid #a855f7;padding:12px 16px;border-radius:10px;margin-bottom:16px;font-size:13px;">' +
-          'Note: Keep <strong>common.html</strong> in the same GitHub folder as this page and open via your GitHub Pages link.' +
-          '</div>'
-        );
-      }
-    }
-  })();
-</script>
 
+      renderProfileUI();
+      window.addEventListener('fyersQuotesUpdated', renderProfileUI);
+    });
+</script>
 </body>
 </html>
