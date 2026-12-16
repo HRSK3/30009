@@ -31,32 +31,6 @@
       font-size: 12.5px;
       margin-bottom: 14px;
     }
-    .theme-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 8px;
-    }
-    @media (max-width: 640px) {
-      .theme-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    }
-    .theme-swatch-btn {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding: 9px 11px;
-      border-radius: 11px;
-      background: var(--bg-elevated);
-      border: 1px solid var(--border-color);
-      color: var(--text-primary);
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-      text-align: left;
-    }
-    .theme-swatch-btn.active {
-      border-color: var(--border-glow);
-      background: var(--accent-soft);
-    }
   </style>
 </head>
 <body>
@@ -114,15 +88,6 @@
     <div class="section-shell">
       <div class="section-shell-head">
         <div class="section-shell-title">
-          <span>🎨 Terminal Theme (12 Themes)</span>
-        </div>
-      </div>
-      <div class="theme-grid" id="profileThemeGrid"></div>
-    </div>
-
-    <div class="section-shell">
-      <div class="section-shell-head">
-        <div class="section-shell-title">
           <span>🗂 Ledger &amp; Signal Reset</span>
         </div>
       </div>
@@ -170,17 +135,6 @@
       banner.innerHTML = window.LAST_FYERS_OK
         ? '<span class="pos"><b>Connected:</b> Upstox API v2 live quotes &amp; 5m intraday candles are active.</span>'
         : 'Paste your <b>Upstox Daily Access Token</b> (valid for 1 trading day) and click <b>Save &amp; Test Upstox Live Feed</b>.';
-    }
-
-    const grid = document.getElementById('profileThemeGrid');
-    if (grid && Array.isArray(window.THEMES_LIST)) {
-      const active = st.theme || 'violet-obsidian';
-      grid.innerHTML = window.THEMES_LIST.map(t => `
-        <button type="button" class="theme-swatch-btn ${t.id === active ? 'active' : ''}" onclick="window.setGlobalTheme('${t.id}'); renderProfileUI();">
-          <span style="width:12px; height:12px; border-radius:50%; background:${t.accent}; flex-shrink:0;"></span>
-          <span>${t.name}</span>
-        </button>
-      `).join('');
     }
   }
 
