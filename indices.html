@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Indices — NIFTY &amp; SENSEX</title>
+  <title>Indices &amp; Universe 13 — Combined Test Setup</title>
   <style>
     .idx-hero-grid {
       display: grid;
@@ -208,9 +208,13 @@
     }
     .rules-list {
       display: grid;
-      gap: 6px;
+      gap: 8px;
       font-size: 12.5px;
       color: var(--text-secondary);
+    }
+    .rules-divider {
+      border-top: 1px solid var(--border-color);
+      margin: 6px 0;
     }
   </style>
 </head>
@@ -220,32 +224,32 @@
   <!-- COMPACT UNIFORM KPI BOXES -->
   <div class="idx-hero-grid">
     <div class="idx-kpi-card">
-      <div class="card-label">Active Day Index</div>
-      <div class="card-value" id="idxActiveName">—</div>
+      <div class="card-label">Active Day Setups</div>
+      <div class="card-value" id="idxActiveName">NIFTY + U13</div>
       <div class="card-foot" id="idxActiveSpot">—</div>
     </div>
     <div class="idx-kpi-card">
-      <div class="card-label">Index Entries Today</div>
+      <div class="card-label">Entries Today (U13 + NIFTY)</div>
       <div class="card-value" id="idxDayCount">0 / 2</div>
     </div>
     <div class="idx-kpi-card">
-      <div class="card-label">Live Index P&amp;L</div>
+      <div class="card-label">Live Combined P&amp;L</div>
       <div class="card-value" id="idxLivePnl">₹0.00</div>
     </div>
   </div>
 
-  <!-- ACTIVE INDEX SIGNAL CARDS -->
+  <!-- ACTIVE SIGNAL CARDS -->
   <div id="idxSignalsContainer"></div>
 
-  <!-- TWO SEPARATE DOTS BELOW: RULES & ADD INDEX SIGNAL -->
+  <!-- TWO SEPARATE DOTS BELOW: RULES & ADD SIGNAL -->
   <div class="below-dots-row">
     <button type="button" id="idxRulesDotBtn" class="manual-dot-btn" onclick="toggleIdxRulesBox()">
       <span class="mini-dot"></span>
-      <span id="idxRulesDotLabel">Rules</span>
+      <span id="idxRulesDotLabel">Rules (NIFTY + U13)</span>
     </button>
     <button type="button" id="idxDotBtn" class="manual-dot-btn" onclick="toggleIdxManualBox()">
       <span class="mini-dot"></span>
-      <span id="idxDotLabel">Add Index Signal</span>
+      <span id="idxDotLabel">Add Test Signal</span>
     </button>
   </div>
 
@@ -253,15 +257,22 @@
   <div class="section-shell" id="idxRulesBox">
     <div class="section-shell-head">
       <div class="section-shell-title">
-        <span>ICT Stranger Index Rules</span>
+        <span>Combined Rulebook — Universe 13 + NIFTY 50</span>
       </div>
       <button type="button" class="btn btn-sm" onclick="toggleIdxRulesBox(false)">Hide</button>
     </div>
     <div class="rules-list">
-      <div><b>Day Schedule:</b> Mon, Thu, Fri → <b>NIFTY</b> (50-pt 1-OTM, Lot 65) • Tue, Wed → <b>SENSEX</b> (100-pt 1-OTM, Lot 20)</div>
-      <div><b>Daily Limit:</b> Strictly 2 entries per day, 1 lot per entry</div>
-      <div><b>Setup:</b> 5m ICT Stranger (Discount Zone CE / Premium Zone PE + Liquidity Sweep + Displacement + OB/FVG/Breaker)</div>
-      <div><b>Sync &amp; Exit:</b> Auto square-off at 3:15 PM IST • P&amp;L syncs automatically with Dashboard</div>
+      <div><b style="color:var(--accent);">1. UNIVERSE 13 — FINAL STRANGER (09:30–11:30 IST)</b></div>
+      <div><b>Watchlist:</b> SUNPHARMA, HDFCBANK, ICICIBANK, AXISBANK, SBIN, RELIANCE, BHARTIARTL, INFY, M&amp;M, BAJFINANCE, HAL, LT, TRENT</div>
+      <div><b>Setup:</b> 15m ORB Breakout (09:15–09:30 range) • RVOL ≥ 1.10 • Body/Range ≥ 0.60 • ADX(14) &gt; 25 • Max <b>1 earliest signal/day</b></div>
+      <div><b>Risk &amp; Exit:</b> 1-OTM Monthly • SL <b>-₹2,000</b> • TP <b>+₹5,000</b> • TSL1 lock <b>+₹300</b> @ +₹2,000 • TSL2 lock <b>+₹1,000</b> @ +₹4,000 • Exit <b>15:15 IST</b></div>
+
+      <div class="rules-divider"></div>
+
+      <div><b style="color:var(--accent);">2. NIFTY 50 — 15m ORB TRAP (11:15–12:30 &amp; 13:15–15:05 IST)</b></div>
+      <div><b>Schedule:</b> Tue–Fri only (Skip Mon) • 11:15–12:30 (Tue–Fri) &amp; 13:15–15:05 (Wed–Fri only; Skip Tue PM) • Max <b>1 trade/day</b> (Lot 65)</div>
+      <div><b>Filters:</b> 4/4 strict (VWAP reclaim, RVOL &gt; 1.2×, Wick/Structure, RSI-14 ≥ 3pt pullback) + Delta floor (|Δ| ≥ 0.42 Wed–Fri / ≥ 0.48 Tue)</div>
+      <div><b>Wed–Fri:</b> 1-OTM • SL <b>20 pts</b> • TP <b>60 pts</b> • Trail <b>BE +6 pts</b> @ +30 pts &nbsp;|&nbsp; <b>Tue (0DTE):</b> ATM • SL <b>30 pts</b> • TP <b>90 pts</b> • Trail <b>BE +6 pts</b> @ +45 pts</div>
     </div>
   </div>
 
@@ -269,17 +280,33 @@
   <div class="section-shell" id="idxManualBox">
     <div class="section-shell-head">
       <div class="section-shell-title">
-        <span>Add Index Signal</span>
+        <span>Add Test Signal (NIFTY 50 or Universe 13)</span>
       </div>
       <button type="button" class="btn btn-sm" onclick="toggleIdxManualBox(false)">Hide</button>
     </div>
 
     <div class="entry-strip-grid">
       <div>
-        <label style="display:block; font-size:10px; font-weight:700; color:var(--text-secondary); text-transform:uppercase; margin-bottom:4px;">Index</label>
+        <label style="display:block; font-size:10px; font-weight:700; color:var(--text-secondary); text-transform:uppercase; margin-bottom:4px;">Symbol</label>
         <select id="idxInSym" onchange="syncIdxDefaults()">
-          <option value="NIFTY">NIFTY</option>
-          <option value="SENSEX">SENSEX</option>
+          <optgroup label="Index (ORB Trap)">
+            <option value="NIFTY">NIFTY</option>
+          </optgroup>
+          <optgroup label="Universe 13 (FINAL STRANGER)">
+            <option value="SUNPHARMA">SUNPHARMA</option>
+            <option value="HDFCBANK">HDFCBANK</option>
+            <option value="ICICIBANK">ICICIBANK</option>
+            <option value="AXISBANK">AXISBANK</option>
+            <option value="SBIN">SBIN</option>
+            <option value="RELIANCE">RELIANCE</option>
+            <option value="BHARTIARTL">BHARTIARTL</option>
+            <option value="INFY">INFY</option>
+            <option value="M&M">M&amp;M</option>
+            <option value="BAJFINANCE">BAJFINANCE</option>
+            <option value="HAL">HAL</option>
+            <option value="LT">LT</option>
+            <option value="TRENT">TRENT</option>
+          </optgroup>
         </select>
       </div>
       <div>
@@ -290,8 +317,8 @@
         </select>
       </div>
       <div>
-        <label style="display:block; font-size:10px; font-weight:700; color:var(--text-secondary); text-transform:uppercase; margin-bottom:4px;">1-OTM Strike</label>
-        <input type="text" id="idxInOpt" placeholder="e.g. SENSEX 84700 CE" />
+        <label style="display:block; font-size:10px; font-weight:700; color:var(--text-secondary); text-transform:uppercase; margin-bottom:4px;">Option Strike</label>
+        <input type="text" id="idxInOpt" placeholder="e.g. NIFTY 25900 CE" />
       </div>
       <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px;">
         <div>
@@ -309,11 +336,17 @@
       </div>
     </div>
 
-    <button type="button" class="btn btn-primary" onclick="addManualIndexSignal()">+ Lock Index Entry</button>
+    <button type="button" class="btn btn-primary" onclick="addManualIndexSignal()">+ Lock Test Entry</button>
   </div>
 </div>
 
 <script>
+  const UNIVERSE_13 = [
+    'SUNPHARMA', 'HDFCBANK', 'ICICIBANK', 'AXISBANK', 'SBIN',
+    'RELIANCE', 'BHARTIARTL', 'INFY', 'M&M', 'BAJFINANCE',
+    'HAL', 'LT', 'TRENT'
+  ];
+
   let idxRulesOpen = false;
   let idxManualOpen = false;
 
@@ -324,7 +357,7 @@
     const lbl = document.getElementById('idxRulesDotLabel');
     if (box) box.classList.toggle('open', idxRulesOpen);
     if (btn) btn.classList.toggle('open', idxRulesOpen);
-    if (lbl) lbl.textContent = idxRulesOpen ? 'Hide Rules' : 'Rules';
+    if (lbl) lbl.textContent = idxRulesOpen ? 'Hide Rules' : 'Rules (NIFTY + U13)';
   }
 
   function toggleIdxManualBox(force) {
@@ -334,67 +367,93 @@
     const lbl = document.getElementById('idxDotLabel');
     if (box) box.classList.toggle('open', idxManualOpen);
     if (btn) btn.classList.toggle('open', idxManualOpen);
-    if (lbl) lbl.textContent = idxManualOpen ? 'Hide Add Index Signal' : 'Add Index Signal';
+    if (lbl) lbl.textContent = idxManualOpen ? 'Hide Add Test Signal' : 'Add Test Signal';
   }
 
   function getScheduledIndexToday() {
-    if (typeof window.getScheduledIndexInfo === 'function') {
-      return window.getScheduledIndexInfo();
-    }
     const wd = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Kolkata', weekday: 'short' }).format(new Date());
-    const isSensex = wd === 'Tue' || wd === 'Wed';
+    const isTue = wd === 'Tue';
+    const isMon = wd === 'Mon';
     return {
       weekday: wd,
-      sym: isSensex ? 'SENSEX' : 'NIFTY',
-      lot: isSensex ? 20 : 65,
-      step: isSensex ? 100 : 50
+      sym: 'NIFTY',
+      lot: 65,
+      step: 50,
+      isTue,
+      isMon,
+      strikeType: isTue ? 'ATM' : '1-OTM',
+      slPts: isTue ? 30 : 20,
+      tpPts: isTue ? 90 : 60,
+      bePts: 6
     };
   }
 
-  function getIndexLiveSpot(sym) {
+  function getLiveSpot(sym) {
     if (typeof window.getLiveQuote === 'function') {
       const q = window.getLiveQuote(sym);
       if (q && Number(q.ltp) > 0) {
         return { ltp: Number(q.ltp), chp: Number(q.chp || 0) };
       }
     }
-    return { ltp: sym === 'SENSEX' ? 84538.13 : 25858.00, chp: 0 };
+    if (sym === 'NIFTY') return { ltp: 25858.00, chp: 0 };
+    return { ltp: 1000.00, chp: 0 };
   }
 
   function syncIdxDefaults() {
+    const sched = getScheduledIndexToday();
     const sym = document.getElementById('idxInSym').value;
     const side = document.getElementById('idxInSide').value;
-    const spot = getIndexLiveSpot(sym);
-    const step = sym === 'SENSEX' ? 100 : 50;
-    const atm = Math.round(spot.ltp / step) * step;
-    const strike = side === 'PE' ? (atm - step) : (atm + step);
-
-    document.getElementById('idxInOpt').value = `${sym} ${strike} ${side}`;
+    const spot = getLiveSpot(sym);
     const entry = Math.round(spot.ltp * 20) / 20;
-    const riskPts = sym === 'SENSEX' ? 140 : 45;
-    const sl = side === 'CE' ? entry - riskPts : entry + riskPts;
-    const tp = side === 'CE' ? entry + (riskPts * 2) : entry - (riskPts * 2);
 
-    document.getElementById('idxInEntry').value = entry.toFixed(2);
-    document.getElementById('idxInSl').value = sl.toFixed(2);
-    document.getElementById('idxInTp').value = tp.toFixed(2);
+    if (sym === 'NIFTY') {
+      const atm = Math.round(spot.ltp / sched.step) * sched.step;
+      const strike = sched.isTue ? atm : (side === 'PE' ? (atm - sched.step) : (atm + sched.step));
+      document.getElementById('idxInOpt').value = `${sym} ${strike} ${side}`;
+      const sl = side === 'CE' ? entry - sched.slPts : entry + sched.slPts;
+      const tp = side === 'CE' ? entry + sched.tpPts : entry - sched.tpPts;
+      document.getElementById('idxInEntry').value = entry.toFixed(2);
+      document.getElementById('idxInSl').value = sl.toFixed(2);
+      document.getElementById('idxInTp').value = tp.toFixed(2);
+    } else {
+      // Universe 13 stock option default (1-OTM, ~0.8% SL / ~2.0% TP placeholder on spot)
+      const step = spot.ltp > 2500 ? 50 : (spot.ltp > 1000 ? 20 : 10);
+      const atm = Math.round(spot.ltp / step) * step;
+      const strike = side === 'PE' ? (atm - step) : (atm + step);
+      document.getElementById('idxInOpt').value = `${sym} ${strike} ${side}`;
+      const slMove = Number((entry * 0.008).toFixed(2));
+      const tpMove = Number((entry * 0.020).toFixed(2));
+      const sl = side === 'CE' ? entry - slMove : entry + slMove;
+      const tp = side === 'CE' ? entry + tpMove : entry - tpMove;
+      document.getElementById('idxInEntry').value = entry.toFixed(2);
+      document.getElementById('idxInSl').value = sl.toFixed(2);
+      document.getElementById('idxInTp').value = tp.toFixed(2);
+    }
   }
 
   function addManualIndexSignal() {
     const sched = getScheduledIndexToday();
     const sym = document.getElementById('idxInSym').value;
-    if (sym !== sched.sym) {
-      alert(`Today only allows ${sched.sym} signals.`);
+    const isStock = UNIVERSE_13.includes(sym);
+
+    if (!isStock && sched.isMon) {
+      alert('Monday is skipped in the finalized NIFTY 50 ORB Trap setup (Tue–Fri only).');
       return;
     }
 
     const st = window.getState();
     const todayStr = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date());
     st.indexSignals = st.indexSignals || [];
-    const todayIdx = st.indexSignals.filter(s => s.date === todayStr);
+    const todayAll = st.indexSignals.filter(s => s.date === todayStr);
+    const todayNifty = todayAll.filter(s => s.symbol === 'NIFTY');
+    const todayStocks = todayAll.filter(s => UNIVERSE_13.includes(s.symbol));
 
-    if (todayIdx.length >= 2) {
-      alert('Maximum 2 index entries per day allowed.');
+    if (!isStock && todayNifty.length >= 1) {
+      alert('Max 1 NIFTY trade per day allowed in this test setup.');
+      return;
+    }
+    if (isStock && todayStocks.length >= 1) {
+      alert('Max 1 Universe 13 stock trade per day allowed (earliest #1 signal).');
       return;
     }
 
@@ -403,7 +462,6 @@
     const entry = parseFloat(document.getElementById('idxInEntry').value);
     const sl = parseFloat(document.getElementById('idxInSl').value);
     const tp = parseFloat(document.getElementById('idxInTp').value);
-    const lot = sym === 'SENSEX' ? 20 : 65;
 
     if (!opt || !(entry > 0) || !(sl > 0) || !(tp > 0)) {
       alert('Enter valid strike, Entry, SL, and TP.');
@@ -412,12 +470,13 @@
 
     const nowStr = new Date().toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', hour12: true });
     st.indexSignals.unshift({
-      id: 'IDX-' + Date.now().toString().slice(-5),
+      id: (isStock ? 'U13-' : 'IDX-') + Date.now().toString().slice(-5),
       date: todayStr,
+      strategy: isStock ? 'FINAL STRANGER' : 'ORB TRAP',
       symbol: sym,
       option: opt,
       side,
-      lotSize: lot,
+      lotSize: isStock ? 1 : 65,
       entry,
       sl,
       tp,
@@ -438,15 +497,30 @@
     const sig = (st.indexSignals || []).find(s => s.id === id);
     if (!sig) return;
 
-    const spot = getIndexLiveSpot(sig.symbol);
-    const exitPx = outcome === 'TP' ? Number(sig.tp) : (outcome === 'SL' ? Number(sig.sl) : spot.ltp);
+    const isStock = UNIVERSE_13.includes(sig.symbol);
+    const spot = getLiveSpot(sig.symbol);
     const dirSign = sig.side === 'CE' ? 1 : -1;
-    const lot = Number(sig.lotSize) || (sig.symbol === 'SENSEX' ? 20 : 65);
-    const realized = Math.round(dirSign * (exitPx - Number(sig.entry)) * 0.50 * lot);
+    let exitPx = spot.ltp;
+    let realized = 0;
+
+    if (isStock) {
+      if (outcome === 'TP') { exitPx = Number(sig.tp); realized = 5000; }
+      else if (outcome === 'TSL2') { exitPx = Number(sig.entry) + (dirSign * Math.abs(sig.tp - sig.entry) * 0.25); realized = 1000; }
+      else if (outcome === 'TSL1') { exitPx = Number(sig.entry) + (dirSign * Math.abs(sig.tp - sig.entry) * 0.08); realized = 300; }
+      else if (outcome === 'SL') { exitPx = Number(sig.sl); realized = -2000; }
+    } else {
+      const lot = Number(sig.lotSize) || 65;
+      if (outcome === 'TP') exitPx = Number(sig.tp);
+      else if (outcome === 'SL') exitPx = Number(sig.sl);
+      else if (outcome === 'BE') exitPx = Number(sig.entry) + (dirSign * 6);
+      realized = Math.round(dirSign * (exitPx - Number(sig.entry)) * 0.50 * lot);
+    }
 
     sig.exitPrice = Number(exitPx.toFixed(2));
     sig.pnl = realized;
-    sig.status = realized >= 0 ? 'WIN_TP1' : 'LOSS_SL';
+    sig.status = outcome === 'BE' || outcome === 'TSL1' || outcome === 'TSL2'
+      ? outcome
+      : (realized >= 0 ? 'WIN_TP1' : 'LOSS_SL');
     sig.exitTime = new Date().toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', hour12: true });
 
     window.saveState(st);
@@ -462,35 +536,35 @@
 
   function renderIndicesPage() {
     const sched = getScheduledIndexToday();
-    const spot = getIndexLiveSpot(sched.sym);
+    const spot = getLiveSpot('NIFTY');
 
-    document.getElementById('idxActiveName').textContent = sched.sym;
+    document.getElementById('idxActiveName').textContent = `NIFTY (${sched.isMon ? 'SKIP MON' : sched.strikeType}) + U13`;
     const spotEl = document.getElementById('idxActiveSpot');
-    spotEl.textContent = `₹${spot.ltp.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} (${spot.chp >= 0 ? '+' : ''}${spot.chp.toFixed(2)}%)`;
+    spotEl.textContent = `NIFTY ₹${spot.ltp.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} (${spot.chp >= 0 ? '+' : ''}${spot.chp.toFixed(2)}%)`;
     spotEl.className = 'card-foot ' + (spot.chp >= 0 ? 'pos' : 'neg');
 
     const st = window.getState();
     const todayStr = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date());
-    const dayIdxSignals = (st.indexSignals || []).filter(s => s.date === todayStr).slice(0, 2);
+    const daySignals = (st.indexSignals || []).filter(s => s.date === todayStr).slice(0, 2);
 
-    document.getElementById('idxDayCount').textContent = `${dayIdxSignals.length} / 2`;
+    document.getElementById('idxDayCount').textContent = `${daySignals.length} / 2`;
 
-    let totalIdxPnl = 0;
+    let totalPnl = 0;
     const container = document.getElementById('idxSignalsContainer');
 
-    if (!dayIdxSignals.length) {
+    if (!daySignals.length) {
       container.innerHTML = '';
       document.getElementById('idxLivePnl').textContent = '₹0.00';
       document.getElementById('idxLivePnl').className = 'card-value';
       return;
     }
 
-    container.innerHTML = dayIdxSignals.map((sig, i) => {
-      const liveSpot = getIndexLiveSpot(sig.symbol);
+    container.innerHTML = daySignals.map((sig, i) => {
+      const isStock = UNIVERSE_13.includes(sig.symbol);
+      const liveSpot = getLiveSpot(sig.symbol);
       const isCe = sig.side === 'CE';
       const isOpen = sig.status === 'OPEN';
       const dirSign = isCe ? 1 : -1;
-      const lot = Number(sig.lotSize) || (sig.symbol === 'SENSEX' ? 20 : 65);
       const entry = Number(sig.entry);
       const sl = Number(sig.sl);
       const tp = Number(sig.tp);
@@ -498,25 +572,35 @@
 
       const movePts = dirSign * (cmp - entry);
       const pnlINR = isOpen
-        ? Math.round(movePts * 0.50 * lot)
+        ? (isStock ? Math.round((movePts / Math.max(0.01, Math.abs(entry - sl))) * 2000) : Math.round(movePts * 0.50 * 65))
         : Number(sig.pnl || 0);
-      totalIdxPnl += pnlINR;
+      totalPnl += pnlINR;
 
       const vals = [sl, entry, tp, cmp];
       const lo = Math.min(...vals);
       const hi = Math.max(...vals);
       const span = Math.max(1, hi - lo);
       const pos = x => Math.max(0, Math.min(100, (isCe ? (x - lo) : (hi - x)) / span * 100));
-
       const pnlPos = pnlINR >= 0;
+
+      const exitBtns = isStock ? `
+        <button type="button" class="btn btn-sm btn-bull" onclick="exitIndexSignal('${sig.id}', 'TP')">TP (+₹5k)</button>
+        <button type="button" class="btn btn-sm" onclick="exitIndexSignal('${sig.id}', 'TSL2')">TSL2 (+₹1k)</button>
+        <button type="button" class="btn btn-sm" onclick="exitIndexSignal('${sig.id}', 'TSL1')">TSL1 (+₹300)</button>
+        <button type="button" class="btn btn-sm btn-bear" onclick="exitIndexSignal('${sig.id}', 'SL')">SL (-₹2k)</button>
+      ` : `
+        <button type="button" class="btn btn-sm btn-bull" onclick="exitIndexSignal('${sig.id}', 'TP')">Exit at TP</button>
+        <button type="button" class="btn btn-sm" onclick="exitIndexSignal('${sig.id}', 'BE')">Exit BE (+6)</button>
+        <button type="button" class="btn btn-sm btn-bear" onclick="exitIndexSignal('${sig.id}', 'SL')">Exit at SL</button>
+      `;
 
       return `
         <div class="live-trade-card ${isCe ? 'ce-dir' : 'pe-dir'}">
           <div class="live-trade-head">
             <div style="display:flex; align-items:center; flex-wrap:wrap; gap:8px;">
-              <span class="tag tag-accent">#${i + 1}</span>
+              <span class="tag tag-accent">${isStock ? 'U13 • FINAL STRANGER' : 'NIFTY • ORB TRAP'}</span>
               <b style="font-size:17px;">${sig.option}</b>
-              <span class="tag ${isCe ? 'tag-bull' : 'tag-bear'}">${sig.side} • Lot ${lot}</span>
+              <span class="tag ${isCe ? 'tag-bull' : 'tag-bear'}">${sig.side}${isStock ? ' • Monthly' : ' • Lot 65'}</span>
             </div>
             <div class="${pnlPos ? 'pos' : 'neg'}" style="font-size:18px; font-weight:900; font-variant-numeric:tabular-nums;">
               ${window.formatINR(pnlINR, true)} (${movePts >= 0 ? '+' : ''}${movePts.toFixed(1)} pts)
@@ -524,7 +608,7 @@
           </div>
 
           <div class="live-metrics-grid">
-            <div class="m-box"><small>Entry Time</small><b>${sig.entryTime || '09:40 AM'}</b></div>
+            <div class="m-box"><small>Entry Time</small><b>${sig.entryTime || (isStock ? '09:30 AM' : '11:15 AM')}</b></div>
             <div class="m-box"><small>Exit Time</small><b>${isOpen ? 'Active' : (sig.exitTime || '—')}</b></div>
             <div class="m-box"><small>Live ${sig.symbol}</small><b style="color:var(--accent);">₹${cmp.toFixed(2)}</b></div>
             <div class="m-box"><small>Entry</small><b>₹${entry.toFixed(2)}</b></div>
@@ -546,10 +630,7 @@
           </div>
 
           <div style="display:flex; justify-content:flex-end; align-items:center; flex-wrap:wrap; gap:6px;">
-            ${isOpen ? `
-              <button type="button" class="btn btn-sm btn-bull" onclick="exitIndexSignal('${sig.id}', 'TP')">Exit at TP</button>
-              <button type="button" class="btn btn-sm btn-bear" onclick="exitIndexSignal('${sig.id}', 'SL')">Exit at SL</button>
-            ` : ''}
+            ${isOpen ? exitBtns : ''}
             <button type="button" class="btn btn-sm" onclick="removeIndexSignal('${sig.id}')">Remove</button>
           </div>
         </div>
@@ -557,8 +638,8 @@
     }).join('');
 
     const pnlEl = document.getElementById('idxLivePnl');
-    pnlEl.textContent = window.formatINR(totalIdxPnl, true);
-    pnlEl.className = 'card-value ' + (totalIdxPnl >= 0 ? 'pos' : 'neg');
+    pnlEl.textContent = window.formatINR(totalPnl, true);
+    pnlEl.className = 'card-value ' + (totalPnl >= 0 ? 'pos' : 'neg');
   }
 
   fetch('common.html')
@@ -586,15 +667,8 @@
       document.querySelectorAll('[data-page="indices.html"]').forEach(el => el.classList.add('active'));
       if (typeof window.applyGlobalChrome === 'function') window.applyGlobalChrome();
 
-      const sched = getScheduledIndexToday();
-      const sel = document.getElementById('idxInSym');
-      if (sel) sel.value = sched.sym;
       syncIdxDefaults();
       renderIndicesPage();
-
-      if (typeof window.runAutoIndexIctScanner === 'function') {
-        window.runAutoIndexIctScanner().then(renderIndicesPage);
-      }
 
       window.addEventListener('fyersQuotesUpdated', renderIndicesPage);
       window.addEventListener('guestMarketTick', renderIndicesPage);
