@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Dashboard — Sniper A+ Terminal</title>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <style>
     .idx-grid {
       display: grid;
@@ -127,7 +128,12 @@
       <div class="section-shell-title">
         <span>📒 Day-by-Day Capital Ledger</span>
       </div>
-      <span class="tag tag-accent">Synced with Signals &amp; Indices P&amp;L</span>
+      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+        <span class="tag tag-accent">Synced with Signals &amp; Indices P&amp;L</span>
+        <button type="button" class="btn btn-sm btn-primary" onclick="downloadPnLExcel()">
+          ⬇ Download Excel (.xlsx)
+        </button>
+      </div>
     </div>
 
     <div style="overflow-x:auto;">
@@ -277,6 +283,103 @@
     });
 
     return { baseCap, runningCap, rows };
+  }
+
+  function downloadPnLExcel() {
+    if (typeof XLSX === 'undefined') {
+      alert('Excel library is still loading. Please check your internet connection and try again.');
+      return;
+    }
+
+    const st = window.getState();
+    const { rows: ledgerRows } = buildDayLedger(st);
+
+    const ledgerData = ledgerRows.map(r => ({
+      'Date': r.date,
+      'Wins': r.wins,
+      'Losses': r.losses,
+      'Day P&L (INR)': Number(r.pnl || 0),
+      'Capital (INR)': Number(r.capital || 0),
+      'Source / Trades': r.sourceText
+    }));
+
+    if (!ledgerData.length) {
+      ledgerData.push({
+        'Date': '—',
+        'Wins': 0,
+        'Losses': 0,
+        'Day P&L (INR)': 0,
+        'Capital (INR)': Number(window.STARTING_CAPITAL) || 30000,
+        'Source / Trades': 'No entries yet'
+      });
+    }
+
+    const tradesData = [];
+    const pushSignal = (type, sig, mult) => {
+      let pnl = Number(sig.pnl) || 0;
+      if (sig.status === 'OPEN' && typeof window.getLiveQuote === 'function') {
+        const q = window.getLiveQuote(sig.symbol);
+        if (q && Number(q.ltp) > 0) {
+          const dirSign = sig.side === 'CE' ? 1 : -1;
+          const lot = Number(sig.lotSize) || 500;
+          pnl = Math.round(dirSign * (Number(q.ltp) - Number(sig.entry)) * mult * lot);
+        }
+      }
+      tradesData.push({
+        'Type': type,
+        'Date': sig.date || '',
+        'Symbol': sig.symbol || '',
+        'Option': sig.option || '',
+        'Side': sig.side || '',
+        'Lot Size': Number(sig.lotSize || 0),
+        'Entry Time': sig.entryTime || '',
+        'Exit Time': sig.exitTime || '',
+        'Entry': Number(sig.entry || 0),
+        'SL': Number(sig.sl || 0),
+        'TP': Number(sig.tp || 0),
+        'Exit Price': sig.exitPrice != null ? Number(sig.exitPrice) : '',
+        'Status': sig.status || 'OPEN',
+        'P&L (INR)': pnl
+      });
+    };
+
+    (st.signals || []).forEach(s => pushSignal('STOCK_ORB', s, 0.55));
+    (st.indexSignals || []).forEach(s => pushSignal('INDEX_ICT', s, 0.50));
+    (st.manualDailyAdjustments || []).forEach(adj => {
+      tradesData.push({
+        'Type': 'MANUAL_ADJ',
+        'Date': adj.date || '',
+        'Symbol': 'MANUAL',
+        'Option': adj.note || 'Manual Adjustment',
+        'Side': '',
+        'Lot Size': '',
+        'Entry Time': '',
+        'Exit Time': '',
+        'Entry': '',
+        'SL': '',
+        'TP': '',
+        'Exit Price': '',
+        'Status': 'CLOSED',
+        'P&L (INR)': Number(adj.pnl || 0)
+      });
+    });
+
+    const wb = XLSX.utils.book_new();
+    const wsLedger = XLSX.utils.json_to_sheet(ledgerData);
+    wsLedger['!cols'] = [{ wch: 12 }, { wch: 7 }, { wch: 8 }, { wch: 15 }, { wch: 15 }, { wch: 48 }];
+    XLSX.utils.book_append_sheet(wb, wsLedger, 'Daily_Ledger');
+
+    const wsTrades = XLSX.utils.json_to_sheet(tradesData.length ? tradesData : [{ 'Note': 'No trades recorded yet' }]);
+    wsTrades['!cols'] = [
+      { wch: 12 }, { wch: 12 }, { wch: 12 }, { wch: 20 }, { wch: 6 },
+      { wch: 9 }, { wch: 11 }, { wch: 11 }, { wch: 10 }, { wch: 10 },
+      { wch: 10 }, { wch: 11 }, { wch: 10 }, { wch: 12 }
+    ];
+    XLSX.utils.book_append_sheet(wb, wsTrades, 'All_Trades');
+
+    const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date());
+    const userTag = (st.displayName || 'guest').replace(/[^a-z0-9_-]/gi, '_');
+    XLSX.writeFile(wb, `30009_PnL_${userTag}_${today}.xlsx`);
   }
 
   function renderEquityCurve(baseCap, rows) {
