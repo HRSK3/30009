@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Order Blocks Flow — Sniper A+ 30009</title>
+  <style>
+    .ob-top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .ob-counts {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .ob-count-box {
+      text-align: center;
+      min-width: 64px;
+    }
+    .ob-count-num {
+      font-size: 22px;
+      font-weight: 900;
+      line-height: 1.1;
+    }
+    .ob-count-lbl {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--text-secondary);
+      font-weight: 700;
+    }
+
+    /* Main Split Layout: Sector Flow + Ranked Tiles */
+    .ob-flow-wrap {
+      display: grid;
+      grid-template-columns: 200px 90px minmax(0, 1fr);
+      gap: 0;
+      align-items: stretch;
+      margin-bottom: 18px;
+    }
+    @media (max-width: 900px) {
+      .ob-flow-wrap {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 12px;
+      }
+      .ob-lines-col { display: none; }
+    }
+
+    .ob-sectors-col {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .ob-sector-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: var(--bg-elevated);
+      border: 1px solid transparent;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .ob-sector-item:hover, .ob-sector-item.active {
+      border-color: var(--border-glow);
+      background: var(--accent-soft);
+    }
+
+    .ob-lines-col {
+      position: relative;
+      min-height: 360px;
+    }
+    .ob-lines-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .ob-tiles-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      align-content: start;
+    }
+    @media (max-width: 640px) {
+      .ob-tiles-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .ob-tile {
+      border-radius: 14px;
+      padding: 12px 13px;
+      border: 1.5px solid var(--border-color);
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .ob-tile:hover {
+      transform: translateY(-2px);
+    }
+    .ob-tile.bull {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.14), rgba(13, 20, 33, 0.92));
+      border-color: rgba(16, 185, 129, 0.38);
+    }
+    .ob-tile.bear {
+      background: linear-gradient(135deg, rgba(244, 63, 94, 0.14), rgba(20, 12, 18, 0.92));
+      border-color: rgba(244, 63, 94, 0.38);
+    }
+    .ob-tile-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .ob-score-ring {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      font-weight: 900;
+      flex-shrink: 0;
+      border: 2.5px solid currentColor;
+      background: rgba(0, 0, 0, 0.35);
+    }
+    .ob-spark {
+      width: 100%;
+      height: 46px;
+      display: block;
+    }
+    .ob-tile-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 10.5px;
+      color: var(--text-secondary);
+    }
+
+    /* Order Block Detail Modal */
+    .ob-modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 2, 12, 0.84);
+      backdrop-filter: blur(8px);
+      z-index: 1200;
+      padding: 16px;
+      overflow-y: auto;
+      align-items: center;
+      justify-content: center;
+    }
+    .ob-modal-backdrop.open {
+      display: flex;
+    }
+    .ob-modal {
+      width: 100%;
+      max-width: 960px;
+      background: var(--bg-surface-solid);
+      border: 1.5px solid var(--border-glow);
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.82);
+    }
+    .ob-modal-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-color);
+      margin-bottom: 12px;
+    }
+    .ob-tf-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .ob-chart-box {
+      background: #080b12;
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 10px;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+    .ob-stats-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (max-width: 680px) {
+      .ob-stats-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+    .ob-mini-stat {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+  </style>
+</head>
+<body>
+
+<div id="pageContent">
+  <div class="section-shell">
+    <div class="ob-top-bar">
+      <div>
+        <div class="section-shell-title">
+          <span>🔥 Order Blocks Session Flow</span>
+        </div>
+        <div style="font-size:12px; color:var(--text-secondary);" id="obFeedSubtitle">
+          Tiles ranked by setup score: flow checks + order-block quality • Click any stock to inspect 5m Order Blocks
+        </div>
+      </div>
+
+      <div class="ob-counts">
+        <div class="ob-count-box">
+          <div class="ob-count-num pos" id="obBullCount">0</div>
+          <div class="ob-count-lbl">▲ Bullish</div>
+        </div>
+        <div class="ob-count-box">
+          <div class="ob-count-num neg" id="obBearCount">0</div>
+          <div class="ob-count-lbl">▼ Bearish</div>
+        </div>
+        <button type="button" class="btn btn-sm btn-primary" onclick="refreshOrderBlockScanner()">↻ Scan Now</button>
+      </div>
+    </div>
+
+    <div class="ob-flow-wrap">
+      <!-- Left: Sectors Column -->
+      <div class="ob-sectors-col" id="obSectorsList"></div>
+
+      <!-- Center: Curved Flow Lines -->
+      <div class="ob-lines-col">
+        <svg id="obLinesSvg" class="ob-lines-svg" viewBox="0 0 90 420" preserveAspectRatio="none"></svg>
+      </div>
+
+      <!-- Right: Ranked Tiles Grid -->
+      <div class="ob-tiles-grid" id="obTilesGrid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Order Block Detail Chart Modal -->
+<div class="ob-modal-backdrop" id="obDetailModal" onclick="if(event.target===this) closeObModal()">
+  <div class="ob-modal">
+    <div class="ob-modal-top">
+      <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+        <div>
+          <div style="font-size:19px; font-weight:900;" id="mSym">HDFCBANK</div>
+          <div style="font-size:11.5px; color:var(--text-secondary);" id="mSector">BANKS • Order Blocks</div>
+        </div>
+        <div style="font-size:18px; font-weight:900;" id="mLtp">₹0.00</div>
+        <span class="tag tag-bull" id="mDirPill">BULLISH</span>
+        <div class="ob-score-ring pos" id="mScoreRing">92</div>
+      </div>
+      <button type="button" class="btn btn-sm btn-bear" onclick="closeObModal()">✕ Close</button>
+    </div>
+
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+      <div class="ob-tf-row" style="margin-bottom:0;">
+        <button type="button" class="btn btn-sm" data-tf="1" onclick="changeModalTf(1)">1m</button>
+        <button type="button" class="btn btn-sm" data-tf="3" onclick="changeModalTf(3)">3m</button>
+        <button type="button" class="btn btn-sm btn-primary" data-tf="5" onclick="changeModalTf(5)">5m</button>
+        <button type="button" class="btn btn-sm" data-tf="15" onclick="changeModalTf(15)">15m</button>
+      </div>
+      <div style="font-size:11.5px; color:var(--text-secondary);" id="mMetricsLine">
+        Buy Share: — • Volume Delta: —
+      </div>
+    </div>
+
+    <div class="ob-chart-box">
+      <svg id="mCandlesSvg" viewBox="0 0 880 340" style="width:100%; height:auto; display:block;"></svg>
+    </div>
+
+    <div class="ob-stats-strip">
+      <div class="ob-mini-stat">
+        <div class="card-label">Zone Status</div>
+        <div style="font-size:14px; font-weight:800; margin-top:3px;" id="mZoneStatus">Untested</div>
+        <div style="font-size:11px; color:var(--text-secondary);" id="mZoneRange">—</div>
+      </div>
+      <div class="ob-mini-stat">
+        <div class="card-label">Support 1</div>
+        <div style="font-size:15px; font-weight:900; margin-top:3px;" class="pos" id="mSup1">—</div>
+        <div style="font-size:11px; color:var(--text-secondary);">Nearest swing low</div>
+      </div>
+      <div class="ob-mini-stat">
+        <div class="card-label">POC (Volume)</div>
+        <div style="font-size:15px; font-weight:900; margin-top:3px; color:#c084fc;" id="mPoc">—</div>
+        <div style="font-size:11px; color:var(--text-secondary);">Highest volume price</div>
+      </div>
+      <div class="ob-mini-stat">
+        <div class="card-label">VWAP</div>
+        <div style="font-size:15px; font-weight:900; margin-top:3px; color:#fbbf24;" id="mVwap">—</div>
+        <div style="font-size:11px; color:var(--text-secondary);">Session average price</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const OB_UNIVERSE = [
+    { sym: 'SUNPHARMA',  sector: 'HEALTHCARE', base: 1840 },
+    { sym: 'HDFCBANK',   sector: 'BANKS',      base: 1765 },
+    { sym: 'ICICIBANK',  sector: 'BANKS',      base: 1295 },
+    { sym: 'AXISBANK',   sector: 'BANKS',      base: 1185 },
+    { sym: 'SBIN',       sector: 'BANKS',      base: 842 },
+    { sym: 'RELIANCE',   sector: 'ENERGY',     base: 1280 },
+    { sym: 'BHARTIARTL', sector: 'TELECOM',    base: 1625 },
+    { sym: 'INFY',       sector: 'IT',         base: 1915 },
+    { sym: 'M&M',        sector: 'AUTO',       base: 3040 },
+    { sym: 'BAJFINANCE', sector: 'FINANCIALS', base: 7180 },
+    { sym: 'HAL',        sector: 'DEFENCE',    base: 4320 },
+    { sym: 'LT',         sector: 'INFRA',      base: 3640 },
+    { sym: 'TRENT',      sector: 'RETAIL',     base: 6950 }
+  ];
+
+  let activeSectorFilter = 'ALL';
+  let scannedResults = [];
+  let modalStock = null;
+  let modalTf = 5;
+
+  function generateSimulatedCandles(basePrice, biasSign, count = 42) {
+    const out = [];
+    let px = basePrice * (1 - biasSign * 0.009);
+    const step = basePrice * 0.0018;
+    const nowSec = Math.floor(Date.now() / 1000);
+    for (let i = 0; i < count; i++) {
+      const drift = biasSign * step * 0.35;
+      const noise = (Math.sin(i * 1.7 + basePrice) * 0.65 + Math.cos(i * 0.8) * 0.45) * step;
+      const o = px;
+      const c = Math.max(1, o + drift + noise);
+      const h = Math.max(o, c) + Math.abs(Math.sin(i * 2.3)) * step * 0.7;
+      const l = Math.min(o, c) - Math.abs(Math.cos(i * 2.1)) * step * 0.7;
+      const v = Math.round(12000 + Math.abs(Math.sin(i * 1.3)) * 38000);
+      out.push({ ts: nowSec - (count - i) * 300, o, h, l, c, v });
+      px = c;
+    }
+    return out;
+  }
+
+  function detectOrderBlocks(candles) {
+    const obs = [];
+    for (let i = 2; i < candles.length - 2; i++) {
+      const prev = candles[i - 1];
+      const cur = candles[i];
+      const next = candles[i + 1];
+      const avgBody = Math.abs(prev.c - prev.o) || (cur.h - cur.l) * 0.3;
+      const impulse = Math.abs(next.c - next.o);
+
+      // Bullish OB: bearish candle followed by strong bullish expansion
+      if (cur.c < cur.o && next.c > next.o && impulse > avgBody * 1.35) {
+        const retested = candles.slice(i + 2).some(x => x.l <= cur.h && x.c >= cur.l);
+        obs.push({
+          type: 'BULL',
+          idx: i,
+          top: cur.h,
+          bottom: cur.l,
+          status: retested ? 'retested, held' : 'untested'
+        });
+      }
+      // Bearish OB: bullish candle followed by strong bearish expansion
+      if (cur.c > cur.o && next.c < next.o && impulse > avgBody * 1.35) {
+        const retested = candles.slice(i + 2).some(x => x.h >= cur.l && x.c <= cur.h);
+        obs.push({
+          type: 'BEAR',
+          idx: i,
+          top: cur.h,
+          bottom: cur.l,
+          status: retested ? 'retested, held' : 'untested'
+        });
+      }
+    }
+    return obs.slice(-4);
+  }
+
+  function calcVwapAndPoc(candles) {
+    let pvSum = 0, vSum = 0;
+    const bins = {};
+    candles.forEach(c => {
+      const typical = (c.h + c.l + c.c) / 3;
+      pvSum += typical * c.v;
+      vSum += c.v;
+      const bucket = Math.round(typical);
+      bins[bucket] = (bins[bucket] || 0) + c.v;
+    });
+    const vwap = vSum > 0 ? pvSum / vSum : candles[candles.length - 1].c;
+    let poc = vwap, maxV = -1;
+    Object.entries(bins).forEach(([px, vol]) => {
+      if (vol > maxV) { maxV = vol; poc = Number(px); }
+    });
+    return { vwap, poc };
+  }
+
+  async function fetchStockCandles(sym, basePrice, biasSign, tfMins) {
+    const token = typeof window.getActiveUpstoxToken === 'function' ? window.getActiveUpstoxToken() : '';
+    const ikey = typeof window.toUpstoxInstrumentKey === 'function' ? window.toUpstoxInstrumentKey(sym) : '';
+    if (token && ikey) {
+      try {
+        const url = `https://api.upstox.com/v2/historical-candle/intraday/${encodeURIComponent(ikey)}/1minute`;
+        const res = await fetch(url, {
+          headers: { 'Authorization': `Bearer ${token}`, 'Accept': 'application/json' }
+        });
+        if (res.ok) {
+          const j = await res.json();
+          const raw = j && j.data && Array.isArray(j.data.candles) ? j.data.candles.slice().reverse() : [];
+          if (raw.length >= 10) {
+            const buckets = {};
+            const secSpan = tfMins * 60;
+            raw.forEach(c => {
+              const sec = Math.floor(new Date(c[0]).getTime() / 1000);
+              const b = Math.floor(sec / secSpan) * secSpan;
+              if (!buckets[b]) {
+                buckets[b] = { ts: b, o: Number(c[1]), h: Number(c[2]), l: Number(c[3]), c: Number(c[4]), v: Number(c[5] || 1) };
+              } else {
+                buckets[b].h = Math.max(buckets[b].h, Number(c[2]));
+                buckets[b].l = Math.min(buckets[b].l, Number(c[3]));
+                buckets[b].c = Number(c[4]);
+                buckets[b].v += Number(c[5] || 1);
+              }
+            });
+            return Object.values(buckets).sort((a, b) => a.ts - b.ts).slice(-48);
+          }
+        }
+      } catch (e) {}
+    }
+    return generateSimulatedCandles(basePrice, biasSign, 44);
+  }
+
+  async function refreshOrderBlockScanner() {
+    const isLive = typeof window.hasAutonomousFeedCredentials === 'function' && window.hasAutonomousFeedCredentials();
+    document.getElementById('obFeedSubtitle').textContent = isLive
+      ? 'Live Upstox Order Blocks Flow • Click any stock tile to inspect intraday OB zones'
+      : 'Preview Mode (Simulated) • Log in on Profile with Upstox Daily Token for live intraday candles';
+
+    const items = [];
+    for (let idx = 0; idx < OB_UNIVERSE.length; idx++) {
+      const meta = OB_UNIVERSE[idx];
+      const q = typeof window.getLiveQuote === 'function' ? window.getLiveQuote(meta.sym) : null;
+      const ltp = q && Number(q.ltp) > 0 ? Number(q.ltp) : meta.base;
+      const chp = q && Number.isFinite(Number(q.chp)) ? Number(q.chp) : (idx % 3 === 0 ? -1.45 - (idx * 0.15) : 1.15 + (idx * 0.18));
+      const biasSign = chp >= 0 ? 1 : -1;
+
+      const candles = await fetchStockCandles(meta.sym, ltp, biasSign, 5);
+      const obs = detectOrderBlocks(candles);
+      const { vwap, poc } = calcVwapAndPoc(candles);
+      const last = candles[candles.length - 1];
+      const checksPassed = (chp >= 0 ? 1 : 0) + (last.c >= vwap ? 1 : 0) + (last.c >= poc ? 1 : 0) + (obs.length ? 1 : 0);
+      const score = Math.min(99, Math.max(48, 62 + Math.round(Math.abs(chp) * 8) + checksPassed * 4));
+
+      items.push({
+        sym: meta.sym,
+        sector: meta.sector,
+        ltp: last.c,
+        chp,
+        isBull: chp >= 0,
+        score,
+        checksText: `${chp >= 0 ? checksPassed : 4 - checksPassed + 1}/4 checks agree`,
+        candles,
+        obs,
+        vwap,
+        poc
+      });
+    }
+
+    items.sort((a, b) => b.score - a.score);
+    scannedResults = items;
+    renderFlowScreen();
+  }
+
+  function renderFlowScreen() {
+    const bullCount = scannedResults.filter(x => x.isBull).length;
+    const bearCount = scannedResults.length - bullCount;
+    document.getElementById('obBullCount').textContent = bullCount;
+    document.getElementById('obBearCount').textContent = bearCount;
+
+    // Sectors summary
+    const secMap = { ALL: { sum: 0, n: scannedResults.length } };
+    scannedResults.forEach(x => {
+      if (!secMap[x.sector]) secMap[x.sector] = { sum: 0, n: 0 };
+      secMap[x.sector].sum += x.chp;
+      secMap[x.sector].n += 1;
+    });
+
+    const secEl = document.getElementById('obSectorsList');
+    const secKeys = Object.keys(secMap);
+    secEl.innerHTML = secKeys.map(k => {
+      const avg = secMap[k].n ? secMap[k].sum / secMap[k].n : 0;
+      const isAct = activeSectorFilter === k;
+      return `
+        <div class="ob-sector-item ${isAct ? 'active' : ''}" onclick="activeSectorFilter='${k}'; renderFlowScreen();">
+          <span>${k === 'ALL' ? 'ALL SECTORS' : k}</span>
+          <span class="${avg >= 0 ? 'pos' : 'neg'}">${avg >= 0 ? '+' : ''}${avg.toFixed(2)}%</span>
+        </div>
+      `;
+    }).join('');
+
+    const visible = activeSectorFilter === 'ALL'
+      ? scannedResults
+      : scannedResults.filter(x => x.sector === activeSectorFilter);
+
+    // Curved flow lines SVG
+    const linesSvg = document.getElementById('obLinesSvg');
+    if (linesSvg) {
+      let paths = '';
+      visible.forEach((stock, idx) => {
+        const yEnd = Math.min(405, 25 + idx * (370 / Math.max(1, visible.length)));
+        const secIdx = Math.max(0, secKeys.indexOf(stock.sector));
+        const yStart = Math.min(405, 25 + secIdx * (370 / Math.max(1, secKeys.length)));
+        const col = stock.isBull ? 'rgba(16,185,129,0.52)' : 'rgba(244,63,94,0.52)';
+        paths += `<path d="M 0 ${yStart.toFixed(1)} C 45 ${yStart.toFixed(1)}, 45 ${yEnd.toFixed(1)}, 90 ${yEnd.toFixed(1)}" fill="none" stroke="${col}" stroke-width="1.6" />`;
+      });
+      linesSvg.innerHTML = paths;
+    }
+
+    // Ranked Tiles Grid
+    const grid = document.getElementById('obTilesGrid');
+    grid.innerHTML = visible.map((s, idx) => {
+      const prices = s.candles.map(c => c.c);
+      const minP = Math.min(...prices), maxP = Math.max(...prices);
+      const span = Math.max(0.01, maxP - minP);
+      const pts = prices.map((p, i) => {
+        const x = (i / Math.max(1, prices.length - 1)) * 220;
+        const y = 42 - ((p - minP) / span) * 36;
+        return `${x.toFixed(1)},${y.toFixed(1)}`;
+      }).join(' ');
+      const col = s.isBull ? '#10b981' : '#f43f5e';
+      const lastOb = s.obs.length ? s.obs[s.obs.length - 1] : null;
+      return `
+        <div class="ob-tile ${s.isBull ? 'bull' : 'bear'}" onclick="openObModal('${s.sym}')">
+          <div class="ob-tile-head">
+            <div>
+              <div style="font-size:14px; font-weight:900;">${s.sym}</div>
+              <div style="font-size:11px; color:var(--text-secondary);">${s.sector}</div>
+              <div style="font-size:13px; font-weight:800; margin-top:2px;" class="${s.isBull ? 'pos' : 'neg'}">
+                ₹${s.ltp.toFixed(2)} (${s.isBull ? '+' : ''}${s.chp.toFixed(2)}%)
+              </div>
+            </div>
+            <div class="ob-score-ring ${s.isBull ? 'pos' : 'neg'}">${s.score}</div>
+          </div>
+
+          <svg class="ob-spark" viewBox="0 0 220 46" preserveAspectRatio="no
