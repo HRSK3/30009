@@ -11,7 +11,7 @@
     .ob-count-num { font-size:19px; font-weight:900; line-height:1.1; }
     .ob-count-lbl { font-size:9px; text-transform:uppercase; letter-spacing:0.6px; color:var(--text-secondary); font-weight:700; }
 
-    /* Compact controls bar with exact "Scan Live" sized buttons */
+    /* Compact pill switchers (exact same size as Scan Live) */
     .ob-controls {
       display: flex;
       align-items: center;
@@ -124,7 +124,7 @@
         ⏳ Yet to Test <span id="countUntested">0/7</span>
       </button>
       <input type="text" id="obSearchInput" class="ob-search" placeholder="Filter (e.g. HAL)" oninput="renderActiveBox()" />
-      <span class="tag tag-accent" id="obApiTag">CORS-Safe Live Scan</span>
+      <span class="tag tag-bull" id="obApiTag">Upstox Proxy Ready</span>
     </div>
 
     <div class="ob-tiles-grid" id="obTilesGrid">
@@ -165,6 +165,9 @@
 </div>
 
 <script>
+  // Your dedicated Upstox Cloudflare Worker proxy (bypasses browser CORS)
+  const UPSTOX_PROXY_URL = 'https://upstox-proxy.hrithikrainask0048.workers.dev';
+
   const SECTOR_MAP = {
     HDFCBANK:'BANKS', ICICIBANK:'BANKS', SBIN:'BANKS', AXISBANK:'BANKS', KOTAKBANK:'BANKS',
     INDUSINDBK:'BANKS', BANKBARODA:'BANKS', PNB:'BANKS', CANBK:'BANKS',
@@ -268,35 +271,29 @@
   async function fetchRealCandles(ikey, tfMins) {
     const token = typeof window.getActiveUpstoxToken === 'function' ? window.getActiveUpstoxToken() : '';
     if (!token || !ikey) return [];
-    const targetUrl = `https://api.upstox.com/v2/historical-candle/intraday/${encodeURIComponent(ikey)}/1minute`;
-    const proxyUrls = [
-      targetUrl,
-      `https://corsproxy.io/?url=${encodeURIComponent(targetUrl)}`
-    ];
-    for (const url of proxyUrls) {
-      try {
-        const res = await fetch(url, {
-          headers: { 'Authorization': `Bearer ${token}`, 'Accept': 'application/json' }
-        });
-        if (!res.ok) continue;
-        const j = await res.json();
-        const raw = j?.data?.candles ? j.data.candles.slice().reverse() : [];
-        if (!raw.length) continue;
-        const buckets = {}, secSpan = tfMins * 60;
-        raw.forEach(c => {
-          const b = Math.floor(Math.floor(new Date(c[0]).getTime() / 1000) / secSpan) * secSpan;
-          if (!buckets[b]) buckets[b] = { ts: b, o: +c[1], h: +c[2], l: +c[3], c: +c[4], v: +(c[5] || 1) };
-          else {
-            buckets[b].h = Math.max(buckets[b].h, +c[2]);
-            buckets[b].l = Math.min(buckets[b].l, +c[3]);
-            buckets[b].c = +c[4];
-            buckets[b].v += +(c[5] || 1);
-          }
-        });
-        return Object.values(buckets).sort((a, b) => a.ts - b.ts).slice(-56);
-      } catch (e) {}
+    try {
+      const res = await fetch(`${UPSTOX_PROXY_URL}?ikey=${encodeURIComponent(ikey)}`, {
+        headers: { 'Authorization': `Bearer ${token}`, 'Accept': 'application/json' }
+      });
+      if (!res.ok) return [];
+      const j = await res.json();
+      const raw = j?.data?.candles ? j.data.candles.slice().reverse() : [];
+      if (!raw.length) return [];
+      const buckets = {}, secSpan = tfMins * 60;
+      raw.forEach(c => {
+        const b = Math.floor(Math.floor(new Date(c[0]).getTime() / 1000) / secSpan) * secSpan;
+        if (!buckets[b]) buckets[b] = { ts: b, o: +c[1], h: +c[2], l: +c[3], c: +c[4], v: +(c[5] || 1) };
+        else {
+          buckets[b].h = Math.max(buckets[b].h, +c[2]);
+          buckets[b].l = Math.min(buckets[b].l, +c[3]);
+          buckets[b].c = +c[4];
+          buckets[b].v += +(c[5] || 1);
+        }
+      });
+      return Object.values(buckets).sort((a, b) => a.ts - b.ts).slice(-56);
+    } catch (e) {
+      return [];
     }
-    return [];
   }
 
   async function refreshOrderBlockScanner() {
@@ -339,15 +336,15 @@
       return { sym: meta.sym, ikey: meta.ikey, sector: SECTOR_MAP[meta.sym] || 'F&O', ltp, chp, vwap, isBull, score };
     }).filter(Boolean).sort((a, b) => b.score - a.score).slice(0, 28);
 
+    document.getElementById('obFeedSubtitle').textContent = `Step 2/2: Scanning ${preRanked.length} top movers via Upstox Proxy...`;
+
     const testedBucket = [];
     const untestedBucket = [];
-    let gotAnyCandles = false;
 
     for (const item of preRanked) {
       if (testedBucket.length >= 7 && untestedBucket.length >= 7) break;
       const candles = await fetchRealCandles(item.ikey, 5);
       if (!candles.length) continue;
-      gotAnyCandles = true;
       const obs = detectOrderBlocks(candles);
       if (!obs.length) continue;
 
@@ -358,21 +355,13 @@
       else if (!latestOb.isTested && untestedBucket.length < 7) untestedBucket.push(enriched);
     }
 
-    // If browser CORS blocked Upstox historical candles on all requests, still show top live quote movers in Tested/Yet-to-Test
-    if (!gotAnyCandles && preRanked.length) {
-      preRanked.slice(0, 7).forEach(x => testedBucket.push({ ...x, candles: [], obs: [], latestOb: { status: 'Live quote (click chart)', type: x.isBull ? 'BULL' : 'BEAR' } }));
-      preRanked.slice(7, 14).forEach(x => untestedBucket.push({ ...x, candles: [], obs: [], latestOb: { status: 'Live quote (click chart)', type: x.isBull ? 'BULL' : 'BEAR' } }));
-      document.getElementById('obApiTag').textContent = 'Live Quotes Active (Candles CORS Blocked)';
-    } else {
-      document.getElementById('obApiTag').textContent = 'Live Quotes + Intraday OB Active';
-    }
-
     topTestedList = testedBucket.sort((a, b) => b.score - a.score).slice(0, 7);
     topUntestedList = untestedBucket.sort((a, b) => b.score - a.score).slice(0, 7);
     hasAutoScannedLive = true;
 
     document.getElementById('countTested').textContent = `${topTestedList.length}/7`;
     document.getElementById('countUntested').textContent = `${topUntestedList.length}/7`;
+    document.getElementById('obApiTag').textContent = 'Live Proxy + A+ OB Active';
 
     const allShown = [...topTestedList, ...topUntestedList];
     const bulls = allShown.filter(x => x.isBull).length;
@@ -393,17 +382,13 @@
     const grid = document.getElementById('obTilesGrid');
 
     if (!list.length) {
-      grid.innerHTML = `<div class="ob-empty-msg">No <b>${activeTab === 'TESTED' ? 'Tested OB' : 'Yet to Test OB'}</b> setups right now. Try switching tabs or clicking <b>↻ Scan Live</b>.</div>`;
+      grid.innerHTML = `<div class="ob-empty-msg">No <b>${activeTab === 'TESTED' ? 'Tested OB' : 'Yet to Test OB'}</b> A+ setups right now on 5m candles.<br/><span style="font-size:11px;">Try the other tab or press <b>↻ Scan Live</b>.</span></div>`;
       return;
     }
 
     grid.innerHTML = list.map((s, idx) => {
-      let sparkHtml = '<div style="height:36px; display:grid; place-items:center; font-size:10px; color:var(--text-secondary);">Tap to load chart</div>';
-      if (s.candles.length >= 2) {
-        const prices = s.candles.map(c => c.c), minP = Math.min(...prices), span = Math.max(0.01, Math.max(...prices) - minP);
-        const pts = prices.map((p, i) => `${((i / Math.max(1, prices.length - 1)) * 220).toFixed(1)},${(38 - ((p - minP) / span) * 32).toFixed(1)}`).join(' ');
-        sparkHtml = `<svg class="ob-spark" viewBox="0 0 220 42" preserveAspectRatio="none"><polyline fill="none" stroke="${s.isBull ? '#10b981' : '#f43f5e'}" stroke-width="2" points="${pts}"/></svg>`;
-      }
+      const prices = s.candles.map(c => c.c), minP = Math.min(...prices), span = Math.max(0.01, Math.max(...prices) - minP);
+      const pts = prices.map((p, i) => `${((i / Math.max(1, prices.length - 1)) * 220).toFixed(1)},${(38 - ((p - minP) / span) * 32).toFixed(1)}`).join(' ');
       return `<div class="ob-tile ${s.isBull ? 'bull' : 'bear'}" onclick="openObModal('${s.sym}')">
         <div class="ob-tile-head">
           <div>
@@ -413,7 +398,7 @@
           </div>
           <div class="ob-score-ring ${s.isBull ? 'pos' : 'neg'}">${s.score}</div>
         </div>
-        ${sparkHtml}
+        <svg class="ob-spark" viewBox="0 0 220 42" preserveAspectRatio="none"><polyline fill="none" stroke="${s.isBull ? '#10b981' : '#f43f5e'}" stroke-width="2" points="${pts}"/></svg>
         <div class="ob-tile-foot">
           <span>#${idx + 1} • ${s.latestOb.status}</span>
           <span class="tag ${s.latestOb.type === 'BULL' ? 'tag-bull' : 'tag-bear'}">${s.latestOb.type === 'BULL' ? '+OB' : '-OB'}</span>
@@ -454,7 +439,7 @@
 
     const svg = document.getElementById('mCandlesSvg'), candles = s.candles;
     if (!candles.length) {
-      svg.innerHTML = `<text x="460" y="180" text-anchor="middle" fill="#94a3b8" font-size="14">Browser CORS blocked Upstox intraday candles for ${s.sym}.</text>`;
+      svg.innerHTML = `<text x="460" y="180" text-anchor="middle" fill="#94a3b8" font-size="14">No intraday candles returned via proxy for ${s.sym}.</text>`;
       return;
     }
 
