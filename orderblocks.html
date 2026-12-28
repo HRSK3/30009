@@ -105,7 +105,7 @@
   <div class="section-shell">
     <div class="ob-top-bar">
       <div>
-        <div class="section-shell-title"><span>🔥 A+ Order Blocks</span></div>
+        <div class="section-shell-title"><span>🔥 A+ Order Blocks (Full F&amp;O Scanner)</span></div>
         <div style="font-size:11.5px; color:var(--text-secondary);" id="obFeedSubtitle">Waiting for Upstox live session...</div>
       </div>
       <div class="ob-counts">
@@ -124,7 +124,7 @@
         ⏳ Yet to Test <span id="countUntested">0/7</span>
       </button>
       <input type="text" id="obSearchInput" class="ob-search" placeholder="Filter (e.g. HAL)" oninput="renderActiveBox()" />
-      <span class="tag tag-bull" id="obApiTag">Upstox Proxy Ready</span>
+      <span class="tag tag-bull" id="obApiTag">Full ~216 F&amp;O Ready</span>
     </div>
 
     <div class="ob-tiles-grid" id="obTilesGrid">
@@ -165,46 +165,34 @@
 </div>
 
 <script>
-  // Your dedicated Upstox Cloudflare Worker proxy (bypasses browser CORS)
   const UPSTOX_PROXY_URL = 'https://upstox-proxy.hrithikrainask0048.workers.dev';
 
   const SECTOR_MAP = {
     HDFCBANK:'BANKS', ICICIBANK:'BANKS', SBIN:'BANKS', AXISBANK:'BANKS', KOTAKBANK:'BANKS',
-    INDUSINDBK:'BANKS', BANKBARODA:'BANKS', PNB:'BANKS', CANBK:'BANKS',
-    INFY:'IT', TCS:'IT', HCLTECH:'IT', WIPRO:'IT', TECHM:'IT',
-    SUNPHARMA:'HEALTHCARE', CIPLA:'HEALTHCARE', DRREDDY:'HEALTHCARE',
-    'M&M':'AUTO', MARUTI:'AUTO', TATAMOTORS:'AUTO', 'BAJAJ-AUTO':'AUTO', EICHERMOT:'AUTO',
-    RELIANCE:'ENERGY', ONGC:'ENERGY', BPCL:'ENERGY', NTPC:'ENERGY', POWERGRID:'ENERGY', TATAPOWER:'ENERGY',
-    BAJFINANCE:'FINANCIALS', BAJAJFINSV:'FINANCIALS', SHRIRAMFIN:'FINANCIALS',
-    HAL:'DEFENCE', BEL:'DEFENCE', LT:'INFRA', ULTRACEMCO:'INFRA', ADANIPORTS:'INFRA', DLF:'REALTY',
-    TATASTEEL:'METALS', JSWSTEEL:'METALS', HINDALCO:'METALS', COALINDIA:'METALS',
-    BHARTIARTL:'TELECOM', TRENT:'RETAIL', TITAN:'RETAIL', ITC:'FMCG', HINDUNILVR:'FMCG'
+    INDUSINDBK:'BANKS', BANKBARODA:'BANKS', PNB:'BANKS', CANBK:'BANKS', FEDERALBNK:'BANKS',
+    IDFCFIRSTB:'BANKS', AUBANK:'BANKS', BANDHANBNK:'BANKS', RBLBANK:'BANKS',
+    INFY:'IT', TCS:'IT', HCLTECH:'IT', WIPRO:'IT', TECHM:'IT', LTIM:'IT', COFORGE:'IT', PERSISTENT:'IT', MPHASIS:'IT',
+    SUNPHARMA:'HEALTHCARE', CIPLA:'HEALTHCARE', DRREDDY:'HEALTHCARE', DIVISLAB:'HEALTHCARE', LUPIN:'HEALTHCARE', AUROPHARMA:'HEALTHCARE', APOLLOHOSP:'HEALTHCARE',
+    'M&M':'AUTO', MARUTI:'AUTO', TATAMOTORS:'AUTO', 'BAJAJ-AUTO':'AUTO', EICHERMOT:'AUTO', HEROMOTOCO:'AUTO', TVSMOTOR:'AUTO',
+    RELIANCE:'ENERGY', ONGC:'ENERGY', BPCL:'ENERGY', IOC:'ENERGY', GAIL:'ENERGY', NTPC:'ENERGY', POWERGRID:'ENERGY', TATAPOWER:'ENERGY',
+    BAJFINANCE:'FINANCIALS', BAJAJFINSV:'FINANCIALS', JIOFIN:'FINANCIALS', HDFCLIFE:'FINANCIALS', SBILIFE:'FINANCIALS', CHOLAFIN:'FINANCIALS', SHRIRAMFIN:'FINANCIALS',
+    HAL:'DEFENCE', BEL:'DEFENCE', MAZDOCK:'DEFENCE', BHEL:'DEFENCE',
+    LT:'INFRA', ULTRACEMCO:'INFRA', GRASIM:'INFRA', ADANIPORTS:'INFRA', DLF:'REALTY',
+    TATASTEEL:'METALS', JSWSTEEL:'METALS', HINDALCO:'METALS', VEDL:'METALS', COALINDIA:'METALS',
+    BHARTIARTL:'TELECOM', IDEA:'TELECOM', INDUSTOWER:'TELECOM',
+    TRENT:'RETAIL', TITAN:'RETAIL', DMART:'RETAIL', ITC:'FMCG', HINDUNILVR:'FMCG', NESTLEIND:'FMCG', BRITANNIA:'FMCG'
   };
 
+  // Fallback list only if Worker ?mode=fno-list is unreachable
   const FNO_UNIVERSE = [
     { sym:'SUNPHARMA',  ikey:'NSE_EQ|INE044A01036' }, { sym:'HDFCBANK',   ikey:'NSE_EQ|INE040A01034' },
     { sym:'ICICIBANK',  ikey:'NSE_EQ|INE090A01021' }, { sym:'AXISBANK',   ikey:'NSE_EQ|INE238A01034' },
     { sym:'SBIN',       ikey:'NSE_EQ|INE062A01020' }, { sym:'KOTAKBANK',  ikey:'NSE_EQ|INE237A01028' },
-    { sym:'INDUSINDBK', ikey:'NSE_EQ|INE095A01012' }, { sym:'BANKBARODA', ikey:'NSE_EQ|INE028A01039' },
     { sym:'RELIANCE',   ikey:'NSE_EQ|INE002A01018' }, { sym:'BHARTIARTL', ikey:'NSE_EQ|INE397D01024' },
     { sym:'INFY',       ikey:'NSE_EQ|INE009A01021' }, { sym:'TCS',        ikey:'NSE_EQ|INE467B01029' },
-    { sym:'HCLTECH',    ikey:'NSE_EQ|INE860A01027' }, { sym:'WIPRO',      ikey:'NSE_EQ|INE075A01022' },
-    { sym:'TECHM',      ikey:'NSE_EQ|INE669C01036' }, { sym:'M&M',        ikey:'NSE_EQ|INE101A01026' },
-    { sym:'MARUTI',     ikey:'NSE_EQ|INE585B01010' }, { sym:'TATAMOTORS', ikey:'NSE_EQ|INE155A01022' },
-    { sym:'BAJAJ-AUTO', ikey:'NSE_EQ|INE917I01010' }, { sym:'EICHERMOT',  ikey:'NSE_EQ|INE066A01021' },
-    { sym:'BAJFINANCE', ikey:'NSE_EQ|INE296A01024' }, { sym:'BAJAJFINSV', ikey:'NSE_EQ|INE918I01026' },
-    { sym:'HAL',        ikey:'NSE_EQ|INE066F01012' }, { sym:'BEL',        ikey:'NSE_EQ|INE263A01024' },
-    { sym:'LT',         ikey:'NSE_EQ|INE018A01030' }, { sym:'TRENT',      ikey:'NSE_EQ|INE849A01020' },
-    { sym:'TITAN',      ikey:'NSE_EQ|INE280A01028' }, { sym:'ITC',        ikey:'NSE_EQ|INE154A01025' },
-    { sym:'HINDUNILVR', ikey:'NSE_EQ|INE030A01027' }, { sym:'ONGC',       ikey:'NSE_EQ|INE213A01029' },
-    { sym:'NTPC',       ikey:'NSE_EQ|INE733E01010' }, { sym:'POWERGRID',  ikey:'NSE_EQ|INE752E01010' },
-    { sym:'TATASTEEL',  ikey:'NSE_EQ|INE081A01020' }, { sym:'JSWSTEEL',   ikey:'NSE_EQ|INE019A01038' },
-    { sym:'HINDALCO',   ikey:'NSE_EQ|INE038A01020' }, { sym:'COALINDIA',  ikey:'NSE_EQ|INE522F01014' },
-    { sym:'CIPLA',      ikey:'NSE_EQ|INE059A01026' }, { sym:'DRREDDY',    ikey:'NSE_EQ|INE089A01031' },
-    { sym:'ADANIPORTS', ikey:'NSE_EQ|INE742F01042' }, { sym:'ULTRACEMCO', ikey:'NSE_EQ|INE481G01011' },
-    { sym:'DLF',        ikey:'NSE_EQ|INE271C01023' }, { sym:'PNB',        ikey:'NSE_EQ|INE160A01022' },
-    { sym:'CANBK',      ikey:'NSE_EQ|INE476A01022' }, { sym:'TATAPOWER',  ikey:'NSE_EQ|INE245A01021' },
-    { sym:'BPCL',       ikey:'NSE_EQ|INE029A01011' }, { sym:'SHRIRAMFIN', ikey:'NSE_EQ|INE721A01047' }
+    { sym:'M&M',        ikey:'NSE_EQ|INE101A01026' }, { sym:'BAJFINANCE', ikey:'NSE_EQ|INE296A01024' },
+    { sym:'HAL',        ikey:'NSE_EQ|INE066F01012' }, { sym:'LT',         ikey:'NSE_EQ|INE018A01030' },
+    { sym:'TRENT',      ikey:'NSE_EQ|INE849A01020' }
   ];
 
   let activeTab = 'TESTED';
@@ -221,6 +209,28 @@
     renderActiveBox();
   }
 
+  async function loadAllFnoStocks() {
+    const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date());
+    const cacheKey = 'upstox_all_fno_216_' + today;
+    try {
+      const cached = JSON.parse(localStorage.getItem(cacheKey) || 'null');
+      if (Array.isArray(cached) && cached.length > 150) return cached;
+    } catch (e) {}
+
+    try {
+      const res = await fetch(`${UPSTOX_PROXY_URL}?mode=fno-list`);
+      if (res.ok) {
+        const j = await res.json();
+        if (Array.isArray(j.stocks) && j.stocks.length > 100) {
+          localStorage.setItem(cacheKey, JSON.stringify(j.stocks));
+          return j.stocks;
+        }
+      }
+    } catch (e) {}
+    return FNO_UNIVERSE;
+  }
+
+  // Strict A+ Order Block: Liquidity Sweep + Displacement Body Close + Fair Value Gap + Unmitigated
   function detectOrderBlocks(candles) {
     const obs = [];
     if (!candles || candles.length < 8) return obs;
@@ -306,11 +316,15 @@
     }
 
     if (scanBtn) { scanBtn.disabled = true; scanBtn.textContent = 'Scanning...'; }
-    document.getElementById('obFeedSubtitle').textContent = 'Step 1/2: Fetching 1-call live batch quotes...';
+    document.getElementById('obFeedSubtitle').textContent = 'Loading full NSE F&O stock universe...';
 
+    const ALL_FNO = await loadAllFnoStocks();
+    document.getElementById('obFeedSubtitle').textContent = `Step 1/2: Fetching 1-call live quotes for ALL ${ALL_FNO.length} F&O stocks...`;
+
+    // Upstox allows up to 500 keys per batch quote request
     const quoteMap = {};
     try {
-      const ikeys = FNO_UNIVERSE.map(x => x.ikey).join(',');
+      const ikeys = ALL_FNO.map(x => x.ikey).slice(0, 490).join(',');
       const res = await fetch(`https://api.upstox.com/v2/market-quote/quotes?instrument_key=${encodeURIComponent(ikeys)}`, {
         headers: { 'Authorization': `Bearer ${token}`, 'Accept': 'application/json' }
       });
@@ -322,7 +336,8 @@
       }
     } catch (e) {}
 
-    const preRanked = FNO_UNIVERSE.map(meta => {
+    // Pre-rank ALL F&O stocks by momentum & VWAP alignment, then scan intraday candles until 7 Tested + 7 Yet-to-Test are filled
+    const preRanked = ALL_FNO.map(meta => {
       const q = quoteMap[meta.ikey];
       if (!q) return null;
       const ltp = +q.last_price;
@@ -334,15 +349,20 @@
       const isBull = netChg >= 0;
       const score = Math.min(99, Math.max(40, 56 + Math.round(Math.abs(chp) * 9) + ((isBull && ltp >= vwap) || (!isBull && ltp <= vwap) ? 8 : 0)));
       return { sym: meta.sym, ikey: meta.ikey, sector: SECTOR_MAP[meta.sym] || 'F&O', ltp, chp, vwap, isBull, score };
-    }).filter(Boolean).sort((a, b) => b.score - a.score).slice(0, 28);
-
-    document.getElementById('obFeedSubtitle').textContent = `Step 2/2: Scanning ${preRanked.length} top movers via Upstox Proxy...`;
+    }).filter(Boolean).sort((a, b) => b.score - a.score);
 
     const testedBucket = [];
     const untestedBucket = [];
+    let checkedCount = 0;
 
     for (const item of preRanked) {
       if (testedBucket.length >= 7 && untestedBucket.length >= 7) break;
+      checkedCount++;
+      if (checkedCount % 4 === 1) {
+        document.getElementById('obFeedSubtitle').textContent =
+          `Step 2/2: Scanning ${checkedCount}/${preRanked.length} F&O stocks (Tested: ${testedBucket.length}/7 • Fresh: ${untestedBucket.length}/7)...`;
+      }
+
       const candles = await fetchRealCandles(item.ikey, 5);
       if (!candles.length) continue;
       const obs = detectOrderBlocks(candles);
@@ -361,7 +381,7 @@
 
     document.getElementById('countTested').textContent = `${topTestedList.length}/7`;
     document.getElementById('countUntested').textContent = `${topUntestedList.length}/7`;
-    document.getElementById('obApiTag').textContent = 'Live Proxy + A+ OB Active';
+    document.getElementById('obApiTag').textContent = `${ALL_FNO.length} F&O • Scanned ${checkedCount}`;
 
     const allShown = [...topTestedList, ...topUntestedList];
     const bulls = allShown.filter(x => x.isBull).length;
@@ -369,7 +389,7 @@
     document.getElementById('obBearCount').textContent = allShown.length - bulls;
 
     const nowTime = new Date().toLocaleTimeString('en-IN', { timeZone:'Asia/Kolkata', hour:'2-digit', minute:'2-digit', second:'2-digit' });
-    document.getElementById('obFeedSubtitle').textContent = `Synced ${nowTime} IST • ${allShown.length} A+ Stocks (<15 cap)`;
+    document.getElementById('obFeedSubtitle').textContent = `Synced ${nowTime} IST • ${allShown.length} A+ Stocks (<15 cap) from ${ALL_FNO.length} F&O`;
 
     if (scanBtn) { scanBtn.disabled = false; scanBtn.textContent = '↻ Scan Live'; }
     renderActiveBox();
