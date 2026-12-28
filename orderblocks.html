@@ -5,258 +5,80 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Order Blocks Flow — Sniper A+ 30009</title>
   <style>
-    .ob-top-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin-bottom: 12px;
-    }
-    .ob-controls {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 14px;
-    }
-    .ob-search {
-      max-width: 220px;
-      padding: 7px 11px !important;
-      font-size: 13px !important;
-    }
-    .ob-counts {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-    }
-    .ob-count-box {
-      text-align: center;
-      min-width: 58px;
-    }
-    .ob-count-num {
-      font-size: 21px;
-      font-weight: 900;
-      line-height: 1.1;
-    }
-    .ob-count-lbl {
-      font-size: 9.5px;
-      text-transform: uppercase;
-      letter-spacing: 0.6px;
-      color: var(--text-secondary);
-      font-weight: 700;
-    }
-    .ob-flow-wrap {
-      display: grid;
-      grid-template-columns: 195px 76px minmax(0, 1fr);
-      gap: 0;
-      align-items: stretch;
-      margin-bottom: 16px;
-    }
-    @media (max-width: 900px) {
-      .ob-flow-wrap { grid-template-columns: minmax(0, 1fr); gap: 12px; }
-      .ob-lines-col { display: none; }
-    }
-    .ob-sectors-col {
-      background: var(--bg-surface);
-      border: 1px solid var(--border-color);
-      border-radius: 16px;
-      padding: 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-      max-height: 680px;
-      overflow-y: auto;
-    }
-    .ob-sector-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 7px 9px;
-      border-radius: 9px;
-      background: var(--bg-elevated);
-      border: 1px solid transparent;
-      font-size: 11px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-    .ob-sector-item:hover, .ob-sector-item.active {
-      border-color: var(--border-glow);
-      background: var(--accent-soft);
-    }
-    .ob-lines-col { position: relative; min-height: 360px; }
-    .ob-lines-svg { width: 100%; height: 100%; display: block; }
-    .ob-tiles-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px;
-      align-content: start;
-    }
-    @media (max-width: 640px) {
-      .ob-tiles-grid { grid-template-columns: minmax(0, 1fr); }
-    }
-    .ob-tile {
-      border-radius: 14px;
-      padding: 11px 13px;
-      border: 1.5px solid var(--border-color);
-      cursor: pointer;
-      transition: transform 0.14s ease, border-color 0.18s ease;
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-    }
-    .ob-tile:hover { transform: translateY(-2px); }
-    .ob-tile.bull {
-      background: linear-gradient(135deg, rgba(16, 185, 129, 0.14), rgba(13, 20, 33, 0.92));
-      border-color: rgba(16, 185, 129, 0.38);
-    }
-    .ob-tile.bear {
-      background: linear-gradient(135deg, rgba(244, 63, 94, 0.14), rgba(20, 12, 18, 0.92));
-      border-color: rgba(244, 63, 94, 0.38);
-    }
-    .ob-tile-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 8px;
-    }
-    .ob-score-ring {
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      display: grid;
-      place-items: center;
-      font-size: 12px;
-      font-weight: 900;
-      flex-shrink: 0;
-      border: 2.5px solid currentColor;
-      background: rgba(0, 0, 0, 0.35);
-    }
-    .ob-spark { width: 100%; height: 42px; display: block; }
-    .ob-tile-foot {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 10.5px;
-      color: var(--text-secondary);
-    }
-    .ob-modal-backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(4, 2, 12, 0.85);
-      backdrop-filter: blur(8px);
-      z-index: 1200;
-      padding: 16px;
-      overflow-y: auto;
-      align-items: center;
-      justify-content: center;
-    }
-    .ob-modal-backdrop.open { display: flex; }
-    .ob-modal {
-      width: 100%;
-      max-width: 960px;
-      background: var(--bg-surface-solid);
-      border: 1.5px solid var(--border-glow);
-      border-radius: 20px;
-      padding: 18px;
-      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.82);
-    }
-    .ob-modal-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-      padding-bottom: 12px;
-      border-bottom: 1px solid var(--border-color);
-      margin-bottom: 12px;
-    }
-    .ob-tf-row { display: flex; gap: 6px; flex-wrap: wrap; }
-    .ob-chart-box {
-      background: #080b12;
-      border: 1px solid var(--border-color);
-      border-radius: 14px;
-      padding: 10px;
-      overflow: hidden;
-      margin-bottom: 12px;
-    }
-    .ob-stats-strip {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 10px;
-    }
-    @media (max-width: 680px) {
-      .ob-stats-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    }
-    .ob-mini-stat {
-      background: var(--bg-elevated);
-      border: 1px solid var(--border-color);
-      border-radius: 12px;
-      padding: 10px 12px;
-    }
+    .ob-top-bar { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:12px; }
+    .ob-controls { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:14px; }
+    .ob-search { max-width:220px; padding:7px 11px !important; font-size:13px !important; }
+    .ob-counts { display:flex; align-items:center; gap:14px; }
+    .ob-count-box { text-align:center; min-width:58px; }
+    .ob-count-num { font-size:21px; font-weight:900; line-height:1.1; }
+    .ob-count-lbl { font-size:9.5px; text-transform:uppercase; letter-spacing:0.6px; color:var(--text-secondary); font-weight:700; }
+    .ob-flow-wrap { display:grid; grid-template-columns:195px 76px minmax(0,1fr); gap:0; align-items:stretch; margin-bottom:16px; }
+    @media (max-width:900px) { .ob-flow-wrap { grid-template-columns:minmax(0,1fr); gap:12px; } .ob-lines-col { display:none; } }
+    .ob-sectors-col { background:var(--bg-surface); border:1px solid var(--border-color); border-radius:16px; padding:10px; display:flex; flex-direction:column; gap:5px; max-height:680px; overflow-y:auto; }
+    .ob-sector-item { display:flex; justify-content:space-between; align-items:center; padding:7px 9px; border-radius:9px; background:var(--bg-elevated); border:1px solid transparent; font-size:11px; font-weight:800; cursor:pointer; }
+    .ob-sector-item:hover, .ob-sector-item.active { border-color:var(--border-glow); background:var(--accent-soft); }
+    .ob-lines-col { position:relative; min-height:360px; }
+    .ob-lines-svg { width:100%; height:100%; display:block; }
+    .ob-tiles-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; align-content:start; }
+    @media (max-width:640px) { .ob-tiles-grid { grid-template-columns:minmax(0,1fr); } }
+    .ob-tile { border-radius:14px; padding:11px 13px; border:1.5px solid var(--border-color); cursor:pointer; transition:transform 0.14s ease, border-color 0.18s ease; display:flex; flex-direction:column; gap:5px; }
+    .ob-tile:hover { transform:translateY(-2px); }
+    .ob-tile.bull { background:linear-gradient(135deg, rgba(16,185,129,0.14), rgba(13,20,33,0.92)); border-color:rgba(16,185,129,0.38); }
+    .ob-tile.bear { background:linear-gradient(135deg, rgba(244,63,94,0.14), rgba(20,12,18,0.92)); border-color:rgba(244,63,94,0.38); }
+    .ob-tile-head { display:flex; justify-content:space-between; align-items:flex-start; gap:8px; }
+    .ob-score-ring { width:34px; height:34px; border-radius:50%; display:grid; place-items:center; font-size:12px; font-weight:900; flex-shrink:0; border:2.5px solid currentColor; background:rgba(0,0,0,0.35); }
+    .ob-spark { width:100%; height:42px; display:block; }
+    .ob-tile-foot { display:flex; justify-content:space-between; align-items:center; font-size:10.5px; color:var(--text-secondary); }
+    .ob-modal-backdrop { display:none; position:fixed; inset:0; background:rgba(4,2,12,0.85); backdrop-filter:blur(8px); z-index:1200; padding:16px; overflow-y:auto; align-items:center; justify-content:center; }
+    .ob-modal-backdrop.open { display:flex; }
+    .ob-modal { width:100%; max-width:960px; background:var(--bg-surface-solid); border:1.5px solid var(--border-glow); border-radius:20px; padding:18px; box-shadow:0 24px 64px rgba(0,0,0,0.82); }
+    .ob-modal-top { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; padding-bottom:12px; border-bottom:1px solid var(--border-color); margin-bottom:12px; }
+    .ob-tf-row { display:flex; gap:6px; flex-wrap:wrap; }
+    .ob-chart-box { background:#080b12; border:1px solid var(--border-color); border-radius:14px; padding:10px; overflow:hidden; margin-bottom:12px; }
+    .ob-stats-strip { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; }
+    @media (max-width:680px) { .ob-stats-strip { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+    .ob-mini-stat { background:var(--bg-elevated); border:1px solid var(--border-color); border-radius:12px; padding:10px 12px; }
   </style>
 </head>
 <body>
-
 <div id="pageContent">
   <div class="section-shell">
     <div class="ob-top-bar">
       <div>
-        <div class="section-shell-title">
-          <span>🔥 Order Blocks Session Flow (F&amp;O Universe)</span>
-        </div>
-        <div style="font-size:12px; color:var(--text-secondary);" id="obFeedSubtitle">
-          Loading F&amp;O stock universe • 1-call batch quotes • Live Order Block modal on click
-        </div>
+        <div class="section-shell-title"><span>🔥 Order Blocks Session Flow (F&amp;O Universe)</span></div>
+        <div style="font-size:12px; color:var(--text-secondary);" id="obFeedSubtitle">Loading F&amp;O stock universe...</div>
       </div>
-
       <div class="ob-counts">
-        <div class="ob-count-box">
-          <div class="ob-count-num pos" id="obBullCount">0</div>
-          <div class="ob-count-lbl">▲ Bullish</div>
-        </div>
-        <div class="ob-count-box">
-          <div class="ob-count-num neg" id="obBearCount">0</div>
-          <div class="ob-count-lbl">▼ Bearish</div>
-        </div>
+        <div class="ob-count-box"><div class="ob-count-num pos" id="obBullCount">0</div><div class="ob-count-lbl">▲ Bullish</div></div>
+        <div class="ob-count-box"><div class="ob-count-num neg" id="obBearCount">0</div><div class="ob-count-lbl">▼ Bearish</div></div>
         <button type="button" class="btn btn-sm btn-primary" onclick="refreshOrderBlockScanner()">↻ Scan Now</button>
       </div>
     </div>
-
     <div class="ob-controls">
       <input type="text" id="obSearchInput" class="ob-search" placeholder="Search stock (e.g. TRENT)" oninput="renderFlowScreen()" />
       <button type="button" class="btn btn-sm btn-primary" id="btnTop24" onclick="showAllMode=false; toggleShowBtns(); renderFlowScreen();">Top 24 Ranked</button>
       <button type="button" class="btn btn-sm" id="btnShowAll" onclick="showAllMode=true; toggleShowBtns(); renderFlowScreen();">Show All</button>
       <span class="tag tag-accent" id="obTotalBadge">0 Stocks</span>
     </div>
-
     <div class="ob-flow-wrap">
       <div class="ob-sectors-col" id="obSectorsList"></div>
-      <div class="ob-lines-col">
-        <svg id="obLinesSvg" class="ob-lines-svg" viewBox="0 0 76 420" preserveAspectRatio="none"></svg>
-      </div>
+      <div class="ob-lines-col"><svg id="obLinesSvg" class="ob-lines-svg" viewBox="0 0 76 420" preserveAspectRatio="none"></svg></div>
       <div class="ob-tiles-grid" id="obTilesGrid"></div>
     </div>
   </div>
 </div>
 
-<!-- Order Block Detail Chart Modal -->
 <div class="ob-modal-backdrop" id="obDetailModal" onclick="if(event.target===this) closeObModal()">
   <div class="ob-modal">
     <div class="ob-modal-top">
       <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
-        <div>
-          <div style="font-size:19px; font-weight:900;" id="mSym">HDFCBANK</div>
-          <div style="font-size:11.5px; color:var(--text-secondary);" id="mSector">BANKS • Order Blocks</div>
-        </div>
+        <div><div style="font-size:19px; font-weight:900;" id="mSym">HDFCBANK</div><div style="font-size:11.5px; color:var(--text-secondary);" id="mSector">BANKS</div></div>
         <div style="font-size:18px; font-weight:900;" id="mLtp">₹0.00</div>
         <span class="tag tag-bull" id="mDirPill">BULLISH</span>
         <div class="ob-score-ring pos" id="mScoreRing">90</div>
       </div>
       <button type="button" class="btn btn-sm btn-bear" onclick="closeObModal()">✕ Close</button>
     </div>
-
     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
       <div class="ob-tf-row">
         <button type="button" class="btn btn-sm" data-tf="1" onclick="changeModalTf(1)">1m</button>
@@ -264,245 +86,192 @@
         <button type="button" class="btn btn-sm btn-primary" data-tf="5" onclick="changeModalTf(5)">5m</button>
         <button type="button" class="btn btn-sm" data-tf="15" onclick="changeModalTf(15)">15m</button>
       </div>
-      <div style="font-size:11.5px; color:var(--text-secondary);" id="mMetricsLine">
-        Buy Share: — • Volume Delta: —
-      </div>
+      <div style="font-size:11.5px; color:var(--text-secondary);" id="mMetricsLine">Buy Share: —</div>
     </div>
-
-    <div class="ob-chart-box">
-      <svg id="mCandlesSvg" viewBox="0 0 880 340" style="width:100%; height:auto; display:block;"></svg>
-    </div>
-
+    <div class="ob-chart-box"><svg id="mCandlesSvg" viewBox="0 0 880 340" style="width:100%; height:auto; display:block;"></svg></div>
     <div class="ob-stats-strip">
-      <div class="ob-mini-stat">
-        <div class="card-label">Zone Status</div>
-        <div style="font-size:14px; font-weight:800; margin-top:3px;" id="mZoneStatus">Untested</div>
-        <div style="font-size:11px; color:var(--text-secondary);" id="mZoneRange">—</div>
-      </div>
-      <div class="ob-mini-stat">
-        <div class="card-label">Support 1</div>
-        <div style="font-size:15px; font-weight:900; margin-top:3px;" class="pos" id="mSup1">—</div>
-        <div style="font-size:11px; color:var(--text-secondary);">Nearest swing low</div>
-      </div>
-      <div class="ob-mini-stat">
-        <div class="card-label">POC (Volume)</div>
-        <div style="font-size:15px; font-weight:900; margin-top:3px; color:#c084fc;" id="mPoc">—</div>
-        <div style="font-size:11px; color:var(--text-secondary);">Highest volume price</div>
-      </div>
-      <div class="ob-mini-stat">
-        <div class="card-label">VWAP</div>
-        <div style="font-size:15px; font-weight:900; margin-top:3px; color:#fbbf24;" id="mVwap">—</div>
-        <div style="font-size:11px; color:var(--text-secondary);">Session average price</div>
-      </div>
+      <div class="ob-mini-stat"><div class="card-label">Zone Status</div><div style="font-size:14px; font-weight:800; margin-top:3px;" id="mZoneStatus">—</div><div style="font-size:11px; color:var(--text-secondary);" id="mZoneRange">—</div></div>
+      <div class="ob-mini-stat"><div class="card-label">Support 1</div><div style="font-size:15px; font-weight:900; margin-top:3px;" class="pos" id="mSup1">—</div><div style="font-size:11px; color:var(--text-secondary);">Nearest swing low</div></div>
+      <div class="ob-mini-stat"><div class="card-label">POC (Volume)</div><div style="font-size:15px; font-weight:900; margin-top:3px; color:#c084fc;" id="mPoc">—</div><div style="font-size:11px; color:var(--text-secondary);">Highest volume price</div></div>
+      <div class="ob-mini-stat"><div class="card-label">VWAP</div><div style="font-size:15px; font-weight:900; margin-top:3px; color:#fbbf24;" id="mVwap">—</div><div style="font-size:11px; color:var(--text-secondary);">Session average price</div></div>
     </div>
   </div>
 </div>
 
 <script>
   const SECTOR_MAP = {
-    HDFCBANK: 'BANKS', ICICIBANK: 'BANKS', SBIN: 'BANKS', AXISBANK: 'BANKS', KOTAKBANK: 'BANKS',
-    INDUSINDBK: 'BANKS', BANKBARODA: 'BANKS', PNB: 'BANKS', CANBK: 'BANKS', FEDERALBNK: 'BANKS',
-    IDFCFIRSTB: 'BANKS', AUBANK: 'BANKS', BANDHANBNK: 'BANKS', RBLBANK: 'BANKS',
-    INFY: 'IT', TCS: 'IT', HCLTECH: 'IT', WIPRO: 'IT', TECHM: 'IT', LTIM: 'IT', COFORGE: 'IT', PERSISTENT: 'IT', MPHASIS: 'IT',
-    SUNPHARMA: 'HEALTHCARE', CIPLA: 'HEALTHCARE', DRREDDY: 'HEALTHCARE', DIVISLAB: 'HEALTHCARE', LUPIN: 'HEALTHCARE', AUROPHARMA: 'HEALTHCARE', APOLLOHOSP: 'HEALTHCARE',
-    'M&M': 'AUTO', MARUTI: 'AUTO', TATAMOTORS: 'AUTO', 'BAJAJ-AUTO': 'AUTO', EICHERMOT: 'AUTO', HEROMOTOCO: 'AUTO', TVSMOTOR: 'AUTO',
-    RELIANCE: 'ENERGY', ONGC: 'ENERGY', BPCL: 'ENERGY', IOC: 'ENERGY', GAIL: 'ENERGY', NTPC: 'ENERGY', POWERGRID: 'ENERGY', TATAPOWER: 'ENERGY',
-    BAJFINANCE: 'FINANCIALS', BAJAJFINSV: 'FINANCIALS', JIOFIN: 'FINANCIALS', HDFCLIFE: 'FINANCIALS', SBILIFE: 'FINANCIALS', CHOLAFIN: 'FINANCIALS', SHRIRAMFIN: 'FINANCIALS',
-    HAL: 'DEFENCE', BEL: 'DEFENCE', MAZDOCK: 'DEFENCE', BHEL: 'DEFENCE',
-    LT: 'INFRA', ULTRACEMCO: 'INFRA', GRASIM: 'INFRA', ADANIPORTS: 'INFRA', DLF: 'REALTY',
-    TATASTEEL: 'METALS', JSWSTEEL: 'METALS', HINDALCO: 'METALS', VEDL: 'METALS', COALINDIA: 'METALS',
-    BHARTIARTL: 'TELECOM', IDEA: 'TELECOM', INDUSTOWER: 'TELECOM',
-    TRENT: 'RETAIL', TITAN: 'RETAIL', DMART: 'RETAIL', ITC: 'FMCG', HINDUNILVR: 'FMCG', NESTLEIND: 'FMCG', BRITANNIA: 'FMCG'
+    HDFCBANK:'BANKS', ICICIBANK:'BANKS', SBIN:'BANKS', AXISBANK:'BANKS', KOTAKBANK:'BANKS',
+    INFY:'IT', TCS:'IT', SUNPHARMA:'HEALTHCARE', 'M&M':'AUTO', TATAMOTORS:'AUTO',
+    RELIANCE:'ENERGY', BAJFINANCE:'FINANCIALS', HAL:'DEFENCE', BEL:'DEFENCE',
+    LT:'INFRA', BHARTIARTL:'TELECOM', TRENT:'RETAIL'
   };
-
   const FALLBACK_UNIVERSE = [
-    { sym: 'SUNPHARMA',  ikey: 'NSE_EQ|INE044A01036', base: 1840 },
-    { sym: 'HDFCBANK',   ikey: 'NSE_EQ|INE040A01034', base: 1765 },
-    { sym: 'ICICIBANK',  ikey: 'NSE_EQ|INE090A01021', base: 1295 },
-    { sym: 'AXISBANK',   ikey: 'NSE_EQ|INE238A01034', base: 1185 },
-    { sym: 'SBIN',       ikey: 'NSE_EQ|INE062A01020', base: 842 },
-    { sym: 'RELIANCE',   ikey: 'NSE_EQ|INE002A01018', base: 1280 },
-    { sym: 'BHARTIARTL', ikey: 'NSE_EQ|INE397D01024', base: 1625 },
-    { sym: 'INFY',       ikey: 'NSE_EQ|INE009A01021', base: 1915 },
-    { sym: 'M&M',        ikey: 'NSE_EQ|INE101A01026', base: 3040 },
-    { sym: 'BAJFINANCE', ikey: 'NSE_EQ|INE296A01024', base: 7180 },
-    { sym: 'HAL',        ikey: 'NSE_EQ|INE066F01012', base: 4320 },
-    { sym: 'LT',         ikey: 'NSE_EQ|INE018A01030', base: 3640 },
-    { sym: 'TRENT',      ikey: 'NSE_EQ|INE849A01020', base: 6950 }
+    { sym:'SUNPHARMA', ikey:'NSE_EQ|INE044A01036', base:1840 },
+    { sym:'HDFCBANK', ikey:'NSE_EQ|INE040A01034', base:1765 },
+    { sym:'ICICIBANK', ikey:'NSE_EQ|INE090A01021', base:1295 },
+    { sym:'AXISBANK', ikey:'NSE_EQ|INE238A01034', base:1185 },
+    { sym:'SBIN', ikey:'NSE_EQ|INE062A01020', base:842 },
+    { sym:'RELIANCE', ikey:'NSE_EQ|INE002A01018', base:1280 },
+    { sym:'BHARTIARTL', ikey:'NSE_EQ|INE397D01024', base:1625 },
+    { sym:'INFY', ikey:'NSE_EQ|INE009A01021', base:1915 },
+    { sym:'M&M', ikey:'NSE_EQ|INE101A01026', base:3040 },
+    { sym:'BAJFINANCE', ikey:'NSE_EQ|INE296A01024', base:7180 },
+    { sym:'HAL', ikey:'NSE_EQ|INE066F01012', base:4320 },
+    { sym:'LT', ikey:'NSE_EQ|INE018A01030', base:3640 },
+    { sym:'TRENT', ikey:'NSE_EQ|INE849A01020', base:6950 }
   ];
-
-  let activeSectorFilter = 'ALL';
-  let showAllMode = false;
-  let scannedResults = [];
-  let modalStock = null;
-  let modalTf = 5;
+  let activeSectorFilter = 'ALL', showAllMode = false, scannedResults = [], modalStock = null, modalTf = 5;
 
   function toggleShowBtns() {
     document.getElementById('btnTop24').className = 'btn btn-sm ' + (!showAllMode ? 'btn-primary' : '');
     document.getElementById('btnShowAll').className = 'btn btn-sm ' + (showAllMode ? 'btn-primary' : '');
   }
-
-  function generateSimCandles(basePrice, biasSign, count = 36) {
-    const out = [];
-    let px = basePrice * (1 - biasSign * 0.008);
-    const step = basePrice * 0.0018;
-    const nowSec = Math.floor(Date.now() / 1000);
+  function generateSimCandles(basePrice, biasSign, count = 32) {
+    const out = []; let px = basePrice * (1 - biasSign * 0.008); const step = basePrice * 0.0018; const nowSec = Math.floor(Date.now()/1000);
     for (let i = 0; i < count; i++) {
-      const o = px;
-      const c = Math.max(1, o + biasSign * step * 0.35 + Math.sin(i * 1.6 + basePrice) * step * 0.65);
-      const h = Math.max(o, c) + Math.abs(Math.sin(i * 2.1)) * step * 0.6;
-      const l = Math.min(o, c) - Math.abs(Math.cos(i * 1.9)) * step * 0.6;
-      const v = Math.round(12000 + Math.abs(Math.sin(i * 1.2)) * 35000);
-      out.push({ ts: nowSec - (count - i) * 300, o, h, l, c, v });
+      const o = px; const c = Math.max(1, o + biasSign*step*0.35 + Math.sin(i*1.6+basePrice)*step*0.65);
+      out.push({ ts: nowSec-(count-i)*300, o, h: Math.max(o,c)+Math.abs(Math.sin(i*2.1))*step*0.6, l: Math.min(o,c)-Math.abs(Math.cos(i*1.9))*step*0.6, c, v: Math.round(12000+Math.abs(Math.sin(i*1.2))*35000) });
       px = c;
     }
     return out;
   }
-
   function detectOrderBlocks(candles) {
     const obs = [];
     for (let i = 2; i < candles.length - 2; i++) {
-      const prev = candles[i - 1], cur = candles[i], next = candles[i + 1];
+      const prev = candles[i-1], cur = candles[i], next = candles[i+1];
       const avgBody = Math.abs(prev.c - prev.o) || (cur.h - cur.l) * 0.3;
       const impulse = Math.abs(next.c - next.o);
-      if (cur.c < cur.o && next.c > next.o && impulse > avgBody * 1.35) {
-        const retested = candles.slice(i + 2).some(x => x.l <= cur.h && x.c >= cur.l);
-        obs.push({ type: 'BULL', idx: i, top: cur.h, bottom: cur.l, status: retested ? 'retested, held' : 'untested' });
-      }
-      if (cur.c > cur.o && next.c < next.o && impulse > avgBody * 1.35) {
-        const retested = candles.slice(i + 2).some(x => x.h >= cur.l && x.c <= cur.h);
-        obs.push({ type: 'BEAR', idx: i, top: cur.h, bottom: cur.l, status: retested ? 'retested, held' : 'untested' });
-      }
+      if (cur.c < cur.o && next.c > next.o && impulse > avgBody * 1.35) obs.push({ type:'BULL', idx:i, top:cur.h, bottom:cur.l, status: candles.slice(i+2).some(x=>x.l<=cur.h&&x.c>=cur.l)?'retested, held':'untested' });
+      if (cur.c > cur.o && next.c < next.o && impulse > avgBody * 1.35) obs.push({ type:'BEAR', idx:i, top:cur.h, bottom:cur.l, status: candles.slice(i+2).some(x=>x.h>=cur.l&&x.c<=cur.h)?'retested, held':'untested' });
     }
     return obs.slice(-4);
   }
-
   function calcVwapAndPoc(candles) {
-    let pvSum = 0, vSum = 0;
-    const bins = {};
-    candles.forEach(c => {
-      const typical = (c.h + c.l + c.c) / 3;
-      pvSum += typical * c.v;
-      vSum += c.v;
-      const bucket = Math.round(typical);
-      bins[bucket] = (bins[bucket] || 0) + c.v;
-    });
-    const vwap = vSum > 0 ? pvSum / vSum : candles[candles.length - 1].c;
-    let poc = vwap, maxV = -1;
-    Object.entries(bins).forEach(([px, vol]) => {
-      if (vol > maxV) { maxV = vol; poc = Number(px); }
-    });
+    let pvSum = 0, vSum = 0; const bins = {};
+    candles.forEach(c => { const t = (c.h+c.l+c.c)/3; pvSum += t*c.v; vSum += c.v; const b = Math.round(t); bins[b] = (bins[b]||0)+c.v; });
+    const vwap = vSum > 0 ? pvSum/vSum : candles[candles.length-1].c; let poc = vwap, maxV = -1;
+    Object.entries(bins).forEach(([px, vol]) => { if (vol > maxV) { maxV = vol; poc = Number(px); } });
     return { vwap, poc };
   }
-
-  async function loadFnoUniverse(token) {
-    // Load cached list from today if present
-    const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date());
-    const cacheKey = 'upstox_fno_univ_' + today;
-    try {
-      const cached = JSON.parse(localStorage.getItem(cacheKey) || 'null');
-      if (Array.isArray(cached) && cached.length > 20) return cached;
-    } catch (e) {}
-
-    // If user has a valid Upstox token, query NSE equity symbols for F&O list fallback safely
-    return FALLBACK_UNIVERSE;
-  }
-
   async function fetchLiveCandlesForStock(ikey, basePrice, biasSign, tfMins) {
     const token = typeof window.getActiveUpstoxToken === 'function' ? window.getActiveUpstoxToken() : '';
     if (token && ikey) {
       try {
-        const url = `https://api.upstox.com/v2/historical-candle/intraday/${encodeURIComponent(ikey)}/1minute`;
-        const res = await fetch(url, {
-          headers: { 'Authorization': `Bearer ${token}`, 'Accept': 'application/json' }
-        });
+        const res = await fetch(`https://api.upstox.com/v2/historical-candle/intraday/${encodeURIComponent(ikey)}/1minute`, { headers:{ 'Authorization':`Bearer ${token}`, 'Accept':'application/json' } });
         if (res.ok) {
-          const j = await res.json();
-          const raw = j && j.data && Array.isArray(j.data.candles) ? j.data.candles.slice().reverse() : [];
+          const j = await res.json(); const raw = j?.data?.candles ? j.data.candles.slice().reverse() : [];
           if (raw.length >= 8) {
-            const buckets = {};
-            const secSpan = tfMins * 60;
+            const buckets = {}, secSpan = tfMins * 60;
             raw.forEach(c => {
-              const sec = Math.floor(new Date(c[0]).getTime() / 1000);
-              const b = Math.floor(sec / secSpan) * secSpan;
-              if (!buckets[b]) {
-                buckets[b] = { ts: b, o: Number(c[1]), h: Number(c[2]), l: Number(c[3]), c: Number(c[4]), v: Number(c[5] || 1) };
-              } else {
-                buckets[b].h = Math.max(buckets[b].h, Number(c[2]));
-                buckets[b].l = Math.min(buckets[b].l, Number(c[3]));
-                buckets[b].c = Number(c[4]);
-                buckets[b].v += Number(c[5] || 1);
-              }
+              const b = Math.floor(Math.floor(new Date(c[0]).getTime()/1000) / secSpan) * secSpan;
+              if (!buckets[b]) buckets[b] = { ts:b, o:+c[1], h:+c[2], l:+c[3], c:+c[4], v:+(c[5]||1) };
+              else { buckets[b].h = Math.max(buckets[b].h,+c[2]); buckets[b].l = Math.min(buckets[b].l,+c[3]); buckets[b].c = +c[4]; buckets[b].v += +(c[5]||1); }
             });
-            return Object.values(buckets).sort((a, b) => a.ts - b.ts).slice(-48);
+            return Object.values(buckets).sort((a,b)=>a.ts-b.ts).slice(-48);
           }
         }
-      } catch (e) {}
+      } catch(e) {}
     }
-    return generateSimCandles(basePrice, biasSign, 36);
+    return generateSimCandles(basePrice, biasSign, 32);
   }
-
   async function refreshOrderBlockScanner() {
     const token = typeof window.getActiveUpstoxToken === 'function' ? window.getActiveUpstoxToken() : '';
-    const universe = await loadFnoUniverse(token);
     const quoteMap = {};
-
-    // 1 SINGLE batch request for up to 500 stocks
-    if (token && universe.length) {
+    if (token) {
       try {
-        const ikeys = universe.map(x => x.ikey).filter(Boolean).slice(0, 490);
-        const url = `https://api.upstox.com/v2/market-quote/quotes?instrument_key=${encodeURIComponent(ikeys.join(','))}`;
-        const res = await fetch(url, {
-          headers: { 'Authorization': `Bearer ${token}`, 'Accept': 'application/json' },
-          cache: 'no-store'
-        });
+        const ikeys = FALLBACK_UNIVERSE.map(x=>x.ikey).join(',');
+        const res = await fetch(`https://api.upstox.com/v2/market-quote/quotes?instrument_key=${encodeURIComponent(ikeys)}`, { headers:{ 'Authorization':`Bearer ${token}`, 'Accept':'application/json' }, cache:'no-store' });
         if (res.ok) {
           const j = await res.json();
-          if (j && j.data) {
-            Object.entries(j.data).forEach(([respKey, v]) => {
-              if (!v || !(Number(v.last_price) > 0)) return;
-              const ik = String(v.instrument_token || respKey.replace(':', '|'));
-              quoteMap[ik] = v;
-            });
-          }
+          Object.entries(j.data || {}).forEach(([k, v]) => { if (v && +v.last_price > 0) quoteMap[String(v.instrument_token || k.replace(':','|'))] = v; });
         }
-      } catch (e) {}
+      } catch(e) {}
     }
-
     const isLive = Object.keys(quoteMap).length > 0;
     document.getElementById('obFeedSubtitle').textContent = isLive
-      ? `Live Upstox Batch Feed (${Object.keys(quoteMap).length} stocks in 1 call) • Click any stock for live 1m/3m/5m/15m Order Blocks`
-      : 'Preview Mode (Simulated) • Log in on Profile with your Upstox Daily Token for live intraday Order Blocks';
-
-    const items = universe.map((meta, idx) => {
-      const q = quoteMap[meta.ikey];
-      const ltp = q ? Number(q.last_price) : meta.base;
-      const ohlc = q && q.ohlc ? q.ohlc : {};
-      const prevClose = Number(ohlc.close) > 0 ? Number(ohlc.close) : ltp;
-      const chp = q && prevClose > 0 ? ((ltp - prevClose) / prevClose) * 100 : (idx % 3 === 0 ? -1.4 - idx * 0.12 : 1.1 + idx * 0.14);
-      const vwap = q && Number(q.average_price) > 0 ? Number(q.average_price) : ltp;
-      const score = Math.min(99, Math.max(48, 64 + Math.round(Math.abs(chp) * 9) + (chp >= 0 && ltp >= vwap ? 6 : 2)));
-      return {
-        sym: meta.sym,
-        ikey: meta.ikey,
-        sector: SECTOR_MAP[meta.sym] || 'F&O',
-        ltp,
-        chp,
-        vwap,
-        isBull: chp >= 0,
-        score,
-        candles: generateSimCandles(ltp, chp >= 0 ? 1 : -1, 28),
-        obs: []
-      };
-    });
-
-    items.sort((a, b) => b.score - a.score);
-    scannedResults = items;
-    document.getElementById('obTotalBadge').textContent = `${items.length} Stocks`;
+      ? `Live Upstox Batch Feed (${Object.keys(quoteMap).length} stocks) • Click any tile for Order Blocks`
+      : 'Preview Mode (Simulated) • Log in on Profile with Upstox Daily Token for live candles';
+    scannedResults = FALLBACK_UNIVERSE.map((meta, idx) => {
+      const q = quoteMap[meta.ikey]; const ltp = q ? +q.last_price : meta.base;
+      const prevClose = q?.ohlc?.close > 0 ? +q.ohlc.close : ltp;
+      const chp = q && prevClose > 0 ? ((ltp - prevClose)/prevClose)*100 : (idx%3===0 ? -1.4-idx*0.12 : 1.1+idx*0.14);
+      const vwap = q?.average_price > 0 ? +q.average_price : ltp;
+      const score = Math.min(99, Math.max(48, 64 + Math.round(Math.abs(chp)*9) + (chp>=0 && ltp>=vwap ? 6 : 2)));
+      return { sym:meta.sym, ikey:meta.ikey, sector:SECTOR_MAP[meta.sym]||'F&O', ltp, chp, vwap, isBull:chp>=0, score, candles:generateSimCandles(ltp, chp>=0?1:-1, 28), obs:[] };
+    }).sort((a,b)=>b.score-a.score);
+    document.getElementById('obTotalBadge').textContent = `${scannedResults.length} Stocks`;
     renderFlowScreen();
   }
-
   function renderFlowScreen() {
     const query = (document.getElementById('obSearchInput').value || '').trim().toUpperCase();
-    const bullCount = scannedResults.filter(x => x.isBull).length;
-    const bearCount = scannedResults.length - bullCount;
+    const bullCount = scannedResults.filter(x=>x.isBull).length;
+    document.getElementById('obBullCount').textContent = bullCount;
+    document.getElementById('obBearCount').textContent = scannedResults.length - bullCount;
+    const secMap = { ALL:{ sum:0, n:scannedResults.length } };
+    scannedResults.forEach(x => { if (!secMap[x.sector]) secMap[x.sector]={sum:0,n:0}; secMap[x.sector].sum+=x.chp; secMap[x.sector].n++; });
+    const secKeys = Object.keys(secMap);
+    document.getElementById('obSectorsList').innerHTML = secKeys.map(k => {
+      const avg = secMap[k].n ? secMap[k].sum/secMap[k].n : 0;
+      return `<div class="ob-sector-item ${activeSectorFilter===k?'active':''}" onclick="activeSectorFilter='${k}'; renderFlowScreen();"><span>${k==='ALL'?'ALL SECTORS':k}</span><span class="${avg>=0?'pos':'neg'}">${avg>=0?'+':''}${avg.toFixed(2)}%</span></div>`;
+    }).join('');
+    let visible = scannedResults.filter(x => (activeSectorFilter==='ALL'||x.sector===activeSectorFilter) && (!query||x.sym.includes(query)));
+    if (!showAllMode && !query) visible = visible.slice(0,24);
+    const linesSvg = document.getElementById('obLinesSvg');
+    if (linesSvg) linesSvg.innerHTML = visible.map((s,i) => `<path d="M 0 ${Math.min(405,22+Math.max(0,secKeys.indexOf(s.sector))*(375/Math.max(1,secKeys.length))).toFixed(1)} C 38 ${Math.min(405,22+Math.max(0,secKeys.indexOf(s.sector))*(375/Math.max(1,secKeys.length))).toFixed(1)}, 38 ${Math.min(405,22+i*(375/Math.max(1,visible.length))).toFixed(1)}, 76 ${Math.min(405,22+i*(375/Math.max(1,visible.length))).toFixed(1)}" fill="none" stroke="${s.isBull?'rgba(16,185,129,0.52)':'rgba(244,63,94,0.52)'}" stroke-width="1.5"/>`).join('');
+    document.getElementById('obTilesGrid').innerHTML = visible.map((s, idx) => {
+      const prices = s.candles.map(c=>c.c), minP = Math.min(...prices), span = Math.max(0.01, Math.max(...prices)-minP);
+      const pts = prices.map((p,i)=>`${((i/Math.max(1,prices.length-1))*220).toFixed(1)},${(38-((p-minP)/span)*32).toFixed(1)}`).join(' ');
+      return `<div class="ob-tile ${s.isBull?'bull':'bear'}" onclick="openObModal('${s.sym}')">
+        <div class="ob-tile-head"><div><div style="font-size:14px; font-weight:900;">${s.sym}</div><div style="font-size:11px; color:var(--text-secondary);">${s.sector}</div><div style="font-size:13px; font-weight:800; margin-top:2px;" class="${s.isBull?'pos':'neg'}">₹${s.ltp.toFixed(2)} (${s.isBull?'+':''}${s.chp.toFixed(2)}%)</div></div><div class="ob-score-ring ${s.isBull?'pos':'neg'}">${s.score}</div></div>
+        <svg class="ob-spark" viewBox="0 0 220 42" preserveAspectRatio="none"><polyline fill="none" stroke="${s.isBull?'#10b981':'#f43f5e'}" stroke-width="2" points="${pts}"/></svg>
+        <div class="ob-tile-foot"><span>#${idx+1} • Click for live OB</span><span class="tag ${s.isBull?'tag-bull':'tag-bear'}">${s.isBull?'BULLISH':'BEARISH'}</span></div>
+      </div>`;
+    }).join('');
+  }
+  async function openObModal(sym) { modalStock = scannedResults.find(x=>x.sym===sym); if (!modalStock) return; document.getElementById('obDetailModal').classList.add('open'); await changeModalTf(5); }
+  function closeObModal() { document.getElementById('obDetailModal').classList.remove('open'); }
+  async function changeModalTf(tf) {
+    modalTf = tf; document.querySelectorAll('[data-tf]').forEach(b=>b.className='btn btn-sm '+((+b.dataset.tf===tf)?'btn-primary':''));
+    if (!modalStock) return;
+    modalStock.candles = await fetchLiveCandlesForStock(modalStock.ikey, modalStock.ltp, modalStock.isBull?1:-1, tf);
+    modalStock.obs = detectOrderBlocks(modalStock.candles);
+    const vp = calcVwapAndPoc(modalStock.candles); modalStock.vwap = vp.vwap; modalStock.poc = vp.poc;
+    drawModalChart();
+  }
+  function drawModalChart() {
+    const s = modalStock; if (!s) return;
+    document.getElementById('mSym').textContent = s.sym;
+    document.getElementById('mSector').textContent = `${s.sector} • Order Blocks (${modalTf}m Candles)`;
+    document.getElementById('mLtp').textContent = `₹${s.ltp.toFixed(2)}`;
+    const pill = document.getElementById('mDirPill'); pill.textContent = s.isBull?'BULLISH':'BEARISH'; pill.className = 'tag '+(s.isBull?'tag-bull':'tag-bear');
+    const ring = document.getElementById('mScoreRing'); ring.textContent = s.score; ring.className = 'ob-score-ring '+(s.isBull?'pos':'neg');
+    const svg = document.getElementById('mCandlesSvg'), candles = s.candles, W=880, H=340, padL=12, padR=66, padT=18, padB=22;
+    const lows=candles.map(c=>c.l), highs=candles.map(c=>c.h), minP=Math.min(...lows,s.vwap,s.poc), span=Math.max(0.5,Math.max(...highs,s.vwap,s.poc)-minP);
+    const yOf=p=>padT+(1-(p-minP)/span)*(H-padT-padB), xStep=(W-padL-padR)/Math.max(1,candles.length);
+    let html='';
+    s.obs.forEach(ob=>{ const x1=padL+ob.idx*xStep, yT=yOf(ob.top), yB=yOf(ob.bottom), col=ob.type==='BULL'?'#10b981':'#f43f5e'; html+=`<rect x="${x1.toFixed(1)}" y="${yT.toFixed(1)}" width="${(W-padR-x1).toFixed(1)}" height="${Math.max(8,yB-yT).toFixed(1)}" fill="${ob.type==='BULL'?'rgba(16,185,129,0.22)':'rgba(244,63,94,0.22)'}" stroke="${col}" stroke-width="1" stroke-dasharray="3 2"/>`; });
+    candles.forEach((c,i)=>{ const cx=padL+i*xStep+xStep*0.5, col=c.c>=c.o?'#10b981':'#f43f5e', bw=Math.max(3,xStep*0.62); html+=`<line x1="${cx.toFixed(1)}" y1="${yOf(c.h).toFixed(1)}" x2="${cx.toFixed(1)}" y2="${yOf(c.l).toFixed(1)}" stroke="${col}" stroke-width="1.2"/><rect x="${(cx-bw/2).toFixed(1)}" y="${Math.min(yOf(c.o),yOf(c.c)).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(2,Math.abs(yOf(c.c)-yOf(c.o))).toFixed(1)}" fill="${col}"/>`; });
+    html+=`<line x1="${padL}" y1="${yOf(s.vwap).toFixed(1)}" x2="${W-padR}" y2="${yOf(s.vwap).toFixed(1)}" stroke="#fbbf24" stroke-width="1.6"/><line x1="${padL}" y1="${yOf(s.poc).toFixed(1)}" x2="${W-padR}" y2="${yOf(s.poc).toFixed(1)}" stroke="#c084fc" stroke-width="1.6" stroke-dasharray="5 3"/>`;
+    svg.innerHTML=html;
+    const lastOb = s.obs.length ? s.obs[s.obs.length-1] : null;
+    document.getElementById('mZoneStatus').textContent = lastOb ? lastOb.status.toUpperCase() : 'NO OB';
+    document.getElementById('mZoneRange').textContent = lastOb ? `₹${lastOb.bottom.toFixed(1)} – ₹${lastOb.top.toFixed(1)}` : 'Waiting for impulse';
+    document.getElementById('mSup1').textContent = `₹${Math.min(...lows).toFixed(2)}`;
+    document.getElementById('mPoc').textContent = `₹${s.poc.toFixed(2)}`;
+    document.getElementById('mVwap').textContent = `₹${s.vwap.toFixed(2)}`;
+  }
+
+  fetch('common.html').then(r=>r.text()).then(html=>{
+    const doc = new DOMParser().parseFromString(html,'text/html');
+    const style = doc.getElementById('commonStyles'); if (style) document.head.appendChild(style);
+    const layout = doc.getElementById('commonLayout'), pageContent = document.getElementById('pageContent');
+    if (layout && pageContent) { layout.querySelector('#mainWorkspace').appendChild(pageContent); document.body.prepend(layout); }
+    const script = doc.getElementById('commonScript'); if (script) { const s = document.createElement('script'); s.textContent = script.textContent; document.body.appendChild(s); }
+    document.querySelectorAll('[data-page="orderblocks.html"]').forEach(el=>el.classList.add('active'));
+    if (typeof window.applyGlobalChrome === 'function') window.applyGlobalChrome();
+    refreshOrderBlockScanner();
+    window.addEventListener('circleAuthChanged', refreshOrderBlockScanner);
+  });
+</script>
+</body>
+</html>
