@@ -5,30 +5,99 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Order Blocks Flow — Sniper A+ 30009</title>
   <style>
-    .ob-top-bar { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:12px; }
-    .ob-controls { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:14px; }
-    .ob-search { max-width:220px; padding:7px 11px !important; font-size:13px !important; }
+    .ob-top-bar { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:14px; }
     .ob-counts { display:flex; align-items:center; gap:14px; }
     .ob-count-box { text-align:center; min-width:58px; }
     .ob-count-num { font-size:21px; font-weight:900; line-height:1.1; }
     .ob-count-lbl { font-size:9.5px; text-transform:uppercase; letter-spacing:0.6px; color:var(--text-secondary); font-weight:700; }
-    .ob-flow-wrap { display:grid; grid-template-columns:195px 76px minmax(0,1fr); gap:0; align-items:stretch; margin-bottom:16px; }
-    @media (max-width:900px) { .ob-flow-wrap { grid-template-columns:minmax(0,1fr); gap:12px; } .ob-lines-col { display:none; } }
-    .ob-sectors-col { background:var(--bg-surface); border:1px solid var(--border-color); border-radius:16px; padding:10px; display:flex; flex-direction:column; gap:5px; max-height:680px; overflow-y:auto; }
-    .ob-sector-item { display:flex; justify-content:space-between; align-items:center; padding:7px 9px; border-radius:9px; background:var(--bg-elevated); border:1px solid transparent; font-size:11px; font-weight:800; cursor:pointer; }
-    .ob-sector-item:hover, .ob-sector-item.active { border-color:var(--border-glow); background:var(--accent-soft); }
-    .ob-lines-col { position:relative; min-height:360px; }
-    .ob-lines-svg { width:100%; height:100%; display:block; }
-    .ob-tiles-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; align-content:start; }
-    @media (max-width:640px) { .ob-tiles-grid { grid-template-columns:minmax(0,1fr); } }
-    .ob-tile { border-radius:14px; padding:11px 13px; border:1.5px solid var(--border-color); cursor:pointer; transition:transform 0.14s ease, border-color 0.18s ease; display:flex; flex-direction:column; gap:5px; }
-    .ob-tile:hover { transform:translateY(-2px); }
-    .ob-tile.bull { background:linear-gradient(135deg, rgba(16,185,129,0.14), rgba(13,20,33,0.92)); border-color:rgba(16,185,129,0.38); }
-    .ob-tile.bear { background:linear-gradient(135deg, rgba(244,63,94,0.14), rgba(20,12,18,0.92)); border-color:rgba(244,63,94,0.38); }
+
+    /* Two Switchable OB Boxes (Top 7 Tested vs Top 7 Yet to Test) */
+    .ob-switch-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 640px) {
+      .ob-switch-grid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+    }
+    .ob-mode-box {
+      background: var(--bg-elevated);
+      border: 1.5px solid var(--border-color);
+      border-radius: 16px;
+      padding: 14px 16px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: all 0.18s ease;
+    }
+    .ob-mode-box:hover { border-color: var(--border-glow); }
+    .ob-mode-box.active-tested {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.20), rgba(13, 20, 33, 0.94));
+      border-color: rgba(16, 185, 129, 0.72);
+      box-shadow: 0 0 20px rgba(16, 185, 129, 0.20);
+    }
+    .ob-mode-box.active-untested {
+      background: linear-gradient(135deg, rgba(168, 85, 247, 0.22), rgba(19, 14, 36, 0.94));
+      border-color: rgba(168, 85, 247, 0.72);
+      box-shadow: 0 0 20px rgba(168, 85, 247, 0.22);
+    }
+    .ob-mode-title { font-size: 14.5px; font-weight: 900; }
+    .ob-mode-sub { font-size: 11px; color: var(--text-secondary); margin-top: 2px; }
+    .ob-mode-count {
+      font-size: 22px;
+      font-weight: 900;
+      padding: 4px 12px;
+      border-radius: 12px;
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid var(--border-color);
+    }
+
+    .ob-controls { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:14px; }
+    .ob-search { max-width:240px; padding:7px 11px !important; font-size:13px !important; }
+
+    .ob-tiles-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 12px;
+      align-content: start;
+    }
+    .ob-tile {
+      border-radius: 14px;
+      padding: 12px 14px;
+      border: 1.5px solid var(--border-color);
+      cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.18s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .ob-tile:hover { transform: translateY(-2px); }
+    .ob-tile.bull {
+      background: linear-gradient(135deg, rgba(16,185,129,0.14), rgba(13,20,33,0.92));
+      border-color: rgba(16,185,129,0.38);
+    }
+    .ob-tile.bear {
+      background: linear-gradient(135deg, rgba(244,63,94,0.14), rgba(20,12,18,0.92));
+      border-color: rgba(244,63,94,0.38);
+    }
     .ob-tile-head { display:flex; justify-content:space-between; align-items:flex-start; gap:8px; }
-    .ob-score-ring { width:34px; height:34px; border-radius:50%; display:grid; place-items:center; font-size:12px; font-weight:900; flex-shrink:0; border:2.5px solid currentColor; background:rgba(0,0,0,0.35); }
+    .ob-score-ring {
+      width: 36px; height: 36px; border-radius: 50%;
+      display: grid; place-items: center;
+      font-size: 12.5px; font-weight: 900; flex-shrink: 0;
+      border: 2.5px solid currentColor; background: rgba(0,0,0,0.35);
+    }
     .ob-spark { width:100%; height:44px; display:block; }
     .ob-tile-foot { display:flex; justify-content:space-between; align-items:center; font-size:10.5px; color:var(--text-secondary); }
+    .ob-empty-msg {
+      padding: 26px; text-align: center; color: var(--text-secondary);
+      background: var(--bg-elevated); border-radius: 14px;
+      border: 1px solid var(--border-color); grid-column: 1 / -1;
+    }
+
+    /* Modal */
     .ob-modal-backdrop { display:none; position:fixed; inset:0; background:rgba(4,2,12,0.88); backdrop-filter:blur(8px); z-index:1200; padding:16px; overflow-y:auto; align-items:center; justify-content:center; }
     .ob-modal-backdrop.open { display:flex; }
     .ob-modal { width:100%; max-width:980px; background:var(--bg-surface-solid); border:1.5px solid var(--border-glow); border-radius:20px; padding:18px; box-shadow:0 24px 64px rgba(0,0,0,0.85); }
@@ -38,7 +107,6 @@
     .ob-stats-strip { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; }
     @media (max-width:680px) { .ob-stats-strip { grid-template-columns:repeat(2,minmax(0,1fr)); } }
     .ob-mini-stat { background:var(--bg-elevated); border:1px solid var(--border-color); border-radius:12px; padding:10px 12px; }
-    .ob-empty-msg { padding:24px; text-align:center; color:var(--text-secondary); background:var(--bg-elevated); border-radius:14px; border:1px solid var(--border-color); grid-column:1 / -1; }
   </style>
 </head>
 <body>
@@ -46,31 +114,47 @@
   <div class="section-shell">
     <div class="ob-top-bar">
       <div>
-        <div class="section-shell-title"><span>🔥 Order Blocks Session Flow (A+ Live Upstox)</span></div>
+        <div class="section-shell-title"><span>🔥 A+ Order Blocks (Top 7 Tested + Top 7 Yet to Test)</span></div>
         <div style="font-size:12px; color:var(--text-secondary);" id="obFeedSubtitle">Waiting for Upstox live session...</div>
       </div>
       <div class="ob-counts">
         <div class="ob-count-box"><div class="ob-count-num pos" id="obBullCount">0</div><div class="ob-count-lbl">▲ Bullish</div></div>
         <div class="ob-count-box"><div class="ob-count-num neg" id="obBearCount">0</div><div class="ob-count-lbl">▼ Bearish</div></div>
-        <button type="button" class="btn btn-sm btn-primary" onclick="refreshOrderBlockScanner()">↻ Refresh Live</button>
+        <button type="button" class="btn btn-sm btn-primary" id="obScanBtn" onclick="refreshOrderBlockScanner()">↻ Scan Live</button>
       </div>
     </div>
+
+    <!-- 2 Switchable Boxes -->
+    <div class="ob-switch-grid">
+      <div class="ob-mode-box active-tested" id="boxTested" onclick="switchObTab('TESTED')">
+        <div>
+          <div class="ob-mode-title pos">✅ Tested OB (Retested &amp; Held)</div>
+          <div class="ob-mode-sub">Top 7 A+ setups where price retested the OB &amp; held</div>
+        </div>
+        <div class="ob-mode-count pos" id="countTested">0 / 7</div>
+      </div>
+
+      <div class="ob-mode-box" id="boxUntested" onclick="switchObTab('UNTESTED')">
+        <div>
+          <div class="ob-mode-title" style="color:#c084fc;">⏳ Yet to Test OB (Fresh A+)</div>
+          <div class="ob-mode-sub">Top 7 A+ fresh unmitigated Order Blocks awaiting retest</div>
+        </div>
+        <div class="ob-mode-count" style="color:#c084fc;" id="countUntested">0 / 7</div>
+      </div>
+    </div>
+
     <div class="ob-controls">
-      <input type="text" id="obSearchInput" class="ob-search" placeholder="Search stock (e.g. HAL)" oninput="renderFlowScreen()" />
-      <button type="button" class="btn btn-sm btn-primary" id="btnTop24" onclick="showAllMode=false; toggleShowBtns(); renderFlowScreen();">Top 24 Ranked</button>
-      <button type="button" class="btn btn-sm" id="btnShowAll" onclick="showAllMode=true; toggleShowBtns(); renderFlowScreen();">Show All</button>
-      <span class="tag tag-accent" id="obTotalBadge">0 Stocks</span>
+      <input type="text" id="obSearchInput" class="ob-search" placeholder="Filter symbol (e.g. HAL)" oninput="renderActiveBox()" />
+      <span class="tag tag-accent" id="obApiTag">API Safe: 1 Quote Call + Top 28 Scan</span>
     </div>
-    <div class="ob-flow-wrap">
-      <div class="ob-sectors-col" id="obSectorsList"></div>
-      <div class="ob-lines-col"><svg id="obLinesSvg" class="ob-lines-svg" viewBox="0 0 76 420" preserveAspectRatio="none"></svg></div>
-      <div class="ob-tiles-grid" id="obTilesGrid">
-        <div class="ob-empty-msg">Connecting to Upstox live feed...</div>
-      </div>
+
+    <div class="ob-tiles-grid" id="obTilesGrid">
+      <div class="ob-empty-msg">Connecting to Upstox live feed...</div>
     </div>
   </div>
 </div>
 
+<!-- Candlestick Modal -->
 <div class="ob-modal-backdrop" id="obDetailModal" onclick="if(event.target===this) closeObModal()">
   <div class="ob-modal">
     <div class="ob-modal-top">
@@ -104,32 +188,59 @@
 <script>
   const SECTOR_MAP = {
     HDFCBANK:'BANKS', ICICIBANK:'BANKS', SBIN:'BANKS', AXISBANK:'BANKS', KOTAKBANK:'BANKS',
-    INFY:'IT', TCS:'IT', SUNPHARMA:'HEALTHCARE', 'M&M':'AUTO', TATAMOTORS:'AUTO',
-    RELIANCE:'ENERGY', BAJFINANCE:'FINANCIALS', HAL:'DEFENCE', BEL:'DEFENCE',
-    LT:'INFRA', BHARTIARTL:'TELECOM', TRENT:'RETAIL'
+    INDUSINDBK:'BANKS', BANKBARODA:'BANKS', PNB:'BANKS', CANBK:'BANKS', FEDERALBNK:'BANKS',
+    IDFCFIRSTB:'BANKS', AUBANK:'BANKS', BANDHANBNK:'BANKS', RBLBANK:'BANKS',
+    INFY:'IT', TCS:'IT', HCLTECH:'IT', WIPRO:'IT', TECHM:'IT', LTIM:'IT', COFORGE:'IT', PERSISTENT:'IT', MPHASIS:'IT',
+    SUNPHARMA:'HEALTHCARE', CIPLA:'HEALTHCARE', DRREDDY:'HEALTHCARE', DIVISLAB:'HEALTHCARE', LUPIN:'HEALTHCARE', AUROPHARMA:'HEALTHCARE', APOLLOHOSP:'HEALTHCARE',
+    'M&M':'AUTO', MARUTI:'AUTO', TATAMOTORS:'AUTO', 'BAJAJ-AUTO':'AUTO', EICHERMOT:'AUTO', HEROMOTOCO:'AUTO', TVSMOTOR:'AUTO',
+    RELIANCE:'ENERGY', ONGC:'ENERGY', BPCL:'ENERGY', IOC:'ENERGY', GAIL:'ENERGY', NTPC:'ENERGY', POWERGRID:'ENERGY', TATAPOWER:'ENERGY',
+    BAJFINANCE:'FINANCIALS', BAJAJFINSV:'FINANCIALS', JIOFIN:'FINANCIALS', HDFCLIFE:'FINANCIALS', SBILIFE:'FINANCIALS', CHOLAFIN:'FINANCIALS', SHRIRAMFIN:'FINANCIALS',
+    HAL:'DEFENCE', BEL:'DEFENCE', MAZDOCK:'DEFENCE', BHEL:'DEFENCE',
+    LT:'INFRA', ULTRACEMCO:'INFRA', GRASIM:'INFRA', ADANIPORTS:'INFRA', DLF:'REALTY',
+    TATASTEEL:'METALS', JSWSTEEL:'METALS', HINDALCO:'METALS', VEDL:'METALS', COALINDIA:'METALS',
+    BHARTIARTL:'TELECOM', IDEA:'TELECOM', INDUSTOWER:'TELECOM',
+    TRENT:'RETAIL', TITAN:'RETAIL', DMART:'RETAIL', ITC:'FMCG', HINDUNILVR:'FMCG', NESTLEIND:'FMCG', BRITANNIA:'FMCG'
   };
 
-  const CORE_STOCKS = [
-    { sym:'SUNPHARMA',  ikey:'NSE_EQ|INE044A01036' },
-    { sym:'HDFCBANK',   ikey:'NSE_EQ|INE040A01034' },
-    { sym:'ICICIBANK',  ikey:'NSE_EQ|INE090A01021' },
-    { sym:'AXISBANK',   ikey:'NSE_EQ|INE238A01034' },
-    { sym:'SBIN',       ikey:'NSE_EQ|INE062A01020' },
-    { sym:'RELIANCE',   ikey:'NSE_EQ|INE002A01018' },
-    { sym:'BHARTIARTL', ikey:'NSE_EQ|INE397D01024' },
-    { sym:'INFY',       ikey:'NSE_EQ|INE009A01021' },
-    { sym:'M&M',        ikey:'NSE_EQ|INE101A01026' },
-    { sym:'BAJFINANCE', ikey:'NSE_EQ|INE296A01024' },
-    { sym:'HAL',        ikey:'NSE_EQ|INE066F01012' },
-    { sym:'LT',         ikey:'NSE_EQ|INE018A01030' },
-    { sym:'TRENT',      ikey:'NSE_EQ|INE849A01020' }
+  // Expanded high-liquidity F&O universe (Upstox ISIN keys)
+  const FNO_UNIVERSE = [
+    { sym:'SUNPHARMA',  ikey:'NSE_EQ|INE044A01036' }, { sym:'HDFCBANK',   ikey:'NSE_EQ|INE040A01034' },
+    { sym:'ICICIBANK',  ikey:'NSE_EQ|INE090A01021' }, { sym:'AXISBANK',   ikey:'NSE_EQ|INE238A01034' },
+    { sym:'SBIN',       ikey:'NSE_EQ|INE062A01020' }, { sym:'KOTAKBANK',  ikey:'NSE_EQ|INE237A01028' },
+    { sym:'INDUSINDBK', ikey:'NSE_EQ|INE095A01012' }, { sym:'BANKBARODA', ikey:'NSE_EQ|INE028A01039' },
+    { sym:'RELIANCE',   ikey:'NSE_EQ|INE002A01018' }, { sym:'BHARTIARTL', ikey:'NSE_EQ|INE397D01024' },
+    { sym:'INFY',       ikey:'NSE_EQ|INE009A01021' }, { sym:'TCS',        ikey:'NSE_EQ|INE467B01029' },
+    { sym:'HCLTECH',    ikey:'NSE_EQ|INE860A01027' }, { sym:'WIPRO',      ikey:'NSE_EQ|INE075A01022' },
+    { sym:'TECHM',      ikey:'NSE_EQ|INE669C01036' }, { sym:'M&M',        ikey:'NSE_EQ|INE101A01026' },
+    { sym:'MARUTI',     ikey:'NSE_EQ|INE585B01010' }, { sym:'TATAMOTORS', ikey:'NSE_EQ|INE155A01022' },
+    { sym:'BAJAJ-AUTO', ikey:'NSE_EQ|INE917I01010' }, { sym:'EICHERMOT',  ikey:'NSE_EQ|INE066A01021' },
+    { sym:'BAJFINANCE', ikey:'NSE_EQ|INE296A01024' }, { sym:'BAJAJFINSV', ikey:'NSE_EQ|INE918I01026' },
+    { sym:'HAL',        ikey:'NSE_EQ|INE066F01012' }, { sym:'BEL',        ikey:'NSE_EQ|INE263A01024' },
+    { sym:'LT',         ikey:'NSE_EQ|INE018A01030' }, { sym:'TRENT',      ikey:'NSE_EQ|INE849A01020' },
+    { sym:'TITAN',      ikey:'NSE_EQ|INE280A01028' }, { sym:'ITC',        ikey:'NSE_EQ|INE154A01025' },
+    { sym:'HINDUNILVR', ikey:'NSE_EQ|INE030A01027' }, { sym:'ONGC',       ikey:'NSE_EQ|INE213A01029' },
+    { sym:'NTPC',       ikey:'NSE_EQ|INE733E01010' }, { sym:'POWERGRID',  ikey:'NSE_EQ|INE752E01010' },
+    { sym:'TATASTEEL',  ikey:'NSE_EQ|INE081A01020' }, { sym:'JSWSTEEL',   ikey:'NSE_EQ|INE019A01038' },
+    { sym:'HINDALCO',   ikey:'NSE_EQ|INE038A01020' }, { sym:'COALINDIA',  ikey:'NSE_EQ|INE522F01014' },
+    { sym:'CIPLA',      ikey:'NSE_EQ|INE059A01026' }, { sym:'DRREDDY',    ikey:'NSE_EQ|INE089A01031' },
+    { sym:'ADANIPORTS', ikey:'NSE_EQ|INE742F01042' }, { sym:'ULTRACEMCO', ikey:'NSE_EQ|INE481G01011' },
+    { sym:'DLF',        ikey:'NSE_EQ|INE271C01023' }, { sym:'PNB',        ikey:'NSE_EQ|INE160A01022' },
+    { sym:'CANBK',      ikey:'NSE_EQ|INE476A01022' }, { sym:'TATAPOWER',  ikey:'NSE_EQ|INE245A01021' },
+    { sym:'BPCL',       ikey:'NSE_EQ|INE029A01011' }, { sym:'SHRIRAMFIN', ikey:'NSE_EQ|INE721A01047' }
   ];
 
-  let activeSectorFilter = 'ALL', showAllMode = false, scannedResults = [], modalStock = null, modalTf = 5, hasAutoScannedLive = false;
+  let activeTab = 'TESTED'; // 'TESTED' or 'UNTESTED'
+  let topTestedList = [];
+  let topUntestedList = [];
+  let modalStock = null;
+  let modalTf = 5;
+  let hasAutoScannedLive = false;
 
-  function toggleShowBtns() {
-    document.getElementById('btnTop24').className = 'btn btn-sm ' + (!showAllMode ? 'btn-primary' : '');
-    document.getElementById('btnShowAll').className = 'btn btn-sm ' + (showAllMode ? 'btn-primary' : '');
+  function switchObTab(tab) {
+    activeTab = tab;
+    document.getElementById('boxTested').className = 'ob-mode-box ' + (tab === 'TESTED' ? 'active-tested' : '');
+    document.getElementById('boxUntested').className = 'ob-mode-box ' + (tab === 'UNTESTED' ? 'active-untested' : '');
+    renderActiveBox();
   }
 
   // A+ High-Probability Order Block Detector:
@@ -137,61 +248,34 @@
   function detectOrderBlocks(candles) {
     const obs = [];
     if (!candles || candles.length < 8) return obs;
-
     for (let i = 3; i < candles.length - 3; i++) {
-      const prev = candles[i - 1];
-      const prev2 = candles[i - 2];
-      const cur = candles[i];       // Potential OB candle
-      const next = candles[i + 1];  // Displacement candle
-      const third = candles[i + 2]; // FVG check candle
-
-      const curBody = Math.abs(cur.c - cur.o);
+      const prev = candles[i - 1], prev2 = candles[i - 2], cur = candles[i], next = candles[i + 1], third = candles[i + 2];
+      const avgBody = (Math.abs(prev.c - prev.o) + Math.abs(prev2.c - prev2.o) + Math.abs(cur.c - cur.o)) / 3 || 0.01;
       const nextBody = Math.abs(next.c - next.o);
-      const avgBody = (Math.abs(prev.c - prev.o) + Math.abs(prev2.c - prev2.o) + curBody) / 3 || 0.01;
 
-      // 1. Bullish High-Probability OB (+OB)
       const bullSweep = cur.l < Math.min(prev.l, prev2.l);
       const bullDisp = next.c > next.o && nextBody > avgBody * 1.35 && next.c > cur.o;
       const bullFvg = third.l > cur.h;
-
       if (cur.c < cur.o && bullSweep && bullDisp && bullFvg) {
         const future = candles.slice(i + 2);
-        const mitigated = future.some(x => x.c < cur.l);
-        if (!mitigated) {
+        if (!future.some(x => x.c < cur.l)) {
           const retested = future.some(x => x.l <= cur.h && x.c >= cur.l);
-          obs.push({
-            type: 'BULL',
-            idx: i,
-            top: cur.h,
-            bottom: cur.l,
-            mean: (cur.o + cur.c) / 2,
-            status: retested ? 'retested, held' : 'untested (A+)'
-          });
+          obs.push({ type: 'BULL', idx: i, top: cur.h, bottom: cur.l, mean: (cur.o + cur.c) / 2, isTested: retested, status: retested ? 'retested, held' : 'untested (A+)' });
         }
       }
 
-      // 2. Bearish High-Probability OB (-OB)
       const bearSweep = cur.h > Math.max(prev.h, prev2.h);
       const bearDisp = next.c < next.o && nextBody > avgBody * 1.35 && next.c < cur.o;
       const bearFvg = third.h < cur.l;
-
       if (cur.c > cur.o && bearSweep && bearDisp && bearFvg) {
         const future = candles.slice(i + 2);
-        const mitigated = future.some(x => x.c > cur.h);
-        if (!mitigated) {
+        if (!future.some(x => x.c > cur.h)) {
           const retested = future.some(x => x.h >= cur.l && x.c <= cur.h);
-          obs.push({
-            type: 'BEAR',
-            idx: i,
-            top: cur.h,
-            bottom: cur.l,
-            mean: (cur.o + cur.c) / 2,
-            status: retested ? 'retested, held' : 'untested (A+)'
-          });
+          obs.push({ type: 'BEAR', idx: i, top: cur.h, bottom: cur.l, mean: (cur.o + cur.c) / 2, isTested: retested, status: retested ? 'retested, held' : 'untested (A+)' });
         }
       }
     }
-    return obs.slice(-3); // Keep only the 3 freshest unmitigated A+ OBs
+    return obs.slice(-3);
   }
 
   function calcVwapAndPoc(candles) {
@@ -239,16 +323,19 @@
 
   async function refreshOrderBlockScanner() {
     const token = typeof window.getActiveUpstoxToken === 'function' ? window.getActiveUpstoxToken() : '';
+    const scanBtn = document.getElementById('obScanBtn');
     if (!token) {
-      document.getElementById('obFeedSubtitle').textContent = 'Not connected — log in on Profile with your Upstox Daily Access Token to load real live prices.';
-      document.getElementById('obTilesGrid').innerHTML = '<div class="ob-empty-msg">Please sign in on <b>6. Profile</b> with your Upstox Daily Access Token to display real live NSE prices &amp; A+ Order Blocks.</div>';
+      document.getElementById('obFeedSubtitle').textContent = 'Not connected — log in on 6. Profile with your Upstox Daily Access Token.';
+      document.getElementById('obTilesGrid').innerHTML = '<div class="ob-empty-msg">Please sign in on <b>6. Profile</b> with your Upstox Daily Access Token to load live Tested &amp; Yet-to-Test A+ Order Blocks.</div>';
       return;
     }
 
-    document.getElementById('obFeedSubtitle').textContent = 'Fetching real live Upstox quotes & A+ Order Blocks...';
+    if (scanBtn) { scanBtn.disabled = true; scanBtn.textContent = 'Scanning...'; }
+    document.getElementById('obFeedSubtitle').textContent = 'Step 1/2: Fetching 1-call batch quotes for F&O universe...';
+
     const quoteMap = {};
     try {
-      const ikeys = CORE_STOCKS.map(x => x.ikey).join(',');
+      const ikeys = FNO_UNIVERSE.map(x => x.ikey).join(',');
       const res = await fetch(`https://api.upstox.com/v2/market-quote/quotes?instrument_key=${encodeURIComponent(ikeys)}`, {
         headers: { 'Authorization': `Bearer ${token}`, 'Accept': 'application/json' },
         cache: 'no-store'
@@ -256,115 +343,101 @@
       if (res.ok) {
         const j = await res.json();
         Object.entries(j.data || {}).forEach(([k, v]) => {
-          if (v && +v.last_price > 0) {
-            const key = String(v.instrument_token || k.replace(':', '|'));
-            quoteMap[key] = v;
-          }
+          if (v && +v.last_price > 0) quoteMap[String(v.instrument_token || k.replace(':', '|'))] = v;
         });
       }
     } catch (e) {}
 
-    const liveCount = Object.keys(quoteMap).length;
-    if (!liveCount) {
-      document.getElementById('obFeedSubtitle').textContent = 'Upstox returned no live quotes — verify your daily token on Profile.';
+    // Pre-rank using the 1 batch quote call, then scan intraday candles only for Top 28 movers (API quota safe!)
+    const preRanked = FNO_UNIVERSE.map(meta => {
+      const q = quoteMap[meta.ikey];
+      if (!q) return null;
+      const ltp = +q.last_price;
+      const prevClose = (+q.ohlc?.close > 0) ? +q.ohlc.close : ltp;
+      const netChg = Number.isFinite(+q.net_change) && +q.net_change !== 0 ? +q.net_change : (ltp - prevClose);
+      const base = prevClose > 0 && Math.abs(ltp - prevClose) > 0.001 ? prevClose : (ltp - netChg);
+      const chp = base > 0 ? (netChg / base) * 100 : 0;
+      const vwap = +q.average_price > 0 ? +q.average_price : ltp;
+      const isBull = netChg >= 0;
+      const score = Math.min(99, Math.max(40, 56 + Math.round(Math.abs(chp) * 9) + ((isBull && ltp >= vwap) || (!isBull && ltp <= vwap) ? 8 : 0)));
+      return { sym: meta.sym, ikey: meta.ikey, sector: SECTOR_MAP[meta.sym] || 'F&O', ltp, chp, vwap, isBull, score };
+    }).filter(Boolean).sort((a, b) => b.score - a.score).slice(0, 28);
+
+    document.getElementById('obFeedSubtitle').textContent = `Step 2/2: Scanning ${preRanked.length} top movers for A+ Order Blocks (API-safe)...`;
+
+    const testedBucket = [];
+    const untestedBucket = [];
+
+    for (const item of preRanked) {
+      if (testedBucket.length >= 7 && untestedBucket.length >= 7) break;
+      const candles = await fetchRealCandles(item.ikey, 5);
+      if (!candles.length) continue;
+      const obs = detectOrderBlocks(candles);
+      if (!obs.length) continue;
+
+      const latestOb = obs[obs.length - 1];
+      const enriched = { ...item, candles, obs, latestOb, score: Math.min(99, item.score + 10) };
+
+      if (latestOb.isTested && testedBucket.length < 7) {
+        testedBucket.push(enriched);
+      } else if (!latestOb.isTested && untestedBucket.length < 7) {
+        untestedBucket.push(enriched);
+      }
+    }
+
+    topTestedList = testedBucket.sort((a, b) => b.score - a.score).slice(0, 7);
+    topUntestedList = untestedBucket.sort((a, b) => b.score - a.score).slice(0, 7);
+    hasAutoScannedLive = true;
+
+    document.getElementById('countTested').textContent = `${topTestedList.length} / 7`;
+    document.getElementById('countUntested').textContent = `${topUntestedList.length} / 7`;
+
+    const allShown = [...topTestedList, ...topUntestedList];
+    const bulls = allShown.filter(x => x.isBull).length;
+    document.getElementById('obBullCount').textContent = bulls;
+    document.getElementById('obBearCount').textContent = allShown.length - bulls;
+
+    const nowTime = new Date().toLocaleTimeString('en-IN', { timeZone:'Asia/Kolkata', hour:'2-digit', minute:'2-digit', second:'2-digit' });
+    document.getElementById('obFeedSubtitle').textContent = `Synced ${nowTime} IST • ${allShown.length} A+ Stocks (<15 cap) • Upstox API Safe`;
+
+    if (scanBtn) { scanBtn.disabled = false; scanBtn.textContent = '↻ Scan Live'; }
+    renderActiveBox();
+  }
+
+  function renderActiveBox() {
+    const query = (document.getElementById('obSearchInput').value || '').trim().toUpperCase();
+    const source = activeTab === 'TESTED' ? topTestedList : topUntestedList;
+    const list = source.filter(x => !query || x.sym.includes(query));
+    const grid = document.getElementById('obTilesGrid');
+
+    if (!list.length) {
+      grid.innerHTML = `<div class="ob-empty-msg">No <b>${activeTab === 'TESTED' ? 'Tested (Retested & Held)' : 'Yet-to-Test (Fresh A+)'}</b> Order Blocks found right now on 5m candles.<br/><span style="font-size:11.5px;">Click the other box above or press <b>↻ Scan Live</b> during market hours.</span></div>`;
       return;
     }
 
-    hasAutoScannedLive = true;
-    const nowTime = new Date().toLocaleTimeString('en-IN', { timeZone:'Asia/Kolkata', hour:'2-digit', minute:'2-digit', second:'2-digit' });
-    document.getElementById('obFeedSubtitle').textContent = `Live Upstox Feed (${liveCount} stocks synced at ${nowTime} IST) • Strict A+ OB (Sweep + Disp + FVG)`;
-
-    const results = [];
-    for (const meta of CORE_STOCKS) {
-      const q = quoteMap[meta.ikey];
-      if (!q) continue;
-      const ltp = +q.last_price;
-      const ohlc = q.ohlc || {};
-      const prevClose = (+ohlc.close > 0) ? +ohlc.close : ltp;
-      const netChg = Number.isFinite(+q.net_change) && +q.net_change !== 0 ? +q.net_change : (ltp - prevClose);
-      const baseForPct = prevClose > 0 && Math.abs(ltp - prevClose) > 0.001 ? prevClose : (ltp - netChg);
-      const chp = baseForPct > 0 ? (netChg / baseForPct) * 100 : 0;
-      const vwap = +q.average_price > 0 ? +q.average_price : ltp;
-      const isBull = netChg >= 0;
-      const sparkCandles = await fetchRealCandles(meta.ikey, 5);
-      const obs = sparkCandles.length ? detectOrderBlocks(sparkCandles) : [];
-      const obBonus = obs.length > 0 ? 10 : 0;
-      const score = Math.min(99, Math.max(40, 56 + Math.round(Math.abs(chp) * 9) + ((isBull && ltp >= vwap) || (!isBull && ltp <= vwap) ? 8 : 0) + obBonus));
-      results.push({
-        sym: meta.sym,
-        ikey: meta.ikey,
-        sector: SECTOR_MAP[meta.sym] || 'F&O',
-        ltp,
-        chp,
-        vwap,
-        isBull,
-        score,
-        candles: sparkCandles,
-        obs
-      });
-    }
-
-    scannedResults = results.sort((a, b) => b.score - a.score);
-    document.getElementById('obTotalBadge').textContent = `${scannedResults.length} Live Stocks`;
-    renderFlowScreen();
-  }
-
-  function renderFlowScreen() {
-    const query = (document.getElementById('obSearchInput').value || '').trim().toUpperCase();
-    const bullCount = scannedResults.filter(x => x.isBull).length;
-    document.getElementById('obBullCount').textContent = bullCount;
-    document.getElementById('obBearCount').textContent = scannedResults.length - bullCount;
-
-    const secMap = { ALL: { sum: 0, n: scannedResults.length } };
-    scannedResults.forEach(x => {
-      if (!secMap[x.sector]) secMap[x.sector] = { sum: 0, n: 0 };
-      secMap[x.sector].sum += x.chp; secMap[x.sector].n++;
-    });
-    const secKeys = Object.keys(secMap);
-    document.getElementById('obSectorsList').innerHTML = secKeys.map(k => {
-      const avg = secMap[k].n ? secMap[k].sum / secMap[k].n : 0;
-      return `<div class="ob-sector-item ${activeSectorFilter === k ? 'active' : ''}" onclick="activeSectorFilter='${k}'; renderFlowScreen();">
-        <span>${k === 'ALL' ? 'ALL SECTORS' : k}</span>
-        <span class="${avg >= 0 ? 'pos' : 'neg'}">${avg >= 0 ? '+' : ''}${avg.toFixed(2)}%</span>
-      </div>`;
-    }).join('');
-
-    let visible = scannedResults.filter(x => (activeSectorFilter === 'ALL' || x.sector === activeSectorFilter) && (!query || x.sym.includes(query)));
-    if (!showAllMode && !query) visible = visible.slice(0, 24);
-
-    const linesSvg = document.getElementById('obLinesSvg');
-    if (linesSvg) {
-      linesSvg.innerHTML = visible.map((s, i) => {
-        const yS = Math.min(405, 22 + Math.max(0, secKeys.indexOf(s.sector)) * (375 / Math.max(1, secKeys.length)));
-        const yE = Math.min(405, 22 + i * (375 / Math.max(1, visible.length)));
-        return `<path d="M 0 ${yS.toFixed(1)} C 38 ${yS.toFixed(1)}, 38 ${yE.toFixed(1)}, 76 ${yE.toFixed(1)}" fill="none" stroke="${s.isBull ? 'rgba(16,185,129,0.52)' : 'rgba(244,63,94,0.52)'}" stroke-width="1.5"/>`;
-      }).join('');
-    }
-
-    document.getElementById('obTilesGrid').innerHTML = visible.map((s, idx) => {
-      let sparkHtml = '<div style="height:44px; display:grid; place-items:center; font-size:10px; color:var(--text-secondary);">Click to load candles</div>';
-      if (s.candles.length >= 2) {
-        const prices = s.candles.map(c => c.c), minP = Math.min(...prices), span = Math.max(0.01, Math.max(...prices) - minP);
-        const pts = prices.map((p, i) => `${((i / Math.max(1, prices.length - 1)) * 220).toFixed(1)},${(38 - ((p - minP) / span) * 32).toFixed(1)}`).join(' ');
-        sparkHtml = `<svg class="ob-spark" viewBox="0 0 220 44" preserveAspectRatio="none"><polyline fill="none" stroke="${s.isBull ? '#10b981' : '#f43f5e'}" stroke-width="2" points="${pts}"/></svg>`;
-      }
+    grid.innerHTML = list.map((s, idx) => {
+      const prices = s.candles.map(c => c.c), minP = Math.min(...prices), span = Math.max(0.01, Math.max(...prices) - minP);
+      const pts = prices.map((p, i) => `${((i / Math.max(1, prices.length - 1)) * 220).toFixed(1)},${(38 - ((p - minP) / span) * 32).toFixed(1)}`).join(' ');
       return `<div class="ob-tile ${s.isBull ? 'bull' : 'bear'}" onclick="openObModal('${s.sym}')">
         <div class="ob-tile-head">
           <div>
-            <div style="font-size:14px; font-weight:900;">${s.sym}</div>
+            <div style="font-size:14.5px; font-weight:900;">${s.sym}</div>
             <div style="font-size:11px; color:var(--text-secondary);">${s.sector}</div>
             <div style="font-size:13px; font-weight:800; margin-top:2px;" class="${s.isBull ? 'pos' : 'neg'}">₹${s.ltp.toLocaleString('en-IN', { minimumFractionDigits:2, maximumFractionDigits:2 })} (${s.isBull ? '+' : ''}${s.chp.toFixed(2)}%)</div>
           </div>
           <div class="ob-score-ring ${s.isBull ? 'pos' : 'neg'}">${s.score}</div>
         </div>
-        ${sparkHtml}
-        <div class="ob-tile-foot"><span>#${idx + 1} • ${s.obs.length} A+ OB zone${s.obs.length === 1 ? '' : 's'}</span><span class="tag ${s.isBull ? 'tag-bull' : 'tag-bear'}">${s.isBull ? 'BULLISH' : 'BEARISH'}</span></div>
+        <svg class="ob-spark" viewBox="0 0 220 44" preserveAspectRatio="none"><polyline fill="none" stroke="${s.isBull ? '#10b981' : '#f43f5e'}" stroke-width="2" points="${pts}"/></svg>
+        <div class="ob-tile-foot">
+          <span>#${idx + 1} • ${s.latestOb.status}</span>
+          <span class="tag ${s.latestOb.type === 'BULL' ? 'tag-bull' : 'tag-bear'}">${s.latestOb.type === 'BULL' ? '+OB' : '-OB'}</span>
+        </div>
       </div>`;
     }).join('');
   }
 
   async function openObModal(sym) {
-    modalStock = scannedResults.find(x => x.sym === sym);
+    modalStock = [...topTestedList, ...topUntestedList].find(x => x.sym === sym);
     if (!modalStock) return;
     document.getElementById('obDetailModal').classList.add('open');
     await changeModalTf(5);
@@ -395,7 +468,7 @@
 
     const svg = document.getElementById('mCandlesSvg'), candles = s.candles;
     if (!candles.length) {
-      svg.innerHTML = `<text x="460" y="180" text-anchor="middle" fill="#94a3b8" font-size="14">No intraday candles returned from Upstox for ${s.sym}.</text>`;
+      svg.innerHTML = `<text x="460" y="180" text-anchor="middle" fill="#94a3b8" font-size="14">No intraday candles returned for ${s.sym}.</text>`;
       return;
     }
 
@@ -421,20 +494,16 @@
     }
 
     s.obs.forEach(ob => {
-      const x1 = padL + ob.idx * xStep;
-      const yT = yOf(ob.top), yB = yOf(ob.bottom);
+      const x1 = padL + ob.idx * xStep, yT = yOf(ob.top), yB = yOf(ob.bottom), yMean = yOf(ob.mean);
       const col = ob.type === 'BULL' ? '#10b981' : '#f43f5e';
       const fill = ob.type === 'BULL' ? 'rgba(16,185,129,0.20)' : 'rgba(244,63,94,0.20)';
-      const yMean = yOf(ob.mean);
       html += `<rect x="${x1.toFixed(1)}" y="${yT.toFixed(1)}" width="${(W - padR - x1).toFixed(1)}" height="${Math.max(10, yB - yT).toFixed(1)}" fill="${fill}" stroke="${col}" stroke-width="1.2" stroke-dasharray="4 3"/>`;
       html += `<line x1="${x1.toFixed(1)}" y1="${yMean.toFixed(1)}" x2="${(W - padR).toFixed(1)}" y2="${yMean.toFixed(1)}" stroke="${col}" stroke-width="0.9" stroke-dasharray="2 3" opacity="0.7"/>`;
-      html += `<text x="${(x1 + 6).toFixed(1)}" y="${(yT + 12).toFixed(1)}" fill="${col}" font-size="10" font-weight="700">${ob.type === 'BULL' ? 'Bullish +OB' : 'Bearish -OB'} ₹${ob.bottom.toFixed(1)}–₹${ob.top.toFixed(1)} (${ob.status})</text>`;
+      html += `<text x="${(x1 + 6).toFixed(1)}" y="${(yT + 12).toFixed(1)}" fill="${col}" font-size="10" font-weight="700">${ob.type === 'BULL' ? '+OB' : '-OB'} ₹${ob.bottom.toFixed(1)}–₹${ob.top.toFixed(1)} (${ob.status})</text>`;
     });
 
     candles.forEach((c, i) => {
-      const cx = padL + i * xStep + xStep * 0.5;
-      const col = c.c >= c.o ? '#10b981' : '#f43f5e';
-      const bw = Math.max(3.5, xStep * 0.64);
+      const cx = padL + i * xStep + xStep * 0.5, col = c.c >= c.o ? '#10b981' : '#f43f5e', bw = Math.max(3.5, xStep * 0.64);
       const yO = yOf(c.o), yC = yOf(c.c);
       html += `<line x1="${cx.toFixed(1)}" y1="${yOf(c.h).toFixed(1)}" x2="${cx.toFixed(1)}" y2="${yOf(c.l).toFixed(1)}" stroke="${col}" stroke-width="1.3"/>`;
       html += `<rect x="${(cx - bw / 2).toFixed(1)}" y="${Math.min(yO, yC).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(2, Math.abs(yC - yO)).toFixed(1)}" fill="${col}"/>`;
