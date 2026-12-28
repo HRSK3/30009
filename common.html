@@ -626,9 +626,9 @@
       right: 0;
       width: 100%;
       display: grid;
-      grid-template-columns: repeat(6, 1fr);
+      grid-template-columns: repeat(7, 1fr);
       gap: 2px;
-      padding: 7px 6px calc(8px + env(safe-area-inset-bottom, 0px));
+      padding: 7px 4px calc(8px + env(safe-area-inset-bottom, 0px));
       background: var(--bg-surface-solid);
       border-top: 1px solid var(--border-color);
       box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.65);
@@ -646,7 +646,7 @@
       border-radius: 11px;
       text-decoration: none;
       color: var(--text-secondary);
-      font-size: 9.5px;
+      font-size: 8.5px;
       font-weight: 700;
       border: 1px solid transparent;
       transition: transform 0.14s ease, background 0.18s ease, color 0.18s ease;
@@ -944,6 +944,10 @@
               <span>6. Profile</span>
               <span class="nav-dot"></span>
             </a>
+            <a href="orderblocks.html" data-page="orderblocks.html" class="nav-tab">
+              <span>7. Order Blocks</span>
+              <span class="nav-dot"></span>
+            </a>
           </nav>
         </div>
 
@@ -965,14 +969,14 @@
 
   <nav class="mobile-bottom-nav" aria-label="Mobile Navigation">
     <a href="dashboard.html" data-page="dashboard.html" class="mob-nav-item">
-      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
         <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
         <polyline points="9 22 9 12 15 12 15 22"></polyline>
       </svg>
       <span>Home</span>
     </a>
     <a href="industries.html" data-page="industries.html" class="mob-nav-item">
-      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
         <line x1="18" y1="20" x2="18" y2="10"></line>
         <line x1="12" y1="20" x2="12" y2="4"></line>
         <line x1="6" y1="20" x2="6" y2="14"></line>
@@ -980,20 +984,20 @@
       <span>Sectors</span>
     </a>
     <a href="signals.html" data-page="signals.html" class="mob-nav-item">
-      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
         <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
       </svg>
       <span>Signals</span>
     </a>
     <a href="indices.html" data-page="indices.html" class="mob-nav-item">
-      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
         <polyline points="22 7 13.5 15.5 8.5 10.5 2 17"></polyline>
         <polyline points="16 7 22 7 22 13"></polyline>
       </svg>
       <span>Indices</span>
     </a>
     <a href="info.html" data-page="info.html" class="mob-nav-item">
-      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
         <circle cx="12" cy="12" r="10"></circle>
         <line x1="12" y1="16" x2="12" y2="12"></line>
         <line x1="12" y1="8" x2="12.01" y2="8"></line>
@@ -1001,11 +1005,20 @@
       <span>Info</span>
     </a>
     <a href="profile.html" data-page="profile.html" class="mob-nav-item">
-      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
         <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
         <circle cx="12" cy="7" r="4"></circle>
       </svg>
       <span>Profile</span>
+    </a>
+    <a href="orderblocks.html" data-page="orderblocks.html" class="mob-nav-item">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="3" width="7" height="7"></rect>
+        <rect x="14" y="3" width="7" height="7"></rect>
+        <rect x="3" y="14" width="7" height="7"></rect>
+        <rect x="14" y="14" width="7" height="7"></rect>
+      </svg>
+      <span>OB Flow</span>
     </a>
   </nav>
 </div>
@@ -1069,19 +1082,23 @@
     'SENSEX': 'BSE_INDEX|SENSEX',
     'FINNIFTY': 'NSE_INDEX|Nifty Fin Service',
     'INDIAVIX': 'NSE_INDEX|India VIX',
+    'SUNPHARMA': 'NSE_EQ|INE044A01036',
     'HDFCBANK': 'NSE_EQ|INE040A01034',
     'ICICIBANK': 'NSE_EQ|INE090A01021',
     'SBIN': 'NSE_EQ|INE062A01020',
     'AXISBANK': 'NSE_EQ|INE238A01034',
     'KOTAKBANK': 'NSE_EQ|INE237A01028',
     'RELIANCE': 'NSE_EQ|INE002A01018',
+    'BHARTIARTL': 'NSE_EQ|INE397D01024',
     'INFY': 'NSE_EQ|INE009A01021',
     'TCS': 'NSE_EQ|INE467B01029',
     'M&M': 'NSE_EQ|INE101A01026',
+    'BAJFINANCE': 'NSE_EQ|INE296A01024',
     'TATAMOTORS': 'NSE_EQ|INE155A01022',
     'BEL': 'NSE_EQ|INE263A01024',
     'HAL': 'NSE_EQ|INE066F01012',
     'LT': 'NSE_EQ|INE018A01030',
+    'TRENT': 'NSE_EQ|INE849A01020',
     'MARUTI': 'NSE_EQ|INE585B01010',
     'BAJAJ-AUTO': 'NSE_EQ|INE917I01010'
   };
