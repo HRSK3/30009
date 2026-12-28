@@ -3,430 +3,339 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Industries — Top Sectors & Top 3 Drill-Down</title>
+  <title>2. Industries — Live F&amp;O Sectors</title>
   <style>
-    .top-sectors-card {
-      background: var(--card-radial);
-      border: 1.5px solid var(--border-color);
-      border-radius: 18px;
-      padding: 18px 20px;
-      box-shadow: var(--shadow);
-      margin-bottom: 16px;
-    }
-    .top-sectors-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-    .top-sectors-title {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 16px;
-      font-weight: 800;
-      color: var(--text-primary);
-    }
-    .top-sectors-sub {
-      font-size: 12px;
-      color: var(--text-secondary);
-    }
-    .sector-bar-row {
+    .ind-head { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px; }
+    .sector-list { display:flex; flex-direction:column; gap:11px; }
+    .sector-row {
       display: grid;
-      grid-template-columns: minmax(120px, 165px) 1fr 78px;
+      grid-template-columns: 165px minmax(0, 1fr) 74px;
       align-items: center;
-      gap: 14px;
-      padding: 11px 4px;
-      border-bottom: 1px solid rgba(139, 92, 246, 0.16);
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-color);
       cursor: pointer;
-      transition: background 0.15s ease;
+      transition: border-color 0.16s ease, transform 0.14s ease;
     }
-    .sector-bar-row:hover {
-      background: rgba(168, 85, 247, 0.08);
-      border-radius: 8px;
-    }
-    .sector-bar-row:last-of-type {
-      border-bottom: none;
-    }
-    .sector-name-cell {
-      font-size: 13.5px;
-      font-weight: 600;
-      color: var(--text-primary);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .bar-track {
-      height: 8px;
+    .sector-row:hover { border-color: var(--accent); transform: translateX(2px); }
+    .sector-row.active { border-color: var(--accent); box-shadow: 0 0 14px var(--accent-soft); }
+    .sector-name { font-size: 13px; font-weight: 800; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sector-bar-track {
+      height: 10px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.06);
+      background: rgba(148, 163, 184, 0.14);
       overflow: hidden;
       position: relative;
     }
-    .bar-fill-pos {
+    .sector-bar-fill {
       height: 100%;
       border-radius: 999px;
-      background: linear-gradient(90deg, #059669, #10b981);
+      transition: width 0.35s ease;
     }
-    .bar-fill-neg {
-      height: 100%;
-      border-radius: 999px;
-      background: linear-gradient(90deg, #e11d48, #ff4d6d);
-    }
-    .sector-pct-cell {
-      text-align: right;
-      font-size: 13.5px;
-      font-weight: 800;
-      font-variant-numeric: tabular-nums;
-    }
-    .sectors-footer-note {
-      margin-top: 10px;
-      font-size: 12px;
-      color: var(--text-secondary);
-    }
-    .top3-panel {
-      background: var(--card-radial);
-      border: 1.5px solid var(--border-glow);
-      border-radius: 18px;
-      padding: 18px 20px;
-      box-shadow: var(--shadow);
-      margin-bottom: 16px;
-    }
-    .top3-panel-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-      padding-bottom: 12px;
-      margin-bottom: 14px;
-      border-bottom: 1px solid var(--border-color);
-    }
+    .sector-bar-fill.bull { background: linear-gradient(90deg, #059669, #10b981, #34d399); }
+    .sector-bar-fill.bear { background: linear-gradient(90deg, #be123c, #f43f5e, #fb7185); }
+    .sector-pct { font-size: 13px; font-weight: 900; text-align: right; font-variant-numeric: tabular-nums; }
+
     .top3-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 12px;
     }
-    @media (max-width: 900px) {
-      .top3-grid { grid-template-columns: minmax(0, 1fr); }
-      .sector-bar-row {
-        grid-template-columns: minmax(95px, 125px) 1fr 68px;
-        gap: 10px;
-      }
-    }
-    .top3-box {
+    @media (max-width: 820px) { .top3-grid { grid-template-columns: minmax(0, 1fr); } }
+    @media (max-width: 560px) { .sector-row { grid-template-columns: 120px minmax(0, 1fr) 62px; gap: 8px; } }
+
+    .top3-card {
       background: var(--bg-elevated);
-      border: 1px solid var(--border-color);
+      border: 1.5px solid var(--border-color);
       border-radius: 14px;
-      padding: 14px;
-      cursor: pointer;
+      padding: 13px;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
-      gap: 10px;
-      transition: border-color 0.18s ease, transform 0.15s ease;
+      gap: 8px;
     }
-    .top3-box:hover {
-      border-color: var(--accent);
-      transform: translateY(-1px);
-    }
+    .top3-card.bull { border-color: rgba(16, 185, 129, 0.42); }
+    .top3-card.bear { border-color: rgba(244, 63, 94, 0.42); }
+    .top3-head { display:flex; justify-content:space-between; align-items:center; gap:6px; }
+    .top3-sym { font-size: 15px; font-weight: 900; }
+    .top3-price { font-size: 13.5px; font-weight: 800; font-variant-numeric: tabular-nums; }
   </style>
 </head>
 <body>
-
 <div id="pageContent">
-  <!-- DRILL-DOWN TOP 3 VIEW (OPENS WHEN YOU TOUCH A SECTOR, AUTO-CLOSES AFTER VISITING A BOX) -->
-  <div id="top3DrillContainer"></div>
-
-  <!-- TOP SECTORS CARD (MATCHING SCREENSHOT LAYOUT) -->
-  <div class="top-sectors-card">
-    <div class="top-sectors-head">
-      <div class="top-sectors-title">
-        <span>≡ Top Sectors</span>
+  <!-- Selected Sector Top 3 Stocks -->
+  <div class="section-shell" id="top3Shell" style="display:none;">
+    <div class="ind-head">
+      <div class="section-shell-title">
+        <span id="top3Title">Sector — Top 3 Stocks</span>
       </div>
-      <div class="top-sectors-sub">today, F&O average</div>
+      <button type="button" class="btn btn-sm" onclick="closeTop3()">✕ Close</button>
+    </div>
+    <div class="top3-grid" id="top3Grid"></div>
+  </div>
+
+  <!-- Live Sector Leaderboard -->
+  <div class="section-shell">
+    <div class="ind-head">
+      <div>
+        <div class="section-shell-title"><span>☰ Top Sectors (Live Upstox F&amp;O)</span></div>
+        <div style="font-size:11.5px; color:var(--text-secondary);" id="indSubtitle">Connecting to live Upstox feed...</div>
+      </div>
+      <div style="display:flex; align-items:center; gap:8px;">
+        <span class="tag tag-bull" id="indCountTag">217 F&amp;O</span>
+        <button type="button" class="btn btn-sm btn-primary" id="indRefreshBtn" onclick="loadLiveIndustries()">↻ Refresh</button>
+      </div>
     </div>
 
-    <div id="sectorBarsList"></div>
+    <div class="sector-list" id="sectorList">
+      <div style="padding:20px; text-align:center; color:var(--text-secondary); font-size:13px;">Loading live sector averages from Upstox...</div>
+    </div>
 
-    <div class="sectors-footer-note">
-      Top 5 and weakest 2 sectors • Tap any sector to open its Top 3
+    <div style="font-size:11px; color:var(--text-muted); margin-top:12px;">
+      Top 5 strongest and weakest 2 sectors • Tap any sector bar to open its live Top 3 stocks
     </div>
   </div>
 </div>
 
 <script>
-  const SECTORS_DATA = [
-    {
-      id: 'health-services',
-      name: 'Health Services',
-      pct: 1.40,
-      bias: 'CE',
-      stocks: [
-        { sym: 'APOLLOHOSP', rank: '#1 Top Stock', structure: 'Discount FVG + MSS', fallbackLtp: 6940.00, chp: 1.62 },
-        { sym: 'MAXHEALTH',  rank: '#2 Top Stock', structure: 'PDL Sweep + OB',     fallbackLtp: 1085.00, chp: 1.35 },
-        { sym: 'FORTIS',     rank: '#3 Top Stock', structure: '5m Breaker Block',   fallbackLtp: 642.00,  chp: 1.23 }
-      ]
-    },
-    {
-      id: 'health-tech',
-      name: 'Health Technology',
-      pct: 0.90,
-      bias: 'CE',
-      stocks: [
-        { sym: 'SUNPHARMA',  rank: '#1 Top Stock', structure: 'SSL Sweep + 5m FVG', fallbackLtp: 1845.00, chp: 1.12 },
-        { sym: 'CIPLA',      rank: '#2 Top Stock', structure: 'Discount OTE + MSS', fallbackLtp: 1510.00, chp: 0.84 },
-        { sym: 'DRREDDY',    rank: '#3 Top Stock', structure: '5m Order Block',     fallbackLtp: 1265.00, chp: 0.74 }
-      ]
-    },
-    {
-      id: 'process-ind',
-      name: 'Process Industries',
-      pct: 0.47,
-      bias: 'CE',
-      stocks: [
-        { sym: 'TATASTEEL',  rank: '#1 Top Stock', structure: 'PDL Sweep + FVG',    fallbackLtp: 148.50,  chp: 0.65 },
-        { sym: 'HINDALCO',   rank: '#2 Top Stock', structure: 'Discount 5m OB',     fallbackLtp: 662.00,  chp: 0.41 },
-        { sym: 'JSWSTEEL',   rank: '#3 Top Stock', structure: 'Breaker + MSS',      fallbackLtp: 974.00,  chp: 0.35 }
-      ]
-    },
-    {
-      id: 'tech-services',
-      name: 'Technology Services',
-      pct: 0.01,
-      bias: 'CE',
-      stocks: [
-        { sym: 'TCS',        rank: '#1 Top Stock', structure: 'Discount Liquidity', fallbackLtp: 4280.00, chp: 0.24 },
-        { sym: 'INFY',       rank: '#2 Top Stock', structure: '5m FVG Retest',      fallbackLtp: 1915.00, chp: -0.08 },
-        { sym: 'TECHM',      rank: '#3 Top Stock', structure: 'PDL Sweep',          fallbackLtp: 1712.00, chp: -0.13 }
-      ]
-    },
-    {
-      id: 'electronic-tech',
-      name: 'Electronic Technology',
-      pct: -0.13,
-      bias: 'PE',
-      stocks: [
-        { sym: 'BEL',        rank: '#1 Top Stock', structure: 'PDH Sweep + FVG',    fallbackLtp: 314.50,  chp: -0.22 },
-        { sym: 'DIXON',      rank: '#2 Top Stock', structure: 'Premium 5m OB',      fallbackLtp: 16420.00,chp: -0.15 },
-        { sym: 'KAYNES',     rank: '#3 Top Stock', structure: 'Breaker + MSS',      fallbackLtp: 6120.00, chp: -0.02 }
-      ]
-    },
-    {
-      id: 'retail-trade',
-      name: 'Retail Trade',
-      pct: -1.03,
-      bias: 'PE',
-      stocks: [
-        { sym: 'TRENT',      rank: '#1 Top Stock', structure: 'BSL Sweep + 5m FVG', fallbackLtp: 6780.00, chp: -1.34 },
-        { sym: 'DMART',      rank: '#2 Top Stock', structure: 'Premium OB Shift',   fallbackLtp: 3890.00, chp: -0.92 },
-        { sym: 'NYKAA',      rank: '#3 Top Stock', structure: 'EQH Raid + MSS',     fallbackLtp: 176.40,  chp: -0.83 }
-      ]
-    },
-    {
-      id: 'transportation',
-      name: 'Transportation',
-      pct: -1.85,
-      bias: 'PE',
-      stocks: [
-        { sym: 'INDIGO',     rank: '#1 Top Stock', structure: 'PDH Sweep + 5m FVG', fallbackLtp: 4520.00, chp: -2.15 },
-        { sym: 'M&M',        rank: '#2 Top Stock', structure: 'Premium Breaker',    fallbackLtp: 3025.00, chp: -1.78 },
-        { sym: 'TATAMOTORS', rank: '#3 Top Stock', structure: '5m MSS Bearish',     fallbackLtp: 792.00,  chp: -1.62 }
-      ]
-    }
-  ];
+  const UPSTOX_PROXY_URL = 'https://upstox-proxy.hrithikrainask0048.workers.dev';
 
-  let activeSectorId = null;
-  let boxVisited = false;
+  const SECTOR_MAP = {
+    HDFCBANK:'Banks', ICICIBANK:'Banks', SBIN:'Banks', AXISBANK:'Banks', KOTAKBANK:'Banks',
+    INDUSINDBK:'Banks', BANKBARODA:'Banks', PNB:'Banks', CANBK:'Banks', FEDERALBNK:'Banks',
+    IDFCFIRSTB:'Banks', AUBANK:'Banks', BANDHANBNK:'Banks', RBLBANK:'Banks', INDIANB:'Banks',
+    UNIONBANK:'Banks', BANKINDIA:'Banks', MAHABANK:'Banks', KARURVYSYA:'Banks', CUB:'Banks', UJJIVANSFB:'Banks', YESBANK:'Banks',
 
-  function getLiveStockMetrics(stock, sectorPct) {
-    if (typeof window.getLiveQuote === 'function') {
-      const q = window.getLiveQuote(stock.sym);
-      if (q && Number(q.ltp) > 0) {
-        return { ltp: Number(q.ltp), chp: Number(q.chp || stock.chp) };
-      }
-    }
-    return { ltp: stock.fallbackLtp, chp: stock.chp };
-  }
+    INFY:'IT Services', TCS:'IT Services', HCLTECH:'IT Services', WIPRO:'IT Services',
+    TECHM:'IT Services', LTM:'IT Services', COFORGE:'IT Services', PERSISTENT:'IT Services',
+    MPHASIS:'IT Services', KPITTECH:'IT Services', TATAELXSI:'IT Services', OFSS:'IT Services',
 
-  function getSectorLivePct(sec) {
-    if (typeof window.getLiveQuote === 'function') {
-      const liveChps = sec.stocks
-        .map(s => window.getLiveQuote(s.sym))
-        .filter(q => q && Number(q.ltp) > 0 && Number.isFinite(Number(q.chp)))
-        .map(q => Number(q.chp));
-      if (liveChps.length) {
-        return liveChps.reduce((a, b) => a + b, 0) / liveChps.length;
-      }
-    }
-    return sec.pct;
-  }
+    SUNPHARMA:'Healthcare', CIPLA:'Healthcare', DRREDDY:'Healthcare', DIVISLAB:'Healthcare',
+    LUPIN:'Healthcare', AUROPHARMA:'Healthcare', APOLLOHOSP:'Healthcare', MAXHEALTH:'Healthcare',
+    FORTIS:'Healthcare', ALKEM:'Healthcare', BIOCON:'Healthcare', GLENMARK:'Healthcare',
+    LAURUSLABS:'Healthcare', MANKIND:'Healthcare', TORNTPHARM:'Healthcare', ZYDUSLIFE:'Healthcare',
 
-  function openSectorTop3(sectorId) {
-    activeSectorId = sectorId;
-    boxVisited = false;
-    renderAllIndustries();
-  }
+    'M&M':'Auto', MARUTI:'Auto', 'BAJAJ-AUTO':'Auto', EICHERMOT:'Auto', HEROMOTOCO:'Auto',
+    TVSMOTOR:'Auto', ASHOKLEY:'Auto', BHARATFORG:'Auto', MOTHERSON:'Auto', SONACOMS:'Auto', UNOMINDA:'Auto', TMPV:'Auto',
 
-  function closeSectorTop3() {
-    activeSectorId = null;
-    boxVisited = false;
-    renderAllIndustries();
-  }
+    RELIANCE:'Energy & Power', ONGC:'Energy & Power', BPCL:'Energy & Power', IOC:'Energy & Power',
+    GAIL:'Energy & Power', NTPC:'Energy & Power', POWERGRID:'Energy & Power', TATAPOWER:'Energy & Power',
+    ADANIENSOL:'Energy & Power', ADANIGREEN:'Energy & Power', ADANIPOWER:'Energy & Power',
+    COALINDIA:'Energy & Power', HINDPETRO:'Energy & Power', JSWENERGY:'Energy & Power', NHPC:'Energy & Power',
+    OIL:'Energy & Power', PETRONET:'Energy & Power', POWERINDIA:'Energy & Power', PREMIERENE:'Energy & Power', SUZLON:'Energy & Power', WAAREEENER:'Energy & Power',
 
-  function visitTop3Box(sym, side, strike, ltp) {
-    boxVisited = true;
+    BAJFINANCE:'Financials', BAJAJFINSV:'Financials', JIOFIN:'Financials', HDFCLIFE:'Financials',
+    SBILIFE:'Financials', CHOLAFIN:'Financials', SHRIRAMFIN:'Financials', ABCAPITAL:'Financials',
+    ANANDRATHI:'Financials', ANGELONE:'Financials', BSE:'Financials', CAMS:'Financials', CDSL:'Financials',
+    HDFCAMC:'Financials', ICICIGI:'Financials', ICICILIFE:'Financials', IRFC:'Financials', KFINTECH:'Financials',
+    LICHSGFIN:'Financials', LICI:'Financials', LTF:'Financials', MANAPPURAM:'Financials', MCX:'Financials',
+    MFSL:'Financials', MOTILALOFS:'Financials', MUTHOOTFIN:'Financials', 'NAM-INDIA':'Financials',
+    PAYTM:'Financials', PFC:'Financials', PNBHOUSING:'Financials', POLICYBZR:'Financials', RECLTD:'Financials', SBICARD:'Financials',
+
+    HAL:'Defence & Cap Goods', BEL:'Defence & Cap Goods', MAZDOCK:'Defence & Cap Goods', BDL:'Defence & Cap Goods',
+    COCHINSHIP:'Defence & Cap Goods', DATAPATTNS:'Defence & Cap Goods', BHEL:'Defence & Cap Goods',
+    ABB:'Defence & Cap Goods', CGPOWER:'Defence & Cap Goods', CUMMINSIND:'Defence & Cap Goods',
+    SIEMENS:'Defence & Cap Goods', KAYNES:'Defence & Cap Goods',
+
+    LT:'Infra & Cement', ULTRACEMCO:'Infra & Cement', GRASIM:'Infra & Cement', ADANIPORTS:'Infra & Cement',
+    AMBUJACEM:'Infra & Cement', SHREECEM:'Infra & Cement', DLF:'Realty', GODREJPROP:'Realty',
+    LODHA:'Realty', OBEROIRLTY:'Realty', PHOENIXLTD:'Realty', PRESTIGE:'Realty', NBCC:'Infra & Cement',
+
+    TATASTEEL:'Metals', JSWSTEEL:'Metals', HINDALCO:'Metals', VEDL:'Metals', HINDZINC:'Metals',
+    JINDALSTEL:'Metals', NATIONALUM:'Metals', NMDC:'Metals', SAIL:'Metals',
+
+    BHARTIARTL:'Telecom', IDEA:'Telecom', INDUSTOWER:'Telecom',
+    TRENT:'Retail & Consumer', TITAN:'Retail & Consumer', DMART:'Retail & Consumer', ETERNAL:'Retail & Consumer',
+    NYKAA:'Retail & Consumer', SWIGGY:'Retail & Consumer', JUBLFOOD:'Retail & Consumer', KALYANKJIL:'Retail & Consumer',
+    ITC:'FMCG', HINDUNILVR:'FMCG', NESTLEIND:'FMCG', BRITANNIA:'FMCG', COLPAL:'FMCG', DABUR:'FMCG',
+    GODREJCP:'FMCG', MARICO:'FMCG', PATANJALI:'FMCG', RADICO:'FMCG', TATACONSUM:'FMCG', UNITDSPR:'FMCG', VBL:'FMCG',
+
+    INDIGO:'Transport', CONCOR:'Transport', DELHIVERY:'Transport', GMRAIRPORT:'Transport', RVNL:'Transport'
+  };
+
+  let sectorDataMap = {};
+  let selectedSector = '';
+  let refreshTimer = null;
+
+  async function loadAllFnoStocks() {
+    const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date());
+    const cacheKey = 'upstox_all_fno_216_' + today;
     try {
-      sessionStorage.setItem('ict_prefill_signal', JSON.stringify({
-        symbol: sym,
-        side: side,
-        option: `${sym} ${strike}`,
-        spot: ltp,
-        visitedAt: Date.now()
-      }));
+      const cached = JSON.parse(localStorage.getItem(cacheKey) || 'null');
+      if (Array.isArray(cached) && cached.length > 150) return cached;
     } catch (e) {}
 
-    // Automatically close the Top 3 view after visiting this box
-    activeSectorId = null;
-    boxVisited = false;
-    renderAllIndustries();
+    try {
+      const res = await fetch(`${UPSTOX_PROXY_URL}?mode=fno-list`);
+      if (res.ok) {
+        const j = await res.json();
+        if (Array.isArray(j.stocks) && j.stocks.length > 100) {
+          localStorage.setItem(cacheKey, JSON.stringify(j.stocks));
+          return j.stocks;
+        }
+      }
+    } catch (e) {}
+    return [];
+  }
 
-    window.location.href = `signals.html?sym=${encodeURIComponent(sym)}&side=${encodeURIComponent(side)}`;
+  async function loadLiveIndustries() {
+    const token = typeof window.getActiveUpstoxToken === 'function' ? window.getActiveUpstoxToken() : '';
+    const sub = document.getElementById('indSubtitle');
+    const btn = document.getElementById('indRefreshBtn');
+
+    if (!token) {
+      sub.textContent = 'Not connected — sign in on 7. Profile with your Upstox Daily Access Token.';
+      document.getElementById('sectorList').innerHTML =
+        '<div style="padding:20px; text-align:center; color:var(--text-secondary);">Please sign in on <b>7. Profile</b> with your Upstox Daily Access Token to load live sector data.</div>';
+      return;
+    }
+
+    if (btn) { btn.disabled = true; btn.textContent = 'Syncing...'; }
+    const stocks = await loadAllFnoStocks();
+    if (!stocks.length) {
+      sub.textContent = 'Could not load F&O stock list from Worker proxy.';
+      if (btn) { btn.disabled = false; btn.textContent = '↻ Refresh'; }
+      return;
+    }
+
+    try {
+      const ikeys = stocks.map(s => s.ikey).slice(0, 490).join(',');
+      const res = await fetch(`https://api.upstox.com/v2/market-quote/quotes?instrument_key=${encodeURIComponent(ikeys)}`, {
+        headers: { 'Authorization': `Bearer ${token}`, 'Accept': 'application/json' },
+        cache: 'no-store'
+      });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const j = await res.json();
+      const quoteByIkey = {};
+      Object.entries(j.data || {}).forEach(([k, v]) => {
+        if (v && Number(v.last_price) > 0) {
+          quoteByIkey[String(v.instrument_token || k.replace(':', '|'))] = v;
+        }
+      });
+
+      const grouped = {};
+      let liveCount = 0;
+
+      stocks.forEach(s => {
+        const q = quoteByIkey[s.ikey];
+        if (!q) return;
+        const ltp = Number(q.last_price);
+        const prevClose = Number(q.ohlc?.close || ltp);
+        const netChg = Number.isFinite(Number(q.net_change)) && Number(q.net_change) !== 0
+          ? Number(q.net_change)
+          : (ltp - prevClose);
+        const base = prevClose > 0 && Math.abs(ltp - prevClose) > 0.001 ? prevClose : (ltp - netChg);
+        const chp = base > 0 ? (netChg / base) * 100 : 0;
+
+        const sec = SECTOR_MAP[s.sym] || 'Others (F&O)';
+        if (!grouped[sec]) grouped[sec] = [];
+        grouped[sec].push({ sym: s.sym, ltp, chp, netChg });
+        liveCount++;
+      });
+
+      sectorDataMap = {};
+      Object.entries(grouped).forEach(([sec, arr]) => {
+        const avg = arr.reduce((a, b) => a + b.chp, 0) / arr.length;
+        sectorDataMap[sec] = {
+          name: sec,
+          avg,
+          stocks: arr.sort((a, b) => (avg >= 0 ? b.chp - a.chp : a.chp - b.chp))
+        };
+      });
+
+      document.getElementById('indCountTag').textContent = `${liveCount} Live F&O`;
+      const nowTime = new Date().toLocaleTimeString('en-IN', { timeZone:'Asia/Kolkata', hour:'2-digit', minute:'2-digit', second:'2-digit' });
+      sub.textContent = `Live Upstox Sync • ${nowTime} IST • Auto-updates every 10s`;
+
+      renderSectorBars();
+      if (selectedSector && sectorDataMap[selectedSector]) openSector(selectedSector);
+    } catch (err) {
+      sub.textContent = 'Live quote error: ' + err.message;
+    }
+
+    if (btn) { btn.disabled = false; btn.textContent = '↻ Refresh'; }
   }
 
   function renderSectorBars() {
-    const container = document.getElementById('sectorBarsList');
-    if (!container) return;
+    const all = Object.values(sectorDataMap)
+      .filter(s => s.stocks.length >= 2)
+      .sort((a, b) => b.avg - a.avg);
 
-    const computed = SECTORS_DATA.map(sec => ({
-      ...sec,
-      livePct: getSectorLivePct(sec)
-    })).sort((a, b) => b.livePct - a.livePct);
+    const top5 = all.slice(0, 5);
+    const bot2 = all.slice(-2);
+    const shown = [...top5, ...bot2.filter(b => !top5.some(t => t.name === b.name))];
+    const maxAbs = Math.max(0.5, ...shown.map(s => Math.abs(s.avg)));
 
-    // Top 5 and weakest 2 sectors (matching the card note)
-    const displayList = computed.length > 7
-      ? [...computed.slice(0, 5), ...computed.slice(-2)]
-      : computed;
-
-    const maxAbs = Math.max(...displayList.map(x => Math.abs(x.livePct)), 0.25);
-
-    container.innerHTML = displayList.map(sec => {
-      const isPos = sec.livePct >= 0;
-      const widthPct = Math.max(4, Math.min(100, (Math.abs(sec.livePct) / maxAbs) * 62));
-      const signStr = isPos ? '+' : '';
+    const listEl = document.getElementById('sectorList');
+    listEl.innerHTML = shown.map(sec => {
+      const isBull = sec.avg >= 0;
+      const pctWidth = Math.min(100, Math.max(6, (Math.abs(sec.avg) / maxAbs) * 100));
       return `
-        <div class="sector-bar-row" onclick="openSectorTop3('${sec.id}')">
-          <div class="sector-name-cell" title="${sec.name}">${sec.name}</div>
-          <div class="bar-track">
-            <div class="${isPos ? 'bar-fill-pos' : 'bar-fill-neg'}" style="width:${widthPct.toFixed(0)}%;"></div>
+        <div class="sector-row ${selectedSector === sec.name ? 'active' : ''}" onclick="openSector('${sec.name.replace(/'/g, "\\'")}')">
+          <div class="sector-name">${sec.name}</div>
+          <div class="sector-bar-track">
+            <div class="sector-bar-fill ${isBull ? 'bull' : 'bear'}" style="width:${pctWidth.toFixed(1)}%;"></div>
           </div>
-          <div class="sector-pct-cell ${isPos ? 'pos' : 'neg'}">${signStr}${sec.livePct.toFixed(2)}%</div>
+          <div class="sector-pct ${isBull ? 'pos' : 'neg'}">${isBull ? '+' : ''}${sec.avg.toFixed(2)}%</div>
         </div>
       `;
     }).join('');
   }
 
-  function renderTop3DrillDown() {
-    const host = document.getElementById('top3DrillContainer');
-    if (!host) return;
+  function openSector(secName) {
+    const sec = sectorDataMap[secName];
+    if (!sec) return;
+    selectedSector = secName;
+    renderSectorBars();
 
-    if (!activeSectorId || boxVisited) {
-      activeSectorId = null;
-      boxVisited = false;
-      host.innerHTML = '';
-      return;
-    }
+    const isBull = sec.avg >= 0;
+    document.getElementById('top3Shell').style.display = 'block';
+    document.getElementById('top3Title').textContent =
+      `${sec.name} — Top 3 Stocks (${isBull ? '+' : ''}${sec.avg.toFixed(2)}%)`;
 
-    const sec = SECTORS_DATA.find(s => s.id === activeSectorId);
-    if (!sec) {
-      host.innerHTML = '';
-      return;
-    }
-
-    const livePct = getSectorLivePct(sec);
-    const side = livePct >= 0 ? 'CE' : 'PE';
-
-    const boxesHtml = sec.stocks.map(st => {
-      const m = getLiveStockMetrics(st, livePct);
+    const top3 = sec.stocks.slice(0, 3);
+    document.getElementById('top3Grid').innerHTML = top3.map((st, idx) => {
+      const sBull = st.chp >= 0;
+      const side = sBull ? 'CE' : 'PE';
       const strike = typeof window.calcOneOtmStrike === 'function'
-        ? window.calcOneOtmStrike(m.ltp, side)
-        : `${Math.round(m.ltp)} ${side}`;
-      const chgPos = m.chp >= 0;
-
+        ? window.calcOneOtmStrike(st.ltp, side, st.sym)
+        : side;
       return `
-        <div class="top3-box" onclick="visitTop3Box('${st.sym}', '${side}', '${strike}', ${m.ltp})">
-          <div>
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:6px;">
-              <span class="tag tag-accent">${st.rank}</span>
-              <span class="tag ${side === 'CE' ? 'tag-bull' : 'tag-bear'}">1-OTM ${strike}</span>
-            </div>
-            <div style="display:flex; justify-content:space-between; align-items:baseline; margin-bottom:6px;">
-              <b style="font-size:16px;">${st.sym}</b>
-              <span class="${chgPos ? 'pos' : 'neg'}" style="font-weight:800;">₹${m.ltp.toFixed(2)} (${chgPos ? '+' : ''}${m.chp.toFixed(2)}%)</span>
-            </div>
-            <div style="font-size:11.5px; color:var(--text-secondary);">
-              ICT Setup: <b>${st.structure}</b>
-            </div>
+        <div class="top3-card ${sBull ? 'bull' : 'bear'}">
+          <div class="top3-head">
+            <span class="tag">#${idx + 1} Top Stock</span>
+            <span class="tag ${sBull ? 'tag-bull' : 'tag-bear'}">1-OTM ${strike}</span>
           </div>
-          <button type="button" class="btn btn-sm btn-primary" style="width:100%;"
-            onclick="event.stopPropagation(); visitTop3Box('${st.sym}', '${side}', '${strike}', ${m.ltp})">
-            Open in Signals →
-          </button>
+          <div style="display:flex; justify-content:space-between; align-items:baseline; gap:8px;">
+            <div class="top3-sym">${st.sym}</div>
+            <div class="top3-price ${sBull ? 'pos' : 'neg'}">₹${st.ltp.toLocaleString('en-IN', { minimumFractionDigits:2, maximumFractionDigits:2 })} (${sBull ? '+' : ''}${st.chp.toFixed(2)}%)</div>
+          </div>
+          <a href="signals.html?sym=${encodeURIComponent(st.sym)}" class="btn btn-sm btn-primary" style="width:100%;">Open in Signals →</a>
         </div>
       `;
     }).join('');
-
-    host.innerHTML = `
-      <div class="top3-panel">
-        <div class="top3-panel-head">
-          <div>
-            <b style="font-size:16px;">${sec.name} — Top 3 Stocks</b>
-            <span class="${livePct >= 0 ? 'pos' : 'neg'}" style="margin-left:8px; font-weight:700;">(${livePct >= 0 ? '+' : ''}${livePct.toFixed(2)}%)</span>
-          </div>
-          <button type="button" class="btn btn-sm" onclick="closeSectorTop3()">✕ Close</button>
-        </div>
-        <div class="top3-grid">${boxesHtml}</div>
-      </div>
-    `;
   }
 
-  function renderAllIndustries() {
-    renderTop3DrillDown();
+  function closeTop3() {
+    selectedSector = '';
+    document.getElementById('top3Shell').style.display = 'none';
     renderSectorBars();
   }
 
-  fetch('common.html')
-    .then(r => r.text())
-    .then(html => {
-      const doc = new DOMParser().parseFromString(html, 'text/html');
-      const style = doc.getElementById('commonStyles');
-      if (style) document.head.appendChild(style);
+  fetch('common.html').then(r => r.text()).then(html => {
+    const doc = new DOMParser().parseFromString(html, 'text/html');
+    const style = doc.getElementById('commonStyles'); if (style) document.head.appendChild(style);
+    const layout = doc.getElementById('commonLayout'), pageContent = document.getElementById('pageContent');
+    if (layout && pageContent) { layout.querySelector('#mainWorkspace').appendChild(pageContent); document.body.prepend(layout); }
+    const script = doc.getElementById('commonScript'); if (script) { const s = document.createElement('script'); s.textContent = script.textContent; document.body.appendChild(s); }
+    document.querySelectorAll('[data-page="industries.html"]').forEach(el => el.classList.add('active'));
+    if (typeof window.applyGlobalChrome === 'function') window.applyGlobalChrome();
 
-      const layout = doc.getElementById('commonLayout');
-      const pageContent = document.getElementById('pageContent');
-      if (layout && pageContent) {
-        const mainArea = layout.querySelector('#mainWorkspace');
-        mainArea.appendChild(pageContent);
-        document.body.prepend(layout);
-      }
-
-      const script = doc.getElementById('commonScript');
-      if (script) {
-        const s = document.createElement('script');
-        s.textContent = script.textContent;
-        document.body.appendChild(s);
-      }
-
-      document.querySelectorAll('[data-page="industries.html"]').forEach(el => el.classList.add('active'));
-      if (typeof window.applyGlobalChrome === 'function') window.applyGlobalChrome();
-
-      renderAllIndustries();
-
-      window.addEventListener('fyersQuotesUpdated', () => {
-        renderAllIndustries();
-      });
-    });
+    window.addEventListener('circleAuthChanged', () => loadLiveIndustries());
+    loadLiveIndustries();
+    refreshTimer = setInterval(loadLiveIndustries, 10000);
+  });
 </script>
 </body>
 </html>
