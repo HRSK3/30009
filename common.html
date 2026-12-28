@@ -899,7 +899,6 @@
     border-bottom: 1px solid #163a52 !important;
   }
 
-  /* Zero blur, zero foggy shadow — crisp 1px razor edges */
   .section-shell,
   .card,
   .stat-card,
@@ -919,7 +918,6 @@
     box-shadow: none !important;
   }
 
-  /* Crisp active sidebar highlight */
   .nav-tab.active,
   .mob-nav-item.active {
     background: #0a192f !important;
@@ -928,7 +926,6 @@
     color: #ffffff !important;
   }
 
-  /* Stop pulsing opacity fade that makes pills look dim */
   .pill-pro,
   .pill-fyers-on,
   .tag-bull,
@@ -936,7 +933,6 @@
     animation: none !important;
   }
 
-  /* High-contrast crisp text (no smeared text-shadow) */
   .card-label {
     color: #cbd5e1 !important;
   }
@@ -983,7 +979,6 @@
     box-shadow: inset 0 0 0 1px rgba(168, 85, 247, 0.14) !important;
   }
 
-  /* Spread subtle color accents on inner cards inside Signals & Indices */
   .section-shell .card:nth-of-type(3n+1) {
     border-color: rgba(0, 200, 255, 0.65) !important;
   }
@@ -994,12 +989,47 @@
     border-color: rgba(168, 85, 247, 0.65) !important;
   }
 
-  /* Crisp dark dot-grid inside section shells (like Order Blocks header) */
   .section-shell {
     background-color: #050916 !important;
     background-image: radial-gradient(rgba(0, 229, 255, 0.11) 1px, transparent 1px) !important;
     background-size: 20px 20px !important;
     border-color: #163a52 !important;
+  }
+
+  /* ===== PREMIUM MOTION & DRAWING ANIMATIONS (ALL PAGES) ===== */
+  @keyframes hudDrawLine {
+    to { stroke-dashoffset: 0; }
+  }
+  @keyframes hudGrowBar {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
+  }
+  @keyframes hudCardIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes hudRadarPulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(0, 229, 255, 0.35); }
+    50% { box-shadow: 0 0 0 6px rgba(0, 229, 255, 0); }
+  }
+
+  .card, .ob-tile, .ob-kpi-card, .sector-row, .top3-card {
+    animation: hudCardIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .card:nth-child(2), .ob-tile:nth-child(2) { animation-delay: 0.05s; }
+  .card:nth-child(3), .ob-tile:nth-child(3) { animation-delay: 0.10s; }
+  .card:nth-child(4), .ob-tile:nth-child(4) { animation-delay: 0.15s; }
+
+  .sector-bar-fill,
+  .range-fill,
+  .progress-fill {
+    transform-origin: left center;
+    animation: hudGrowBar 0.85s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .pill-fyers-on .dot,
+  .pill-pro .dot {
+    animation: hudRadarPulse 1.8s infinite;
   }
 </style>
 </head>
@@ -2366,6 +2396,48 @@
     const abs = Math.abs(val);
     return sign + '₹' + abs.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   };
+
+  /* ===== GLOBAL 4K SVG LINE, CIRCLE & NUMBER ANIMATION ENGINE ===== */
+  window.runPremiumHudAnimations = function () {
+    document.querySelectorAll('svg path').forEach(p => {
+      if (p.dataset.hudAnimated) return;
+      const stroke = p.getAttribute('stroke');
+      if (!stroke || stroke === 'none') return;
+      try {
+        const len = p.getTotalLength();
+        if (!len || len < 12) return;
+        p.dataset.hudAnimated = '1';
+        p.style.strokeDasharray = len;
+        p.style.strokeDashoffset = len;
+        p.style.transition = 'stroke-dashoffset 1.15s cubic-bezier(0.22, 1, 0.36, 1)';
+        requestAnimationFrame(() => {
+          p.style.strokeDashoffset = '0';
+        });
+      } catch (e) {}
+    });
+
+    document.querySelectorAll('svg circle[stroke-dasharray]').forEach(c => {
+      if (c.dataset.hudAnimated) return;
+      const dash = parseFloat(c.getAttribute('stroke-dasharray'));
+      const targetOff = parseFloat(c.getAttribute('stroke-dashoffset') || '0');
+      if (!dash || dash < 10) return;
+      c.dataset.hudAnimated = '1';
+      c.style.strokeDashoffset = dash;
+      c.style.transition = 'stroke-dashoffset 1.05s cubic-bezier(0.22, 1, 0.36, 1)';
+      requestAnimationFrame(() => {
+        c.style.strokeDashoffset = targetOff;
+      });
+    });
+  };
+
+  const hudObserver = new MutationObserver(() => {
+    clearTimeout(window.__hudAnimTimer);
+    window.__hudAnimTimer = setTimeout(window.runPremiumHudAnimations, 80);
+  });
+  window.addEventListener('DOMContentLoaded', () => {
+    window.runPremiumHudAnimations();
+    hudObserver.observe(document.body, { childList: true, subtree: true });
+  });
 
   document.addEventListener('click', () => {
     const pop = document.getElementById('themePopover');
