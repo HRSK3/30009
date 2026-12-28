@@ -959,6 +959,48 @@
     -webkit-text-fill-color: transparent !important;
     text-shadow: none !important;
   }
+
+  /* ===== COLOR-SPREAD HUD CARDS (MATCHES ORDER BLOCKS ON EVERY PAGE) ===== */
+  .grid-4 .card:nth-child(1),
+  .grid-3 .card:nth-child(1),
+  .grid-2 .card:nth-child(1) {
+    border-color: #00c8ff !important;
+    box-shadow: inset 0 0 0 1px rgba(0, 200, 255, 0.14) !important;
+  }
+  .grid-4 .card:nth-child(2),
+  .grid-3 .card:nth-child(2),
+  .grid-2 .card:nth-child(2) {
+    border-color: #10b981 !important;
+    box-shadow: inset 0 0 0 1px rgba(16, 185, 129, 0.14) !important;
+  }
+  .grid-4 .card:nth-child(3),
+  .grid-3 .card:nth-child(3) {
+    border-color: #f43f5e !important;
+    box-shadow: inset 0 0 0 1px rgba(244, 63, 94, 0.14) !important;
+  }
+  .grid-4 .card:nth-child(4) {
+    border-color: #a855f7 !important;
+    box-shadow: inset 0 0 0 1px rgba(168, 85, 247, 0.14) !important;
+  }
+
+  /* Spread subtle color accents on inner cards inside Signals & Indices */
+  .section-shell .card:nth-of-type(3n+1) {
+    border-color: rgba(0, 200, 255, 0.65) !important;
+  }
+  .section-shell .card:nth-of-type(3n+2) {
+    border-color: rgba(16, 185, 129, 0.65) !important;
+  }
+  .section-shell .card:nth-of-type(3n+3) {
+    border-color: rgba(168, 85, 247, 0.65) !important;
+  }
+
+  /* Crisp dark dot-grid inside section shells (like Order Blocks header) */
+  .section-shell {
+    background-color: #050916 !important;
+    background-image: radial-gradient(rgba(0, 229, 255, 0.11) 1px, transparent 1px) !important;
+    background-size: 20px 20px !important;
+    border-color: #163a52 !important;
+  }
 </style>
 </head>
 <body>
