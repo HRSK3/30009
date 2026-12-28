@@ -3,26 +3,75 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Order Blocks Flow — Sniper A+ 30009</title>
+  <title>5. Order Blocks — Sniper A+ HUD 30009</title>
   <style>
-    .ob-top-bar { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px; }
-    .ob-counts { display:flex; align-items:center; gap:12px; }
-    .ob-count-box { text-align:center; min-width:50px; }
-    .ob-count-num { font-size:19px; font-weight:900; line-height:1.1; }
-    .ob-count-lbl { font-size:9px; text-transform:uppercase; letter-spacing:0.6px; color:var(--text-secondary); font-weight:700; }
+    .ob-hud-shell {
+      background: radial-gradient(circle at 50% 0%, rgba(56, 189, 248, 0.10), rgba(10, 12, 24, 0.94) 55%);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      border-radius: 20px;
+      padding: 16px;
+      box-shadow: 0 0 36px rgba(56, 189, 248, 0.08), inset 0 0 24px rgba(168, 85, 247, 0.06);
+    }
+    .ob-top-bar { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:14px; }
+    .ob-title-glow {
+      font-size: 18px;
+      font-weight: 900;
+      letter-spacing: 0.4px;
+      background: linear-gradient(90deg, var(--accent, #38bdf8), #a855f7, #10b981);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
 
-    /* Compact pill switchers (exact same size as Scan Live) */
-    .ob-controls {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
+    .ob-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
       margin-bottom: 14px;
     }
+    @media (max-width: 720px) { .ob-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .ob-kpi-card {
+      background: rgba(13, 18, 36, 0.82);
+      border: 1px solid rgba(99, 102, 241, 0.30);
+      border-radius: 14px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      box-shadow: inset 0 0 16px rgba(56, 189, 248, 0.05);
+    }
+    .ob-kpi-val { font-size: 20px; font-weight: 900; line-height: 1.1; }
+    .ob-kpi-lbl { font-size: 9.5px; text-transform: uppercase; letter-spacing: 0.7px; color: #94a3b8; font-weight: 700; }
+
+    .ob-radar-ring {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 3px solid rgba(56, 189, 248, 0.18);
+      border-top-color: #38bdf8;
+      border-right-color: #a855f7;
+      display: grid;
+      place-items: center;
+      font-size: 10px;
+      font-weight: 900;
+      color: #38bdf8;
+      flex-shrink: 0;
+    }
+    .ob-radar-ring.spinning {
+      animation: obSpin 1.1s linear infinite;
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.55);
+    }
+    @keyframes obSpin {
+      to { transform: rotate(360deg); }
+    }
+
+    .ob-controls { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:14px; }
     .ob-search {
       max-width: 190px;
       padding: 6px 10px !important;
       font-size: 12.5px !important;
+      background: rgba(8, 12, 26, 0.85) !important;
+      border: 1px solid rgba(56, 189, 248, 0.30) !important;
     }
     .ob-pill-btn {
       display: inline-flex;
@@ -33,89 +82,143 @@
       font-size: 11.5px;
       font-weight: 800;
       cursor: pointer;
-      border: 1px solid var(--border-color);
-      background: var(--bg-elevated);
-      color: var(--text-secondary);
-      transition: all 0.16s ease;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      background: rgba(15, 23, 42, 0.78);
+      color: #94a3b8;
+      transition: all 0.18s ease;
       white-space: nowrap;
     }
-    .ob-pill-btn:hover { border-color: var(--accent); color: var(--text-primary); }
+    .ob-pill-btn:hover { border-color: #38bdf8; color: #f8fafc; }
     .ob-pill-btn.active-tested {
-      background: rgba(16, 185, 129, 0.22);
+      background: rgba(16, 185, 129, 0.20);
       border-color: #10b981;
       color: #10b981;
-      box-shadow: 0 0 10px rgba(16, 185, 129, 0.25);
+      box-shadow: 0 0 14px rgba(16, 185, 129, 0.32);
     }
     .ob-pill-btn.active-untested {
-      background: rgba(168, 85, 247, 0.24);
+      background: rgba(168, 85, 247, 0.22);
       border-color: #a855f7;
       color: #c084fc;
-      box-shadow: 0 0 10px rgba(168, 85, 247, 0.25);
+      box-shadow: 0 0 14px rgba(168, 85, 247, 0.32);
     }
 
     .ob-tiles-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-      gap: 11px;
+      grid-template-columns: repeat(auto-fill, minmax(255px, 1fr));
+      gap: 12px;
       align-content: start;
     }
     .ob-tile {
-      border-radius: 14px;
-      padding: 12px 13px;
-      border: 1.5px solid var(--border-color);
+      border-radius: 16px;
+      padding: 13px 14px;
+      border: 1.5px solid rgba(56, 189, 248, 0.28);
       cursor: pointer;
-      transition: transform 0.14s ease, border-color 0.18s ease;
+      transition: transform 0.16s ease, box-shadow 0.2s ease, border-color 0.2s ease;
       display: flex;
       flex-direction: column;
-      gap: 5px;
+      gap: 6px;
+      position: relative;
+      overflow: hidden;
     }
-    .ob-tile:hover { transform: translateY(-2px); }
-    .ob-tile.bull { background: linear-gradient(135deg, rgba(16,185,129,0.14), rgba(13,20,33,0.92)); border-color: rgba(16,185,129,0.38); }
-    .ob-tile.bear { background: linear-gradient(135deg, rgba(244,63,94,0.14), rgba(20,12,18,0.92)); border-color: rgba(244,63,94,0.38); }
+    .ob-tile:hover { transform: translateY(-3px); }
+    .ob-tile.bull {
+      background: linear-gradient(145deg, rgba(16, 185, 129, 0.16), rgba(9, 14, 28, 0.94));
+      border-color: rgba(16, 185, 129, 0.45);
+      box-shadow: 0 0 18px rgba(16, 185, 129, 0.12);
+    }
+    .ob-tile.bear {
+      background: linear-gradient(145deg, rgba(244, 63, 94, 0.16), rgba(18, 10, 22, 0.94));
+      border-color: rgba(244, 63, 94, 0.45);
+      box-shadow: 0 0 18px rgba(244, 63, 94, 0.12);
+    }
     .ob-tile-head { display:flex; justify-content:space-between; align-items:flex-start; gap:8px; }
-    .ob-score-ring {
-      width: 34px; height: 34px; border-radius: 50%;
-      display: grid; place-items: center;
-      font-size: 12px; font-weight: 900; flex-shrink: 0;
-      border: 2.5px solid currentColor; background: rgba(0,0,0,0.35);
+
+    .ob-score-ring-wrap {
+      position: relative;
+      width: 46px;
+      height: 46px;
+      flex-shrink: 0;
     }
-    .ob-spark { width:100%; height:42px; display:block; }
-    .ob-tile-foot { display:flex; justify-content:space-between; align-items:center; font-size:10.5px; color:var(--text-secondary); }
-    .ob-empty-msg {
-      padding: 22px; text-align: center; color: var(--text-secondary);
-      background: var(--bg-elevated); border-radius: 14px;
-      border: 1px solid var(--border-color); grid-column: 1 / -1;
-      font-size: 12.5px;
+    .ob-score-ring-wrap svg { width: 46px; height: 46px; transform: rotate(-90deg); }
+    .ob-score-num {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      font-weight: 900;
+    }
+    .ob-spark { width:100%; height:44px; display:block; }
+    .ob-tile-foot { display:flex; justify-content:space-between; align-items:center; font-size:10.5px; color:#94a3b8; }
+
+    .ob-loader-card {
+      grid-column: 1 / -1;
+      padding: 36px 20px;
+      text-align: center;
+      border-radius: 16px;
+      background: rgba(8, 13, 28, 0.85);
+      border: 1px dashed rgba(56, 189, 248, 0.40);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    .ob-big-spinner {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      border: 4px solid rgba(56, 189, 248, 0.15);
+      border-top-color: #38bdf8;
+      border-right-color: #a855f7;
+      border-bottom-color: #10b981;
+      animation: obSpin 1.2s linear infinite;
+      box-shadow: 0 0 24px rgba(56, 189, 248, 0.45);
     }
 
-    /* Modal */
-    .ob-modal-backdrop { display:none; position:fixed; inset:0; background:rgba(4,2,12,0.88); backdrop-filter:blur(8px); z-index:1200; padding:16px; overflow-y:auto; align-items:center; justify-content:center; }
+    .ob-modal-backdrop { display:none; position:fixed; inset:0; background:rgba(4,6,16,0.90); backdrop-filter:blur(10px); z-index:1200; padding:16px; overflow-y:auto; align-items:center; justify-content:center; }
     .ob-modal-backdrop.open { display:flex; }
-    .ob-modal { width:100%; max-width:980px; background:var(--bg-surface-solid); border:1.5px solid var(--border-glow); border-radius:20px; padding:18px; box-shadow:0 24px 64px rgba(0,0,0,0.85); }
-    .ob-modal-top { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; padding-bottom:12px; border-bottom:1px solid var(--border-color); margin-bottom:12px; }
+    .ob-modal { width:100%; max-width:980px; background:#090d1c; border:1.5px solid rgba(56,189,248,0.55); border-radius:20px; padding:18px; box-shadow:0 0 50px rgba(56,189,248,0.20); }
+    .ob-modal-top { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; padding-bottom:12px; border-bottom:1px solid rgba(148,163,184,0.18); margin-bottom:12px; }
     .ob-tf-row { display:flex; gap:6px; flex-wrap:wrap; }
-    .ob-chart-box { background:#060911; border:1px solid var(--border-color); border-radius:14px; padding:10px; overflow:hidden; margin-bottom:12px; }
+    .ob-chart-box { background:#050814; border:1px solid rgba(56,189,248,0.25); border-radius:14px; padding:10px; overflow:hidden; margin-bottom:12px; }
     .ob-stats-strip { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; }
     @media (max-width:680px) { .ob-stats-strip { grid-template-columns:repeat(2,minmax(0,1fr)); } }
-    .ob-mini-stat { background:var(--bg-elevated); border:1px solid var(--border-color); border-radius:12px; padding:10px 12px; }
+    .ob-mini-stat { background:rgba(15,23,42,0.75); border:1px solid rgba(99,102,241,0.28); border-radius:12px; padding:10px 12px; }
   </style>
 </head>
 <body>
 <div id="pageContent">
-  <div class="section-shell">
+  <div class="ob-hud-shell">
     <div class="ob-top-bar">
       <div>
-        <div class="section-shell-title"><span>🔥 A+ Order Blocks (Full F&amp;O Scanner)</span></div>
-        <div style="font-size:11.5px; color:var(--text-secondary);" id="obFeedSubtitle">Waiting for Upstox live session...</div>
+        <div class="ob-title-glow">⚡ 5. Order Blocks — Fresh A+ Entry Scanner</div>
+        <div style="font-size:11.5px; color:#94a3b8;" id="obFeedSubtitle">Tested: last 5 candles • Yet to Test: within 0.65% of LTP</div>
       </div>
-      <div class="ob-counts">
-        <div class="ob-count-box"><div class="ob-count-num pos" id="obBullCount">0</div><div class="ob-count-lbl">▲ Bullish</div></div>
-        <div class="ob-count-box"><div class="ob-count-num neg" id="obBearCount">0</div><div class="ob-count-lbl">▼ Bearish</div></div>
+      <div style="display:flex; align-items:center; gap:10px;">
+        <div class="ob-radar-ring" id="obTopRadar">OB</div>
         <button type="button" class="btn btn-sm btn-primary" id="obScanBtn" onclick="refreshOrderBlockScanner()">↻ Scan Live</button>
       </div>
     </div>
 
-    <!-- Small compact pill switchers (exact same size as Scan Live) -->
+    <div class="ob-kpi-grid">
+      <div class="ob-kpi-card">
+        <div><div class="ob-kpi-lbl">F&amp;O Universe</div><div class="ob-kpi-val" style="color:#38bdf8;" id="kpiTotal">217</div></div>
+        <div class="ob-radar-ring" style="border-color:rgba(56,189,248,0.5);">ALL</div>
+      </div>
+      <div class="ob-kpi-card">
+        <div><div class="ob-kpi-lbl">▲ Bullish A+</div><div class="ob-kpi-val pos" id="obBullCount">0</div></div>
+        <div class="ob-radar-ring" style="border-color:#10b981; color:#10b981;">+OB</div>
+      </div>
+      <div class="ob-kpi-card">
+        <div><div class="ob-kpi-lbl">▼ Bearish A+</div><div class="ob-kpi-val neg" id="obBearCount">0</div></div>
+        <div class="ob-radar-ring" style="border-color:#f43f5e; color:#f43f5e;">-OB</div>
+      </div>
+      <div class="ob-kpi-card">
+        <div><div class="ob-kpi-lbl">Scan Progress</div><div class="ob-kpi-val" style="color:#c084fc;" id="kpiPct">0%</div></div>
+        <div class="ob-radar-ring" id="kpiRingPct" style="border-color:#a855f7; color:#c084fc;">⚡</div>
+      </div>
+    </div>
+
     <div class="ob-controls">
       <button type="button" class="ob-pill-btn active-tested" id="btnTested" onclick="switchObTab('TESTED')">
         ✅ Tested OB <span id="countTested">0/7</span>
@@ -124,11 +227,14 @@
         ⏳ Yet to Test <span id="countUntested">0/7</span>
       </button>
       <input type="text" id="obSearchInput" class="ob-search" placeholder="Filter (e.g. HAL)" oninput="renderActiveBox()" />
-      <span class="tag tag-bull" id="obApiTag">Full ~216 F&amp;O Ready</span>
+      <span class="tag tag-bull" id="obApiTag">217 F&amp;O Ready</span>
     </div>
 
     <div class="ob-tiles-grid" id="obTilesGrid">
-      <div class="ob-empty-msg">Connecting to Upstox live feed...</div>
+      <div class="ob-loader-card">
+        <div class="ob-big-spinner"></div>
+        <div style="font-size:13px; font-weight:700; color:#38bdf8;">Booting Fresh Upstox A+ Scanner...</div>
+      </div>
     </div>
   </div>
 </div>
@@ -138,10 +244,10 @@
   <div class="ob-modal">
     <div class="ob-modal-top">
       <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
-        <div><div style="font-size:19px; font-weight:900;" id="mSym">—</div><div style="font-size:11.5px; color:var(--text-secondary);" id="mSector">—</div></div>
+        <div><div style="font-size:19px; font-weight:900;" id="mSym">—</div><div style="font-size:11.5px; color:#94a3b8;" id="mSector">—</div></div>
         <div style="font-size:18px; font-weight:900;" id="mLtp">₹0.00</div>
         <span class="tag tag-bull" id="mDirPill">—</span>
-        <div class="ob-score-ring pos" id="mScoreRing">—</div>
+        <div style="font-size:14px; font-weight:900; padding:4px 10px; border-radius:999px; border:1.5px solid currentColor;" id="mScoreRing">—</div>
       </div>
       <button type="button" class="btn btn-sm btn-bear" onclick="closeObModal()">✕ Close</button>
     </div>
@@ -152,62 +258,45 @@
         <button type="button" class="btn btn-sm btn-primary" data-tf="5" onclick="changeModalTf(5)">5m</button>
         <button type="button" class="btn btn-sm" data-tf="15" onclick="changeModalTf(15)">15m</button>
       </div>
-      <div style="font-size:12px; font-weight:700; color:var(--text-secondary);" id="mMetricsLine">Buy Share: — • Est. Delta: —</div>
+      <div style="font-size:12px; font-weight:700; color:#94a3b8;" id="mMetricsLine">Buy Share: — • Est. Delta: —</div>
     </div>
     <div class="ob-chart-box"><svg id="mCandlesSvg" viewBox="0 0 920 360" style="width:100%; height:auto; display:block;"></svg></div>
     <div class="ob-stats-strip">
-      <div class="ob-mini-stat"><div class="card-label">Zone Status</div><div style="font-size:14px; font-weight:800; margin-top:3px;" id="mZoneStatus">—</div><div style="font-size:11px; color:var(--text-secondary);" id="mZoneRange">—</div></div>
-      <div class="ob-mini-stat"><div class="card-label">Support 1</div><div style="font-size:15px; font-weight:900; margin-top:3px;" class="pos" id="mSup1">—</div><div style="font-size:11px; color:var(--text-secondary);">Nearest swing low</div></div>
-      <div class="ob-mini-stat"><div class="card-label">POC (Volume)</div><div style="font-size:15px; font-weight:900; margin-top:3px; color:#c084fc;" id="mPoc">—</div><div style="font-size:11px; color:var(--text-secondary);">Highest volume price</div></div>
-      <div class="ob-mini-stat"><div class="card-label">VWAP</div><div style="font-size:15px; font-weight:900; margin-top:3px; color:#fbbf24;" id="mVwap">—</div><div style="font-size:11px; color:var(--text-secondary);">Session average price</div></div>
+      <div class="ob-mini-stat"><div class="card-label">Zone Status</div><div style="font-size:14px; font-weight:800; margin-top:3px;" id="mZoneStatus">—</div><div style="font-size:11px; color:#94a3b8;" id="mZoneRange">—</div></div>
+      <div class="ob-mini-stat"><div class="card-label">Support 1</div><div style="font-size:15px; font-weight:900; margin-top:3px;" class="pos" id="mSup1">—</div><div style="font-size:11px; color:#94a3b8;">Nearest swing low</div></div>
+      <div class="ob-mini-stat"><div class="card-label">POC (Volume)</div><div style="font-size:15px; font-weight:900; margin-top:3px; color:#c084fc;" id="mPoc">—</div><div style="font-size:11px; color:#94a3b8;">Highest volume price</div></div>
+      <div class="ob-mini-stat"><div class="card-label">VWAP</div><div style="font-size:15px; font-weight:900; margin-top:3px; color:#fbbf24;" id="mVwap">—</div><div style="font-size:11px; color:#94a3b8;">Session average price</div></div>
     </div>
   </div>
 </div>
 
 <script>
   const UPSTOX_PROXY_URL = 'https://upstox-proxy.hrithikrainask0048.workers.dev';
+  const MAX_TESTED_AGE_CANDLES = 5;   // Fresh Tested OB: touched within last 5 candles (25 mins on 5m)
+  const MAX_UNTESTED_DIST_PCT = 0.65; // Nearby Yet-to-Test OB: within 0.65% of current LTP
+  const MAX_PER_TAB = 7;
 
   const SECTOR_MAP = {
     HDFCBANK:'BANKS', ICICIBANK:'BANKS', SBIN:'BANKS', AXISBANK:'BANKS', KOTAKBANK:'BANKS',
     INDUSINDBK:'BANKS', BANKBARODA:'BANKS', PNB:'BANKS', CANBK:'BANKS', FEDERALBNK:'BANKS',
-    IDFCFIRSTB:'BANKS', AUBANK:'BANKS', BANDHANBNK:'BANKS', RBLBANK:'BANKS',
-    INFY:'IT', TCS:'IT', HCLTECH:'IT', WIPRO:'IT', TECHM:'IT', LTIM:'IT', COFORGE:'IT', PERSISTENT:'IT', MPHASIS:'IT',
-    SUNPHARMA:'HEALTHCARE', CIPLA:'HEALTHCARE', DRREDDY:'HEALTHCARE', DIVISLAB:'HEALTHCARE', LUPIN:'HEALTHCARE', AUROPHARMA:'HEALTHCARE', APOLLOHOSP:'HEALTHCARE',
-    'M&M':'AUTO', MARUTI:'AUTO', TATAMOTORS:'AUTO', 'BAJAJ-AUTO':'AUTO', EICHERMOT:'AUTO', HEROMOTOCO:'AUTO', TVSMOTOR:'AUTO',
-    RELIANCE:'ENERGY', ONGC:'ENERGY', BPCL:'ENERGY', IOC:'ENERGY', GAIL:'ENERGY', NTPC:'ENERGY', POWERGRID:'ENERGY', TATAPOWER:'ENERGY',
-    BAJFINANCE:'FINANCIALS', BAJAJFINSV:'FINANCIALS', JIOFIN:'FINANCIALS', HDFCLIFE:'FINANCIALS', SBILIFE:'FINANCIALS', CHOLAFIN:'FINANCIALS', SHRIRAMFIN:'FINANCIALS',
-    HAL:'DEFENCE', BEL:'DEFENCE', MAZDOCK:'DEFENCE', BHEL:'DEFENCE',
-    LT:'INFRA', ULTRACEMCO:'INFRA', GRASIM:'INFRA', ADANIPORTS:'INFRA', DLF:'REALTY',
-    TATASTEEL:'METALS', JSWSTEEL:'METALS', HINDALCO:'METALS', VEDL:'METALS', COALINDIA:'METALS',
-    BHARTIARTL:'TELECOM', IDEA:'TELECOM', INDUSTOWER:'TELECOM',
-    TRENT:'RETAIL', TITAN:'RETAIL', DMART:'RETAIL', ITC:'FMCG', HINDUNILVR:'FMCG', NESTLEIND:'FMCG', BRITANNIA:'FMCG'
+    INFY:'IT', TCS:'IT', HCLTECH:'IT', WIPRO:'IT', TECHM:'IT', LTM:'IT', COFORGE:'IT',
+    SUNPHARMA:'PHARMA', CIPLA:'PHARMA', DRREDDY:'PHARMA', DIVISLAB:'PHARMA', LUPIN:'PHARMA',
+    'M&M':'AUTO', MARUTI:'AUTO', 'BAJAJ-AUTO':'AUTO', EICHERMOT:'AUTO', HEROMOTOCO:'AUTO',
+    RELIANCE:'ENERGY', ONGC:'ENERGY', NTPC:'POWER', POWERGRID:'POWER', TATAPOWER:'POWER',
+    BAJFINANCE:'FINANCE', BAJAJFINSV:'FINANCE', JIOFIN:'FINANCE', CHOLAFIN:'FINANCE',
+    HAL:'DEFENCE', BEL:'DEFENCE', MAZDOCK:'DEFENCE', BDL:'DEFENCE', BHEL:'CAP GOODS',
+    LT:'INFRA', ULTRACEMCO:'CEMENT', ADANIPORTS:'INFRA', DLF:'REALTY', TRENT:'RETAIL',
+    TATASTEEL:'METALS', JSWSTEEL:'METALS', HINDALCO:'METALS', VEDL:'METALS',
+    BHARTIARTL:'TELECOM', ITC:'FMCG', HINDUNILVR:'FMCG', TITAN:'CONSUMER'
   };
 
-  // Fallback list only if Worker ?mode=fno-list is unreachable
-  const FNO_UNIVERSE = [
-    { sym:'SUNPHARMA',  ikey:'NSE_EQ|INE044A01036' }, { sym:'HDFCBANK',   ikey:'NSE_EQ|INE040A01034' },
-    { sym:'ICICIBANK',  ikey:'NSE_EQ|INE090A01021' }, { sym:'AXISBANK',   ikey:'NSE_EQ|INE238A01034' },
-    { sym:'SBIN',       ikey:'NSE_EQ|INE062A01020' }, { sym:'KOTAKBANK',  ikey:'NSE_EQ|INE237A01028' },
-    { sym:'RELIANCE',   ikey:'NSE_EQ|INE002A01018' }, { sym:'BHARTIARTL', ikey:'NSE_EQ|INE397D01024' },
-    { sym:'INFY',       ikey:'NSE_EQ|INE009A01021' }, { sym:'TCS',        ikey:'NSE_EQ|INE467B01029' },
-    { sym:'M&M',        ikey:'NSE_EQ|INE101A01026' }, { sym:'BAJFINANCE', ikey:'NSE_EQ|INE296A01024' },
-    { sym:'HAL',        ikey:'NSE_EQ|INE066F01012' }, { sym:'LT',         ikey:'NSE_EQ|INE018A01030' },
-    { sym:'TRENT',      ikey:'NSE_EQ|INE849A01020' }
-  ];
-
+  let allFnoStocks = [];
+  let testedResults = [];
+  let untestedResults = [];
   let activeTab = 'TESTED';
-  let topTestedList = [];
-  let topUntestedList = [];
-  let modalStock = null;
-  let modalTf = 5;
-  let hasAutoScannedLive = false;
-
-  function switchObTab(tab) {
-    activeTab = tab;
-    document.getElementById('btnTested').className = 'ob-pill-btn ' + (tab === 'TESTED' ? 'active-tested' : '');
-    document.getElementById('btnUntested').className = 'ob-pill-btn ' + (tab === 'UNTESTED' ? 'active-untested' : '');
-    renderActiveBox();
-  }
+  let activeModalItem = null;
+  let activeModalTf = 5;
+  let isScanning = false;
 
   async function loadAllFnoStocks() {
     const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date());
@@ -227,293 +316,401 @@
         }
       }
     } catch (e) {}
-    return FNO_UNIVERSE;
+
+    return [
+      { sym:'HDFCBANK', ikey:'NSE_EQ|INE040A01034' }, { sym:'ICICIBANK', ikey:'NSE_EQ|INE090A01021' },
+      { sym:'SBIN', ikey:'NSE_EQ|INE062A01020' }, { sym:'AXISBANK', ikey:'NSE_EQ|INE238A01034' },
+      { sym:'RELIANCE', ikey:'NSE_EQ|INE002A01018' }, { sym:'BHARTIARTL', ikey:'NSE_EQ|INE397D01024' },
+      { sym:'INFY', ikey:'NSE_EQ|INE009A01021' }, { sym:'M&M', ikey:'NSE_EQ|INE101A01026' },
+      { sym:'BAJFINANCE', ikey:'NSE_EQ|INE296A01032' }, { sym:'HAL', ikey:'NSE_EQ|INE066F01020' },
+      { sym:'LT', ikey:'NSE_EQ|INE018A01030' }, { sym:'TRENT', ikey:'NSE_EQ|INE849A01020' },
+      { sym:'SUNPHARMA', ikey:'NSE_EQ|INE044A01036' }, { sym:'BEL', ikey:'NSE_EQ|INE263A01024' },
+      { sym:'TCS', ikey:'NSE_EQ|INE467B01029' }
+    ];
   }
 
-  // Strict A+ Order Block: Liquidity Sweep + Displacement Body Close + Fair Value Gap + Unmitigated
+  function groupCandles(raw1m, tfMins) {
+    if (!raw1m.length) return [];
+    const buckets = {};
+    const secSize = tfMins * 60;
+    for (const c of raw1m) {
+      const epochSec = Math.floor(new Date(c[0]).getTime() / 1000);
+      const b = Math.floor(epochSec / secSize) * secSize;
+      if (!buckets[b]) {
+        buckets[b] = { ts: b, o: Number(c[1]), h: Number(c[2]), l: Number(c[3]), c: Number(c[4]), v: Number(c[5] || 0) };
+      } else {
+        buckets[b].h = Math.max(buckets[b].h, Number(c[2]));
+        buckets[b].l = Math.min(buckets[b].l, Number(c[3]));
+        buckets[b].c = Number(c[4]);
+        buckets[b].v += Number(c[5] || 0);
+      }
+    }
+    return Object.values(buckets).sort((a, b) => a.ts - b.ts);
+  }
+
+  function calcVwap(candles) {
+    let pv = 0, vol = 0;
+    for (const c of candles) {
+      const tp = (c.h + c.l + c.c) / 3;
+      pv += tp * (c.v || 1);
+      vol += (c.v || 1);
+    }
+    return vol > 0 ? pv / vol : (candles.at(-1)?.c || 0);
+  }
+
+  function calcPoc(candles) {
+    if (!candles.length) return 0;
+    const minL = Math.min(...candles.map(c => c.l));
+    const maxH = Math.max(...candles.map(c => c.h));
+    if (maxH <= minL) return minL;
+    const bins = 24, step = (maxH - minL) / bins, volBins = new Array(bins).fill(0);
+    for (const c of candles) {
+      const idx = Math.min(bins - 1, Math.max(0, Math.floor((((c.h + c.l + c.c) / 3) - minL) / step)));
+      volBins[idx] += (c.v || 1);
+    }
+    let best = 0;
+    for (let i = 1; i < bins; i++) if (volBins[i] > volBins[best]) best = i;
+    return minL + (best + 0.5) * step;
+  }
+
+  function calcBuyShareAndDelta(candles) {
+    let buy = 0, sell = 0;
+    for (const c of candles) {
+      const rng = Math.max(0.0001, c.h - c.l);
+      const frac = Math.min(1, Math.max(0, (c.c - c.l) / rng));
+      buy += (c.v || 1) * frac;
+      sell += (c.v || 1) * (1 - frac);
+    }
+    const tot = buy + sell || 1;
+    return { buyPct: (buy / tot) * 100, delta: Math.round(buy - sell) };
+  }
+
+  // Strict A+ Order Block: ONLY Freshly Tested (last 5 candles) OR Nearby Untested (within 0.65% of LTP)
   function detectOrderBlocks(candles) {
     const obs = [];
-    if (!candles || candles.length < 8) return obs;
+    if (!candles || candles.length < 10) return obs;
+    const lastIdx = candles.length - 1;
+    const ltp = candles[lastIdx].c;
+
     for (let i = 3; i < candles.length - 3; i++) {
       const prev = candles[i - 1], prev2 = candles[i - 2], cur = candles[i], next = candles[i + 1], third = candles[i + 2];
       const avgBody = (Math.abs(prev.c - prev.o) + Math.abs(prev2.c - prev2.o) + Math.abs(cur.c - cur.o)) / 3 || 0.01;
       const nextBody = Math.abs(next.c - next.o);
 
+      const processOb = (type, top, bottom) => {
+        const future = candles.slice(i + 2);
+        // Must still be unmitigated (no candle body closed through the OB)
+        if (type === 'BULL' ? future.some(x => x.c < bottom) : future.some(x => x.c > top)) return;
+
+        // Check how recently price touched/retested the zone
+        let lastTouchIdx = -1;
+        for (let k = i + 2; k < candles.length; k++) {
+          const hit = type === 'BULL'
+            ? (candles[k].l <= top && candles[k].c >= bottom)
+            : (candles[k].h >= bottom && candles[k].c <= top);
+          if (hit) lastTouchIdx = k;
+        }
+
+        const isTested = lastTouchIdx !== -1;
+        const candlesSinceTouch = isTested ? (lastIdx - lastTouchIdx) : 999;
+        const distPct = Math.abs(ltp - (type === 'BULL' ? top : bottom)) / ltp * 100;
+
+        if (isTested && candlesSinceTouch > MAX_TESTED_AGE_CANDLES) return;
+        if (!isTested && distPct > MAX_UNTESTED_DIST_PCT) return;
+
+        obs.push({
+          type,
+          idx: i,
+          top,
+          bottom,
+          mean: (cur.o + cur.c) / 2,
+          isTested,
+          candlesSinceTouch,
+          distPct,
+          status: isTested ? `tested ${candlesSinceTouch}c ago` : `${distPct.toFixed(2)}% away`
+        });
+      };
+
       const bullSweep = cur.l < Math.min(prev.l, prev2.l);
       const bullDisp = next.c > next.o && nextBody > avgBody * 1.35 && next.c > cur.o;
       const bullFvg = third.l > cur.h;
-      if (cur.c < cur.o && bullSweep && bullDisp && bullFvg) {
-        const future = candles.slice(i + 2);
-        if (!future.some(x => x.c < cur.l)) {
-          const retested = future.some(x => x.l <= cur.h && x.c >= cur.l);
-          obs.push({ type: 'BULL', idx: i, top: cur.h, bottom: cur.l, mean: (cur.o + cur.c) / 2, isTested: retested, status: retested ? 'retested, held' : 'untested (A+)' });
-        }
-      }
+      if (cur.c < cur.o && bullSweep && bullDisp && bullFvg) processOb('BULL', cur.h, cur.l);
 
       const bearSweep = cur.h > Math.max(prev.h, prev2.h);
       const bearDisp = next.c < next.o && nextBody > avgBody * 1.35 && next.c < cur.o;
       const bearFvg = third.h < cur.l;
-      if (cur.c > cur.o && bearSweep && bearDisp && bearFvg) {
-        const future = candles.slice(i + 2);
-        if (!future.some(x => x.c > cur.h)) {
-          const retested = future.some(x => x.h >= cur.l && x.c <= cur.h);
-          obs.push({ type: 'BEAR', idx: i, top: cur.h, bottom: cur.l, mean: (cur.o + cur.c) / 2, isTested: retested, status: retested ? 'retested, held' : 'untested (A+)' });
-        }
-      }
+      if (cur.c > cur.o && bearSweep && bearDisp && bearFvg) processOb('BEAR', cur.h, cur.l);
     }
-    return obs.slice(-3);
-  }
 
-  function calcVwapAndPoc(candles) {
-    let pvSum = 0, vSum = 0; const bins = {};
-    candles.forEach(c => {
-      const t = (c.h + c.l + c.c) / 3;
-      pvSum += t * c.v; vSum += c.v;
-      const b = Math.round(t);
-      bins[b] = (bins[b] || 0) + c.v;
+    // Prefer the most recent/closest OB first
+    return obs.sort((a, b) => {
+      if (a.isTested !== b.isTested) return a.isTested ? -1 : 1;
+      return a.isTested ? a.candlesSinceTouch - b.candlesSinceTouch : a.distPct - b.distPct;
     });
-    const vwap = vSum > 0 ? pvSum / vSum : candles[candles.length - 1].c;
-    let poc = vwap, maxV = -1;
-    Object.entries(bins).forEach(([px, vol]) => { if (vol > maxV) { maxV = vol; poc = Number(px); } });
-    return { vwap, poc };
   }
 
-  async function fetchRealCandles(ikey, tfMins) {
-    const token = typeof window.getActiveUpstoxToken === 'function' ? window.getActiveUpstoxToken() : '';
-    if (!token || !ikey) return [];
-    try {
-      const res = await fetch(`${UPSTOX_PROXY_URL}?ikey=${encodeURIComponent(ikey)}`, {
-        headers: { 'Authorization': `Bearer ${token}`, 'Accept': 'application/json' }
-      });
-      if (!res.ok) return [];
-      const j = await res.json();
-      const raw = j?.data?.candles ? j.data.candles.slice().reverse() : [];
-      if (!raw.length) return [];
-      const buckets = {}, secSpan = tfMins * 60;
-      raw.forEach(c => {
-        const b = Math.floor(Math.floor(new Date(c[0]).getTime() / 1000) / secSpan) * secSpan;
-        if (!buckets[b]) buckets[b] = { ts: b, o: +c[1], h: +c[2], l: +c[3], c: +c[4], v: +(c[5] || 1) };
-        else {
-          buckets[b].h = Math.max(buckets[b].h, +c[2]);
-          buckets[b].l = Math.min(buckets[b].l, +c[3]);
-          buckets[b].c = +c[4];
-          buckets[b].v += +(c[5] || 1);
-        }
-      });
-      return Object.values(buckets).sort((a, b) => a.ts - b.ts).slice(-56);
-    } catch (e) {
-      return [];
-    }
+  function scoreSetup(ob, ltp, vwap, buyPct) {
+    let s = 62;
+    if (ob.type === 'BULL' && ltp >= vwap) s += 10;
+    if (ob.type === 'BEAR' && ltp <= vwap) s += 10;
+    if (ob.type === 'BULL' && buyPct > 52) s += 8;
+    if (ob.type === 'BEAR' && buyPct < 48) s += 8;
+    if (ob.isTested && ob.candlesSinceTouch <= 2) s += 12;
+    else if (!ob.isTested && ob.distPct <= 0.30) s += 10;
+    return Math.min(98, Math.round(s));
   }
 
-  async function refreshOrderBlockScanner() {
-    const token = typeof window.getActiveUpstoxToken === 'function' ? window.getActiveUpstoxToken() : '';
-    const scanBtn = document.getElementById('obScanBtn');
-    if (!token) {
-      document.getElementById('obFeedSubtitle').textContent = 'Not connected — log in on 6. Profile with your Upstox Daily Access Token.';
-      document.getElementById('obTilesGrid').innerHTML = '<div class="ob-empty-msg">Please sign in on <b>6. Profile</b> with your Upstox Daily Access Token.</div>';
-      return;
-    }
+  function sparklineSvg(candles, color) {
+    const pts = candles.slice(-28).map(c => c.c);
+    if (pts.length < 2) return '';
+    const min = Math.min(...pts), max = Math.max(...pts), rng = max - min || 1;
+    const d = pts.map((v, i) => {
+      const x = (i / (pts.length - 1)) * 240;
+      const y = 38 - ((v - min) / rng) * 32;
+      return `${i === 0 ? 'M' : 'L'}${x.toFixed(1)},${y.toFixed(1)}`;
+    }).join(' ');
+    return `<svg class="ob-spark" viewBox="0 0 240 44" preserveAspectRatio="none">
+      <path d="${d}" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>`;
+  }
 
-    if (scanBtn) { scanBtn.disabled = true; scanBtn.textContent = 'Scanning...'; }
-    document.getElementById('obFeedSubtitle').textContent = 'Loading full NSE F&O stock universe...';
+  function scoreRingSvg(score, color) {
+    const r = 18, c = 2 * Math.PI * r, off = c * (1 - score / 100);
+    return `<div class="ob-score-ring-wrap">
+      <svg viewBox="0 0 46 46">
+        <circle cx="23" cy="23" r="${r}" fill="none" stroke="rgba(148,163,184,0.18)" stroke-width="4"/>
+        <circle cx="23" cy="23" r="${r}" fill="none" stroke="${color}" stroke-width="4" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}" stroke-linecap="round"/>
+      </svg>
+      <div class="ob-score-num" style="color:${color};">${score}</div>
+    </div>`;
+  }
 
-    const ALL_FNO = await loadAllFnoStocks();
-    document.getElementById('obFeedSubtitle').textContent = `Step 1/2: Fetching 1-call live quotes for ALL ${ALL_FNO.length} F&O stocks...`;
-
-    // Upstox allows up to 500 keys per batch quote request
-    const quoteMap = {};
-    try {
-      const ikeys = ALL_FNO.map(x => x.ikey).slice(0, 490).join(',');
-      const res = await fetch(`https://api.upstox.com/v2/market-quote/quotes?instrument_key=${encodeURIComponent(ikeys)}`, {
-        headers: { 'Authorization': `Bearer ${token}`, 'Accept': 'application/json' }
-      });
-      if (res.ok) {
-        const j = await res.json();
-        Object.entries(j.data || {}).forEach(([k, v]) => {
-          if (v && +v.last_price > 0) quoteMap[String(v.instrument_token || k.replace(':', '|'))] = v;
-        });
-      }
-    } catch (e) {}
-
-    // Pre-rank ALL F&O stocks by momentum & VWAP alignment, then scan intraday candles until 7 Tested + 7 Yet-to-Test are filled
-    const preRanked = ALL_FNO.map(meta => {
-      const q = quoteMap[meta.ikey];
-      if (!q) return null;
-      const ltp = +q.last_price;
-      const prevClose = (+q.ohlc?.close > 0) ? +q.ohlc.close : ltp;
-      const netChg = Number.isFinite(+q.net_change) && +q.net_change !== 0 ? +q.net_change : (ltp - prevClose);
-      const base = prevClose > 0 && Math.abs(ltp - prevClose) > 0.001 ? prevClose : (ltp - netChg);
-      const chp = base > 0 ? (netChg / base) * 100 : 0;
-      const vwap = +q.average_price > 0 ? +q.average_price : ltp;
-      const isBull = netChg >= 0;
-      const score = Math.min(99, Math.max(40, 56 + Math.round(Math.abs(chp) * 9) + ((isBull && ltp >= vwap) || (!isBull && ltp <= vwap) ? 8 : 0)));
-      return { sym: meta.sym, ikey: meta.ikey, sector: SECTOR_MAP[meta.sym] || 'F&O', ltp, chp, vwap, isBull, score };
-    }).filter(Boolean).sort((a, b) => b.score - a.score);
-
-    const testedBucket = [];
-    const untestedBucket = [];
-    let checkedCount = 0;
-
-    for (const item of preRanked) {
-      if (testedBucket.length >= 7 && untestedBucket.length >= 7) break;
-      checkedCount++;
-      if (checkedCount % 4 === 1) {
-        document.getElementById('obFeedSubtitle').textContent =
-          `Step 2/2: Scanning ${checkedCount}/${preRanked.length} F&O stocks (Tested: ${testedBucket.length}/7 • Fresh: ${untestedBucket.length}/7)...`;
-      }
-
-      const candles = await fetchRealCandles(item.ikey, 5);
-      if (!candles.length) continue;
-      const obs = detectOrderBlocks(candles);
-      if (!obs.length) continue;
-
-      const latestOb = obs[obs.length - 1];
-      const enriched = { ...item, candles, obs, latestOb, score: Math.min(99, item.score + 10) };
-
-      if (latestOb.isTested && testedBucket.length < 7) testedBucket.push(enriched);
-      else if (!latestOb.isTested && untestedBucket.length < 7) untestedBucket.push(enriched);
-    }
-
-    topTestedList = testedBucket.sort((a, b) => b.score - a.score).slice(0, 7);
-    topUntestedList = untestedBucket.sort((a, b) => b.score - a.score).slice(0, 7);
-    hasAutoScannedLive = true;
-
-    document.getElementById('countTested').textContent = `${topTestedList.length}/7`;
-    document.getElementById('countUntested').textContent = `${topUntestedList.length}/7`;
-    document.getElementById('obApiTag').textContent = `${ALL_FNO.length} F&O • Scanned ${checkedCount}`;
-
-    const allShown = [...topTestedList, ...topUntestedList];
-    const bulls = allShown.filter(x => x.isBull).length;
-    document.getElementById('obBullCount').textContent = bulls;
-    document.getElementById('obBearCount').textContent = allShown.length - bulls;
-
-    const nowTime = new Date().toLocaleTimeString('en-IN', { timeZone:'Asia/Kolkata', hour:'2-digit', minute:'2-digit', second:'2-digit' });
-    document.getElementById('obFeedSubtitle').textContent = `Synced ${nowTime} IST • ${allShown.length} A+ Stocks (<15 cap) from ${ALL_FNO.length} F&O`;
-
-    if (scanBtn) { scanBtn.disabled = false; scanBtn.textContent = '↻ Scan Live'; }
+  function switchObTab(tab) {
+    activeTab = tab;
+    document.getElementById('btnTested').className = 'ob-pill-btn' + (tab === 'TESTED' ? ' active-tested' : '');
+    document.getElementById('btnUntested').className = 'ob-pill-btn' + (tab === 'UNTESTED' ? ' active-untested' : '');
     renderActiveBox();
   }
 
   function renderActiveBox() {
-    const query = (document.getElementById('obSearchInput').value || '').trim().toUpperCase();
-    const source = activeTab === 'TESTED' ? topTestedList : topUntestedList;
-    const list = source.filter(x => !query || x.sym.includes(query));
-    const grid = document.getElementById('obTilesGrid');
+    const q = (document.getElementById('obSearchInput').value || '').trim().toUpperCase();
+    const list = (activeTab === 'TESTED' ? testedResults : untestedResults)
+      .filter(it => !q || it.sym.includes(q) || (it.sector || '').includes(q));
 
+    const grid = document.getElementById('obTilesGrid');
     if (!list.length) {
-      grid.innerHTML = `<div class="ob-empty-msg">No <b>${activeTab === 'TESTED' ? 'Tested OB' : 'Yet to Test OB'}</b> A+ setups right now on 5m candles.<br/><span style="font-size:11px;">Try the other tab or press <b>↻ Scan Live</b>.</span></div>`;
+      grid.innerHTML = isScanning
+        ? `<div class="ob-loader-card"><div class="ob-big-spinner"></div><div style="font-size:13px; font-weight:700; color:#38bdf8;">Scanning fresh ${activeTab === 'TESTED' ? 'recently tested' : 'nearby untested'} Order Blocks...</div></div>`
+        : `<div class="ob-loader-card" style="border-style:solid;"><div style="font-size:13px; color:#94a3b8;">No fresh ${activeTab === 'TESTED' ? 'tested (last 5c)' : 'nearby (<0.65%)'} setups found right now. Try clicking <b>↻ Scan Live</b>.</div></div>`;
       return;
     }
 
-    grid.innerHTML = list.map((s, idx) => {
-      const prices = s.candles.map(c => c.c), minP = Math.min(...prices), span = Math.max(0.01, Math.max(...prices) - minP);
-      const pts = prices.map((p, i) => `${((i / Math.max(1, prices.length - 1)) * 220).toFixed(1)},${(38 - ((p - minP) / span) * 32).toFixed(1)}`).join(' ');
-      return `<div class="ob-tile ${s.isBull ? 'bull' : 'bear'}" onclick="openObModal('${s.sym}')">
-        <div class="ob-tile-head">
-          <div>
-            <div style="font-size:14.5px; font-weight:900;">${s.sym}</div>
-            <div style="font-size:11px; color:var(--text-secondary);">${s.sector}</div>
-            <div style="font-size:13px; font-weight:800; margin-top:2px;" class="${s.isBull ? 'pos' : 'neg'}">₹${s.ltp.toLocaleString('en-IN', { minimumFractionDigits:2, maximumFractionDigits:2 })} (${s.isBull ? '+' : ''}${s.chp.toFixed(2)}%)</div>
+    grid.innerHTML = list.map((it, idx) => {
+      const isBull = it.ob.type === 'BULL';
+      const color = isBull ? '#10b981' : '#f43f5e';
+      return `
+        <div class="ob-tile ${isBull ? 'bull' : 'bear'}" onclick='openObModal(${JSON.stringify(it.sym)})'>
+          <div class="ob-tile-head">
+            <div>
+              <div style="font-size:15px; font-weight:900;">${it.sym}</div>
+              <div style="font-size:10px; color:#94a3b8; font-weight:700;">${it.sector}</div>
+              <div style="font-size:13px; font-weight:800; margin-top:4px; color:${color};">₹${it.ltp.toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2})} (${it.chp>=0?'+':''}${it.chp.toFixed(2)}%)</div>
+            </div>
+            ${scoreRingSvg(it.score, color)}
           </div>
-          <div class="ob-score-ring ${s.isBull ? 'pos' : 'neg'}">${s.score}</div>
+          ${sparklineSvg(it.candles5m, color)}
+          <div class="ob-tile-foot">
+            <span>#${idx + 1} • ${it.ob.status}</span>
+            <span class="tag ${isBull ? 'tag-bull' : 'tag-bear'}">${isBull ? '+OB' : '-OB'}</span>
+          </div>
         </div>
-        <svg class="ob-spark" viewBox="0 0 220 42" preserveAspectRatio="none"><polyline fill="none" stroke="${s.isBull ? '#10b981' : '#f43f5e'}" stroke-width="2" points="${pts}"/></svg>
-        <div class="ob-tile-foot">
-          <span>#${idx + 1} • ${s.latestOb.status}</span>
-          <span class="tag ${s.latestOb.type === 'BULL' ? 'tag-bull' : 'tag-bear'}">${s.latestOb.type === 'BULL' ? '+OB' : '-OB'}</span>
-        </div>
-      </div>`;
+      `;
     }).join('');
   }
 
-  async function openObModal(sym) {
-    modalStock = [...topTestedList, ...topUntestedList].find(x => x.sym === sym);
-    if (!modalStock) return;
-    document.getElementById('obDetailModal').classList.add('open');
-    await changeModalTf(5);
-  }
-  function closeObModal() { document.getElementById('obDetailModal').classList.remove('open'); }
-
-  async function changeModalTf(tf) {
-    modalTf = tf;
-    document.querySelectorAll('[data-tf]').forEach(b => b.className = 'btn btn-sm ' + ((+b.dataset.tf === tf) ? 'btn-primary' : ''));
-    if (!modalStock) return;
-    modalStock.candles = await fetchRealCandles(modalStock.ikey, tf);
-    if (modalStock.candles.length) {
-      modalStock.ltp = modalStock.candles[modalStock.candles.length - 1].c;
-      modalStock.obs = detectOrderBlocks(modalStock.candles);
-      const vp = calcVwapAndPoc(modalStock.candles);
-      modalStock.vwap = vp.vwap; modalStock.poc = vp.poc;
-    }
-    drawModalChart();
+  function updateKpis(scanned, total) {
+    const all = [...testedResults, ...untestedResults];
+    document.getElementById('obBullCount').textContent = all.filter(x => x.ob.type === 'BULL').length;
+    document.getElementById('obBearCount').textContent = all.filter(x => x.ob.type === 'BEAR').length;
+    document.getElementById('countTested').textContent = `${testedResults.length}/${MAX_PER_TAB}`;
+    document.getElementById('countUntested').textContent = `${untestedResults.length}/${MAX_PER_TAB}`;
+    document.getElementById('kpiTotal').textContent = total;
+    const pct = total ? Math.min(100, Math.round((scanned / total) * 100)) : 0;
+    document.getElementById('kpiPct').textContent = `${pct}%`;
   }
 
-  function drawModalChart() {
-    const s = modalStock; if (!s) return;
-    document.getElementById('mSym').textContent = s.sym;
-    document.getElementById('mSector').textContent = `${s.sector} • Live Upstox A+ OB (${modalTf}m Candles)`;
-    document.getElementById('mLtp').textContent = `₹${s.ltp.toLocaleString('en-IN', { minimumFractionDigits:2, maximumFractionDigits:2 })}`;
-    const pill = document.getElementById('mDirPill'); pill.textContent = s.isBull ? 'BULLISH' : 'BEARISH'; pill.className = 'tag ' + (s.isBull ? 'tag-bull' : 'tag-bear');
-    const ring = document.getElementById('mScoreRing'); ring.textContent = s.score; ring.className = 'ob-score-ring ' + (s.isBull ? 'pos' : 'neg');
+  async function refreshOrderBlockScanner() {
+    if (isScanning) return;
+    const token = typeof window.getActiveUpstoxToken === 'function' ? window.getActiveUpstoxToken() : '';
+    const sub = document.getElementById('obFeedSubtitle');
+    const radar = document.getElementById('obTopRadar');
+    const btn = document.getElementById('obScanBtn');
 
-    const svg = document.getElementById('mCandlesSvg'), candles = s.candles;
-    if (!candles.length) {
-      svg.innerHTML = `<text x="460" y="180" text-anchor="middle" fill="#94a3b8" font-size="14">No intraday candles returned via proxy for ${s.sym}.</text>`;
+    if (!token) {
+      sub.textContent = 'Sign in on 7. Profile with your Upstox Daily Access Token to scan live.';
+      document.getElementById('obTilesGrid').innerHTML = `<div class="ob-loader-card" style="border-style:solid;"><div style="font-size:13px; color:#fbbf24;">Please add your Upstox Daily Token on <b>7. Profile</b> first.</div></div>`;
       return;
     }
 
-    const buyVol = candles.filter(c => c.c >= c.o).reduce((a, b) => a + b.v, 0);
-    const totalVol = Math.max(1, candles.reduce((a, b) => a + b.v, 0));
-    const delta = buyVol - (totalVol - buyVol);
-    document.getElementById('mMetricsLine').textContent = `Buy Share: ${Math.round((buyVol / totalVol) * 100)}% • Est. Volume Delta: ${delta >= 0 ? '+' : ''}${Math.round(delta / 1000)}k`;
+    isScanning = true;
+    testedResults = [];
+    untestedResults = [];
+    radar.classList.add('spinning');
+    btn.disabled = true;
+    btn.textContent = 'Scanning...';
+    renderActiveBox();
 
-    const W = 920, H = 360, padL = 14, padR = 78, padT = 20, padB = 26;
-    const lows = candles.map(c => c.l), highs = candles.map(c => c.h);
-    const minP = Math.min(...lows, s.vwap, s.poc);
-    const maxP = Math.max(...highs, s.vwap, s.poc);
-    const span = Math.max(0.5, maxP - minP);
-    const yOf = p => padT + (1 - (p - minP) / span) * (H - padT - padB);
-    const xStep = (W - padL - padR) / Math.max(1, candles.length);
+    allFnoStocks = await loadAllFnoStocks();
+    document.getElementById('obApiTag').textContent = `${allFnoStocks.length} F&O Loaded`;
 
-    let html = '';
-    for (let i = 0; i <= 5; i++) {
-      const val = minP + (span * i) / 5;
-      const y = yOf(val);
-      html += `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="rgba(148,163,184,0.13)" stroke-width="1"/>`;
-      html += `<text x="${W - padR + 8}" y="${(y + 4).toFixed(1)}" fill="#94a3b8" font-size="11" font-weight="600">₹${val.toFixed(1)}</text>`;
+    // 1 batch call to rank the most active stocks first
+    const chpMap = {};
+    try {
+      const ikeys = allFnoStocks.map(s => s.ikey).slice(0, 490).join(',');
+      const qr = await fetch(`https://api.upstox.com/v2/market-quote/quotes?instrument_key=${encodeURIComponent(ikeys)}`, {
+        headers: { 'Authorization': `Bearer ${token}`, 'Accept': 'application/json' },
+        cache: 'no-store'
+      });
+      if (qr.ok) {
+        const qj = await qr.json();
+        Object.entries(qj.data || {}).forEach(([k, v]) => {
+          if (v && Number(v.last_price) > 0) {
+            const key = String(v.instrument_token || k.replace(':', '|'));
+            const prev = Number(v.ohlc?.close || v.last_price);
+            const chp = prev > 0 ? ((Number(v.last_price) - prev) / prev) * 100 : 0;
+            chpMap[key] = { ltp: Number(v.last_price), chp };
+          }
+        });
+      }
+    } catch (e) {}
+
+    const ranked = allFnoStocks.slice().sort((a, b) => Math.abs((chpMap[b.ikey]?.chp || 0)) - Math.abs((chpMap[a.ikey]?.chp || 0)));
+    let scanned = 0;
+
+    for (const s of ranked) {
+      if (testedResults.length >= MAX_PER_TAB && untestedResults.length >= MAX_PER_TAB) break;
+      scanned++;
+      updateKpis(scanned, ranked.length);
+      document.getElementById('obApiTag').textContent = `${allFnoStocks.length} F&O • Scanned ${scanned}`;
+
+      try {
+        const cr = await fetch(`${UPSTOX_PROXY_URL}?ikey=${encodeURIComponent(s.ikey)}`, {
+          headers: { 'Authorization': `Bearer ${token}`, 'Accept': 'application/json' }
+        });
+        if (!cr.ok) continue;
+        const cj = await cr.json();
+        const raw1m = (cj?.data?.candles || []).slice().reverse();
+        if (raw1m.length < 25) continue;
+
+        const c5m = groupCandles(raw1m, 5);
+        const obs = detectOrderBlocks(c5m);
+        if (!obs.length) continue;
+
+        const bestOb = obs[0];
+        const ltp = chpMap[s.ikey]?.ltp || c5m.at(-1).c;
+        const chp = chpMap[s.ikey]?.chp || 0;
+        const vwap = calcVwap(c5m);
+        const poc = calcPoc(c5m);
+        const { buyPct, delta } = calcBuyShareAndDelta(c5m);
+        const score = scoreSetup(bestOb, ltp, vwap, buyPct);
+
+        const item = {
+          sym: s.sym,
+          ikey: s.ikey,
+          sector: SECTOR_MAP[s.sym] || 'F&O',
+          ltp, chp, vwap, poc, buyPct, delta, score,
+          ob: bestOb,
+          raw1m,
+          candles5m: c5m
+        };
+
+        if (bestOb.isTested && testedResults.length < MAX_PER_TAB) {
+          testedResults.push(item);
+          testedResults.sort((a, b) => a.ob.candlesSinceTouch - b.ob.candlesSinceTouch);
+          renderActiveBox();
+        } else if (!bestOb.isTested && untestedResults.length < MAX_PER_TAB) {
+          untestedResults.push(item);
+          untestedResults.sort((a, b) => a.ob.distPct - b.ob.distPct);
+          renderActiveBox();
+        }
+      } catch (e) {}
     }
 
-    s.obs.forEach(ob => {
-      const x1 = padL + ob.idx * xStep, yT = yOf(ob.top), yB = yOf(ob.bottom), yMean = yOf(ob.mean);
-      const col = ob.type === 'BULL' ? '#10b981' : '#f43f5e';
-      const fill = ob.type === 'BULL' ? 'rgba(16,185,129,0.20)' : 'rgba(244,63,94,0.20)';
-      html += `<rect x="${x1.toFixed(1)}" y="${yT.toFixed(1)}" width="${(W - padR - x1).toFixed(1)}" height="${Math.max(10, yB - yT).toFixed(1)}" fill="${fill}" stroke="${col}" stroke-width="1.2" stroke-dasharray="4 3"/>`;
-      html += `<line x1="${x1.toFixed(1)}" y1="${yMean.toFixed(1)}" x2="${(W - padR).toFixed(1)}" y2="${yMean.toFixed(1)}" stroke="${col}" stroke-width="0.9" stroke-dasharray="2 3" opacity="0.7"/>`;
-      html += `<text x="${(x1 + 6).toFixed(1)}" y="${(yT + 12).toFixed(1)}" fill="${col}" font-size="10" font-weight="700">${ob.type === 'BULL' ? '+OB' : '-OB'} ₹${ob.bottom.toFixed(1)}–₹${ob.top.toFixed(1)} (${ob.status})</text>`;
+    isScanning = false;
+    radar.classList.remove('spinning');
+    btn.disabled = false;
+    btn.textContent = '↻ Scan Live';
+    updateKpis(scanned, ranked.length);
+    const nowTime = new Date().toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    sub.textContent = `Synced ${nowTime} IST • Fresh only (Tested ≤5c • Yet to Test ≤0.65%)`;
+    renderActiveBox();
+  }
+
+  function openObModal(sym) {
+    const it = [...testedResults, ...untestedResults].find(x => x.sym === sym);
+    if (!it) return;
+    activeModalItem = it;
+    activeModalTf = 5;
+    document.getElementById('obDetailModal').classList.add('open');
+    renderModal();
+  }
+
+  function closeObModal() {
+    document.getElementById('obDetailModal').classList.remove('open');
+    activeModalItem = null;
+  }
+
+  function changeModalTf(tf) {
+    activeModalTf = tf;
+    document.querySelectorAll('.ob-tf-row button').forEach(b => {
+      b.className = 'btn btn-sm' + (Number(b.dataset.tf) === tf ? ' btn-primary' : '');
     });
+    renderModal();
+  }
+
+  function renderModal() {
+    const it = activeModalItem;
+    if (!it) return;
+    const isBull = it.ob.type === 'BULL';
+    const color = isBull ? '#10b981' : '#f43f5e';
+    document.getElementById('mSym').textContent = it.sym;
+    document.getElementById('mSector').textContent = it.sector;
+    document.getElementById('mLtp').textContent = `₹${it.ltp.toFixed(2)}`;
+    document.getElementById('mDirPill').textContent = isBull ? 'BULLISH +OB' : 'BEARISH -OB';
+    document.getElementById('mDirPill').className = 'tag ' + (isBull ? 'tag-bull' : 'tag-bear');
+    document.getElementById('mScoreRing').textContent = it.score;
+    document.getElementById('mScoreRing').style.color = color;
+    document.getElementById('mMetricsLine').textContent = `Buy Share: ${it.buyPct.toFixed(1)}% • Est. Delta: ${it.delta >= 0 ? '+' : ''}${it.delta.toLocaleString('en-IN')}`;
+    document.getElementById('mZoneStatus').textContent = it.ob.status;
+    document.getElementById('mZoneRange').textContent = `₹${it.ob.bottom.toFixed(2)} – ₹${it.ob.top.toFixed(2)}`;
+    document.getElementById('mPoc').textContent = `₹${it.poc.toFixed(2)}`;
+    document.getElementById('mVwap').textContent = `₹${it.vwap.toFixed(2)}`;
+
+    const candles = groupCandles(it.raw1m, activeModalTf).slice(-60);
+    document.getElementById('mSup1').textContent = `₹${Math.min(...candles.map(c => c.l)).toFixed(2)}`;
+
+    const svg = document.getElementById('mCandlesSvg');
+    const W = 920, H = 360, P = 34;
+    const minP = Math.min(...candles.map(c => c.l), it.ob.bottom);
+    const maxP = Math.max(...candles.map(c => c.h), it.ob.top);
+    const rng = maxP - minP || 1;
+    const yOf = p => P + ((maxP - p) / rng) * (H - P * 2);
+    const xStep = (W - P * 2) / Math.max(1, candles.length);
+
+    let out = `<rect x="${P}" y="${yOf(it.ob.top)}" width="${W - P * 2}" height="${Math.max(4, yOf(it.ob.bottom) - yOf(it.ob.top))}" fill="${isBull ? 'rgba(16,185,129,0.22)' : 'rgba(244,63,94,0.22)'}" stroke="${color}" stroke-width="1"/>`;
+    out += `<line x1="${P}" x2="${W - P}" y1="${yOf(it.ob.mean)}" y2="${yOf(it.ob.mean)}" stroke="${color}" stroke-dasharray="4 4" stroke-width="1"/>`;
+    out += `<line x1="${P}" x2="${W - P}" y1="${yOf(it.vwap)}" y2="${yOf(it.vwap)}" stroke="#fbbf24" stroke-width="1.4" opacity="0.8"/>`;
 
     candles.forEach((c, i) => {
-      const cx = padL + i * xStep + xStep * 0.5, col = c.c >= c.o ? '#10b981' : '#f43f5e', bw = Math.max(3.5, xStep * 0.64);
-      const yO = yOf(c.o), yC = yOf(c.c);
-      html += `<line x1="${cx.toFixed(1)}" y1="${yOf(c.h).toFixed(1)}" x2="${cx.toFixed(1)}" y2="${yOf(c.l).toFixed(1)}" stroke="${col}" stroke-width="1.3"/>`;
-      html += `<rect x="${(cx - bw / 2).toFixed(1)}" y="${Math.min(yO, yC).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(2, Math.abs(yC - yO)).toFixed(1)}" fill="${col}"/>`;
+      const cx = P + i * xStep + xStep / 2;
+      const up = c.c >= c.o;
+      const col = up ? '#10b981' : '#f43f5e';
+      const yTop = yOf(Math.max(c.o, c.c)), yBot = yOf(Math.min(c.o, c.c));
+      out += `<line x1="${cx}" x2="${cx}" y1="${yOf(c.h)}" y2="${yOf(c.l)}" stroke="${col}" stroke-width="1.3"/>`;
+      out += `<rect x="${cx - xStep * 0.3}" y="${yTop}" width="${Math.max(2, xStep * 0.6)}" height="${Math.max(2, yBot - yTop)}" fill="${col}"/>`;
     });
 
-    const yV = yOf(s.vwap), yP = yOf(s.poc);
-    html += `<line x1="${padL}" y1="${yV.toFixed(1)}" x2="${W - padR}" y2="${yV.toFixed(1)}" stroke="#fbbf24" stroke-width="1.6"/>`;
-    html += `<text x="${padL + 6}" y="${(yV - 5).toFixed(1)}" fill="#fbbf24" font-size="10" font-weight="700">VWAP ₹${s.vwap.toFixed(2)}</text>`;
-    html += `<line x1="${padL}" y1="${yP.toFixed(1)}" x2="${W - padR}" y2="${yP.toFixed(1)}" stroke="#c084fc" stroke-width="1.6" stroke-dasharray="5 3"/>`;
-    html += `<text x="${padL + 6}" y="${(yP + 13).toFixed(1)}" fill="#c084fc" font-size="10" font-weight="700">POC ₹${s.poc.toFixed(2)}</text>`;
-
-    svg.innerHTML = html;
-
-    const lastOb = s.obs.length ? s.obs[s.obs.length - 1] : null;
-    document.getElementById('mZoneStatus').textContent = lastOb ? lastOb.status.toUpperCase() : 'NO A+ OB';
-    document.getElementById('mZoneRange').textContent = lastOb ? `₹${lastOb.bottom.toFixed(1)} – ₹${lastOb.top.toFixed(1)} (50%: ₹${lastOb.mean.toFixed(1)})` : 'Waiting for sweep + FVG';
-    document.getElementById('mSup1').textContent = `₹${Math.min(...lows).toFixed(2)}`;
-    document.getElementById('mPoc').textContent = `₹${s.poc.toFixed(2)}`;
-    document.getElementById('mVwap').textContent = `₹${s.vwap.toFixed(2)}`;
+    svg.innerHTML = out;
   }
 
   fetch('common.html').then(r => r.text()).then(html => {
@@ -525,12 +722,7 @@
     document.querySelectorAll('[data-page="orderblocks.html"]').forEach(el => el.classList.add('active'));
     if (typeof window.applyGlobalChrome === 'function') window.applyGlobalChrome();
 
-    window.addEventListener('circleAuthChanged', () => {
-      if (window.hasAutonomousFeedCredentials() && !hasAutoScannedLive) refreshOrderBlockScanner();
-    });
-    window.addEventListener('fyersQuotesUpdated', () => {
-      if (window.hasAutonomousFeedCredentials() && !hasAutoScannedLive) refreshOrderBlockScanner();
-    });
+    window.addEventListener('circleAuthChanged', () => refreshOrderBlockScanner());
     refreshOrderBlockScanner();
   });
 </script>
