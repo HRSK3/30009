@@ -719,19 +719,33 @@
     updateIndexCards();
   }
 
-  fetch('common.html')
+ fetch('common.html', { cache: 'no-store' })
     .then(r => r.text())
     .then(html => {
       const doc = new DOMParser().parseFromString(html, 'text/html');
+
       const style = doc.getElementById('commonStyles');
-      if (style) document.head.appendChild(style);
+      if (style) {
+        const sTag = document.createElement('style');
+        sTag.textContent = style.textContent;
+        document.head.appendChild(sTag);
+      }
 
       const layout = doc.getElementById('commonLayout');
-      const pageContent = doc.getElementById('pageContent');
+      const pageContent = document.getElementById('pageContent');
       if (layout && pageContent) {
-        const mainArea = layout.querySelector('#mainWorkspace');
-        mainArea.appendChild(pageContent);
-        document.body.prepend(layout);
+        const clone = layout.cloneNode(true);
+        const ws = clone.querySelector('#mainWorkspace');
+        if (ws) ws.appendChild(pageContent);
+        document.body.insertBefore(clone, document.body.firstChild);
+
+        // Force sidebar & top bar visible on desktop
+        const sb = document.querySelector('.sidebar');
+        const tb = document.querySelector('.top-micro-bar');
+        if (window.innerWidth > 880) {
+          if (sb) sb.style.setProperty('display', 'flex', 'important');
+          if (tb) tb.style.setProperty('display', 'flex', 'important');
+        }
       }
 
       const script = doc.getElementById('commonScript');
