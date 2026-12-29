@@ -260,7 +260,7 @@
       </div>
       <div style="font-size:12px; font-weight:700; color:#94a3b8;" id="mMetricsLine">Buy Share: — • Est. Delta: —</div>
     </div>
-    <div class="ob-chart-box"><svg id="mCandlesSvg" viewBox="0 0 920 360" style="width:100%; height:auto; display:block;"></svg></div>
+    <div class="ob-chart-box"><svg id="mCandlesSvg" viewBox="0 0 920 380" style="width:100%; height:auto; display:block;"></svg></div>
     <div class="ob-stats-strip">
       <div class="ob-mini-stat"><div class="card-label">Zone Status</div><div style="font-size:14px; font-weight:800; margin-top:3px;" id="mZoneStatus">—</div><div style="font-size:11px; color:#94a3b8;" id="mZoneRange">—</div></div>
       <div class="ob-mini-stat"><div class="card-label">Support 1</div><div style="font-size:15px; font-weight:900; margin-top:3px;" class="pos" id="mSup1">—</div><div style="font-size:11px; color:#94a3b8;">Nearest swing low</div></div>
@@ -399,10 +399,8 @@
 
       const processOb = (type, top, bottom) => {
         const future = candles.slice(i + 2);
-        // Must still be unmitigated (no candle body closed through the OB)
         if (type === 'BULL' ? future.some(x => x.c < bottom) : future.some(x => x.c > top)) return;
 
-        // Check how recently price touched/retested the zone
         let lastTouchIdx = -1;
         for (let k = i + 2; k < candles.length; k++) {
           const hit = type === 'BULL'
@@ -442,7 +440,6 @@
       if (cur.c > cur.o && bearSweep && bearDisp && bearFvg) processOb('BEAR', cur.h, cur.l);
     }
 
-    // Prefer the most recent/closest OB first
     return obs.sort((a, b) => {
       if (a.isTested !== b.isTested) return a.isTested ? -1 : 1;
       return a.isTested ? a.candlesSinceTouch - b.candlesSinceTouch : a.distPct - b.distPct;
@@ -563,7 +560,6 @@
     allFnoStocks = await loadAllFnoStocks();
     document.getElementById('obApiTag').textContent = `${allFnoStocks.length} F&O Loaded`;
 
-    // 1 batch call to rank the most active stocks first
     const chpMap = {};
     try {
       const ikeys = allFnoStocks.map(s => s.ikey).slice(0, 490).join(',');
@@ -690,25 +686,93 @@
     document.getElementById('mSup1').textContent = `₹${Math.min(...candles.map(c => c.l)).toFixed(2)}`;
 
     const svg = document.getElementById('mCandlesSvg');
-    const W = 920, H = 360, P = 34;
-    const minP = Math.min(...candles.map(c => c.l), it.ob.bottom);
-    const maxP = Math.max(...candles.map(c => c.h), it.ob.top);
+    const W = 920, H = 380;
+    const PL = 18, PR = 86, PT = 22, PB = 30;
+    const plotW = W - PL - PR;
+    const plotH = H - PT - PB;
+
+    const rawMin = Math.min(...candles.map(c => c.l), it.ob.bottom, it.vwap, it.poc, it.ltp);
+    const rawMax = Math.max(...candles.map(c => c.h), it.ob.top, it.vwap, it.poc, it.ltp);
+    const pad = (rawMax - rawMin || 1) * 0.08;
+    const minP = rawMin - pad;
+    const maxP = rawMax + pad;
     const rng = maxP - minP || 1;
-    const yOf = p => P + ((maxP - p) / rng) * (H - P * 2);
-    const xStep = (W - P * 2) / Math.max(1, candles.length);
+    const yOf = p => PT + ((maxP - p) / rng) * plotH;
+    const xStep = plotW / Math.max(1, candles.length);
 
-    let out = `<rect x="${P}" y="${yOf(it.ob.top)}" width="${W - P * 2}" height="${Math.max(4, yOf(it.ob.bottom) - yOf(it.ob.top))}" fill="${isBull ? 'rgba(16,185,129,0.22)' : 'rgba(244,63,94,0.22)'}" stroke="${color}" stroke-width="1"/>`;
-    out += `<line x1="${P}" x2="${W - P}" y1="${yOf(it.ob.mean)}" y2="${yOf(it.ob.mean)}" stroke="${color}" stroke-dasharray="4 4" stroke-width="1"/>`;
-    out += `<line x1="${P}" x2="${W - P}" y1="${yOf(it.vwap)}" y2="${yOf(it.vwap)}" stroke="#fbbf24" stroke-width="1.4" opacity="0.8"/>`;
+    let out = '';
 
+    // 1. Horizontal price gridlines + Right-side Y-axis price scale
+    const gridSteps = 6;
+    for (let g = 0; g <= gridSteps; g++) {
+      const p = minP + (rng * g) / gridSteps;
+      const gy = yOf(p);
+      out += `<line x1="${PL}" x2="${PL + plotW}" y1="${gy.toFixed(1)}" y2="${gy.toFixed(1)}" stroke="rgba(148,163,184,0.14)" stroke-width="1"/>`;
+      out += `<text x="${PL + plotW + 8}" y="${(gy + 4).toFixed(1)}" fill="#94a3b8" font-size="11" font-weight="600" font-family="ui-monospace,monospace">₹${p.toFixed(2)}</text>`;
+    }
+
+    // Vertical divider separating chart area from price scale
+    out += `<line x1="${PL + plotW}" x2="${PL + plotW}" y1="${PT}" y2="${PT + plotH}" stroke="rgba(56,189,248,0.28)" stroke-width="1"/>`;
+
+    // 2. Order Block Shaded Zone + High / Mid / Low Labels
+    const yObTop = yOf(it.ob.top);
+    const yObBot = yOf(it.ob.bottom);
+    const yObMid = yOf(it.ob.mean);
+    const obH = Math.max(4, yObBot - yObTop);
+
+    out += `<rect x="${PL}" y="${yObTop.toFixed(1)}" width="${plotW}" height="${obH.toFixed(1)}" fill="${isBull ? 'rgba(16,185,129,0.22)' : 'rgba(244,63,94,0.22)'}" stroke="${color}" stroke-width="1.2"/>`;
+    out += `<line x1="${PL}" x2="${PL + plotW}" y1="${yObMid.toFixed(1)}" y2="${yObMid.toFixed(1)}" stroke="${color}" stroke-dasharray="4 4" stroke-width="1"/>`;
+
+    // OB Zone label inside top-left of box
+    out += `<text x="${PL + 8}" y="${(yObTop + 13).toFixed(1)}" fill="${color}" font-size="10.5" font-weight="800" font-family="ui-monospace,monospace">${isBull ? 'BULL +OB' : 'BEAR -OB'}  ₹${it.ob.bottom.toFixed(2)} – ₹${it.ob.top.toFixed(2)}</text>`;
+
+    // Right-side badge for OB High & Low
+    out += `<rect x="${PL + plotW + 2}" y="${(yObTop - 9).toFixed(1)}" width="78" height="17" rx="4" fill="${color}" opacity="0.22" stroke="${color}" stroke-width="1"/>`;
+    out += `<text x="${PL + plotW + 8}" y="${(yObTop + 3).toFixed(1)}" fill="${color}" font-size="10" font-weight="800" font-family="ui-monospace,monospace">H ${it.ob.top.toFixed(1)}</text>`;
+
+    out += `<rect x="${PL + plotW + 2}" y="${(yObBot - 8).toFixed(1)}" width="78" height="17" rx="4" fill="${color}" opacity="0.22" stroke="${color}" stroke-width="1"/>`;
+    out += `<text x="${PL + plotW + 8}" y="${(yObBot + 4).toFixed(1)}" fill="${color}" font-size="10" font-weight="800" font-family="ui-monospace,monospace">L ${it.ob.bottom.toFixed(1)}</text>`;
+
+    // 3. POC Line & VWAP Line
+    const yPoc = yOf(it.poc);
+    out += `<line x1="${PL}" x2="${PL + plotW}" y1="${yPoc.toFixed(1)}" y2="${yPoc.toFixed(1)}" stroke="#c084fc" stroke-dasharray="3 3" stroke-width="1.2" opacity="0.85"/>`;
+    out += `<text x="${PL + 8}" y="${(yPoc - 4).toFixed(1)}" fill="#c084fc" font-size="9.5" font-weight="700" font-family="ui-monospace,monospace">POC ₹${it.poc.toFixed(2)}</text>`;
+
+    const yVwap = yOf(it.vwap);
+    out += `<line x1="${PL}" x2="${PL + plotW}" y1="${yVwap.toFixed(1)}" y2="${yVwap.toFixed(1)}" stroke="#fbbf24" stroke-width="1.4" opacity="0.88"/>`;
+    out += `<text x="${PL + 120}" y="${(yVwap - 4).toFixed(1)}" fill="#fbbf24" font-size="9.5" font-weight="700" font-family="ui-monospace,monospace">VWAP ₹${it.vwap.toFixed(2)}</text>`;
+
+    // 4. Candlesticks
     candles.forEach((c, i) => {
-      const cx = P + i * xStep + xStep / 2;
+      const cx = PL + i * xStep + xStep / 2;
       const up = c.c >= c.o;
       const col = up ? '#10b981' : '#f43f5e';
       const yTop = yOf(Math.max(c.o, c.c)), yBot = yOf(Math.min(c.o, c.c));
-      out += `<line x1="${cx}" x2="${cx}" y1="${yOf(c.h)}" y2="${yOf(c.l)}" stroke="${col}" stroke-width="1.3"/>`;
-      out += `<rect x="${cx - xStep * 0.3}" y="${yTop}" width="${Math.max(2, xStep * 0.6)}" height="${Math.max(2, yBot - yTop)}" fill="${col}"/>`;
+      out += `<line x1="${cx.toFixed(1)}" x2="${cx.toFixed(1)}" y1="${yOf(c.h).toFixed(1)}" y2="${yOf(c.l).toFixed(1)}" stroke="${col}" stroke-width="1.3"/>`;
+      out += `<rect x="${(cx - xStep * 0.3).toFixed(1)}" y="${yTop.toFixed(1)}" width="${Math.max(2, xStep * 0.6).toFixed(1)}" height="${Math.max(2, yBot - yTop).toFixed(1)}" fill="${col}"/>`;
     });
+
+    // 5. Live LTP Line & Highlighted Price Tag on Right Axis
+    const yLtp = yOf(it.ltp);
+    out += `<line x1="${PL}" x2="${PL + plotW}" y1="${yLtp.toFixed(1)}" y2="${yLtp.toFixed(1)}" stroke="#38bdf8" stroke-dasharray="5 3" stroke-width="1.2"/>`;
+    out += `<rect x="${PL + plotW + 2}" y="${(yLtp - 9).toFixed(1)}" width="78" height="18" rx="4" fill="#0284c7"/>`;
+    out += `<text x="${PL + plotW + 8}" y="${(yLtp + 4).toFixed(1)}" fill="#ffffff" font-size="10.5" font-weight="900" font-family="ui-monospace,monospace">₹${it.ltp.toFixed(1)}</text>`;
+
+    // 6. Bottom X-Axis Time Labels (IST)
+    const timeTicks = Math.min(7, candles.length);
+    for (let t = 0; t < timeTicks; t++) {
+      const idx = Math.floor((t / Math.max(1, timeTicks - 1)) * (candles.length - 1));
+      const c = candles[idx];
+      if (!c) continue;
+      const tx = PL + idx * xStep + xStep / 2;
+      const label = new Date(c.ts * 1000).toLocaleTimeString('en-IN', {
+        timeZone: 'Asia/Kolkata',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false
+      });
+      out += `<text x="${tx.toFixed(1)}" y="${H - 8}" text-anchor="middle" fill="#64748b" font-size="10.5" font-weight="600" font-family="ui-monospace,monospace">${label}</text>`;
+    }
 
     svg.innerHTML = out;
   }
