@@ -158,12 +158,12 @@
       </div>
     </div>
 
-    <!-- 2. Current Capital Circle (Red if Loss, Green if Profit) -->
+    <!-- 2. Current Capital Circle (Red if <= 29999, Green if >= 30000) -->
     <div class="dash-ring-card" id="cardCurrent">
       <div class="dash-ring-box">
         <svg viewBox="0 0 72 72">
           <circle cx="36" cy="36" r="29" fill="none" stroke="rgba(148,163,184,0.16)" stroke-width="6"/>
-          <circle id="ringCurrent" cx="36" cy="36" r="29" fill="none" stroke="#10b981" stroke-width="6" stroke-linecap="round"/>
+          <circle id="ringCurrent" cx="36" cy="36" r="29" fill="none" stroke="#f43f5e" stroke-width="6" stroke-linecap="round"/>
         </svg>
         <div class="dash-ring-center" id="ringCurrentTxt">0%</div>
       </div>
@@ -200,7 +200,7 @@
       <div class="dash-ring-box">
         <svg viewBox="0 0 72 72">
           <circle cx="36" cy="36" r="29" fill="none" stroke="rgba(148,163,184,0.16)" stroke-width="6"/>
-          <circle id="ringToday" cx="36" cy="36" r="29" fill="none" stroke="#10b981" stroke-width="6" stroke-linecap="round"/>
+          <circle id="ringToday" cx="36" cy="36" r="29" fill="none" stroke="#00ff9d" stroke-width="6" stroke-linecap="round"/>
         </svg>
         <div class="dash-ring-center" id="ringTodayTxt">0%</div>
       </div>
@@ -307,6 +307,7 @@
   function setRing(el, pct, color) {
     if (!el) return;
     const clamped = Math.max(0, Math.min(100, pct));
+    el.setAttribute('stroke', color);
     el.style.stroke = color;
     el.style.strokeDasharray = `${RING_C}`;
     el.style.strokeDashoffset = `${RING_C}`;
@@ -617,21 +618,31 @@
       document.getElementById('ringBaseTxt').textContent = '100%';
     }
 
-    // 2. Current Capital Circle (Red if Loss, Green if Profit)
+    // 2. Current Capital Circle (Red if <= 29999, Green if >= 30000)
     const diff = runningCap - baseCap;
     const diffPct = baseCap > 0 ? (diff / baseCap) * 100 : 0;
-    const isProfit = diff >= 0;
+    const isProfit = runningCap >= 30000;
     const curColor = isProfit ? '#00ff9d' : '#f43f5e';
+    const curRingEl = document.getElementById('ringCurrent');
     document.getElementById('cardCurrent').className = 'dash-ring-card ' + (isProfit ? 'bull' : 'bear');
     document.getElementById('kpiCurCap').style.color = curColor;
     document.getElementById('ringCurrentTxt').style.color = curColor;
     const curPctFill = Math.max(4, Math.min(100, (runningCap / peakCap) * 100));
 
+    if (curRingEl) {
+      curRingEl.setAttribute('stroke', curColor);
+      curRingEl.style.stroke = curColor;
+    }
+
     if (doAnim) {
-      setRing(document.getElementById('ringCurrent'), curPctFill, curColor);
+      setRing(curRingEl, curPctFill, curColor);
       animateValue(document.getElementById('kpiCurCap'), 0, runningCap, 1200, v => window.formatINR(v));
       animateValue(document.getElementById('ringCurrentTxt'), 0, curPctFill, 1200, v => `${Math.round(v)}%`);
     } else {
+      if (curRingEl) {
+        curRingEl.style.strokeDasharray = `${RING_C}`;
+        curRingEl.style.strokeDashoffset = `${RING_C * (1 - curPctFill / 100)}`;
+      }
       document.getElementById('kpiCurCap').textContent = window.formatINR(runningCap);
       document.getElementById('ringCurrentTxt').textContent = `${Math.round(curPctFill)}%`;
     }
@@ -677,16 +688,26 @@
     const todayPnl = todayRow ? todayRow.pnl : 0;
     const todayIsProfit = todayPnl >= 0;
     const tColor = todayIsProfit ? '#00ff9d' : '#f43f5e';
+    const todayRingEl = document.getElementById('ringToday');
     document.getElementById('cardToday').className = 'dash-ring-card ' + (todayIsProfit ? 'bull' : 'bear');
     document.getElementById('kpiTodayPnl').style.color = tColor;
     document.getElementById('ringTodayTxt').style.color = tColor;
     const tFill = Math.abs(todayPnl) > 0 ? Math.min(100, Math.max(8, (Math.abs(todayPnl) / baseCap) * 100 * 3)) : 0;
 
+    if (todayRingEl) {
+      todayRingEl.setAttribute('stroke', tColor);
+      todayRingEl.style.stroke = tColor;
+    }
+
     if (doAnim) {
-      setRing(document.getElementById('ringToday'), tFill, tColor);
+      setRing(todayRingEl, tFill, tColor);
       animateValue(document.getElementById('kpiTodayPnl'), 0, todayPnl, 1100, v => window.formatINR(v, true));
       animateValue(document.getElementById('ringTodayTxt'), 0, (todayPnl / baseCap) * 100, 1100, v => `${v >= 0 ? '+' : ''}${v.toFixed(1)}%`);
     } else {
+      if (todayRingEl) {
+        todayRingEl.style.strokeDasharray = `${RING_C}`;
+        todayRingEl.style.strokeDashoffset = `${RING_C * (1 - tFill / 100)}`;
+      }
       document.getElementById('kpiTodayPnl').textContent = window.formatINR(todayPnl, true);
       document.getElementById('ringTodayTxt').textContent = `${todayPnl >= 0 ? '+' : ''}${((todayPnl / baseCap) * 100).toFixed(1)}%`;
     }
@@ -719,7 +740,7 @@
     updateIndexCards();
   }
 
- fetch('common.html', { cache: 'no-store' })
+  fetch('common.html', { cache: 'no-store' })
     .then(r => r.text())
     .then(html => {
       const doc = new DOMParser().parseFromString(html, 'text/html');
