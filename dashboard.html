@@ -16,8 +16,8 @@
       .idx-grid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
     }
     .idx-card {
-      background: var(--card-radial);
-      border: 1.5px solid var(--border-color);
+      background: #060a17;
+      border: 1px solid #163a52;
       border-radius: 16px;
       padding: 14px 16px;
       display: flex;
@@ -25,16 +25,67 @@
       align-items: center;
       gap: 10px;
     }
+
+    /* Animated Circular KPI Gauges */
+    .dash-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 1024px) { .dash-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 520px) { .dash-kpi-grid { grid-template-columns: minmax(0, 1fr); } }
+
+    .dash-ring-card {
+      background: #060a17;
+      border: 1px solid #00c8ff;
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+    .dash-ring-card.bull { border-color: #10b981; }
+    .dash-ring-card.bear { border-color: #f43f5e; }
+    .dash-ring-card.purple { border-color: #a855f7; }
+
+    .dash-ring-box {
+      position: relative;
+      width: 68px;
+      height: 68px;
+      flex-shrink: 0;
+    }
+    .dash-ring-box svg {
+      width: 68px;
+      height: 68px;
+      transform: rotate(-90deg);
+    }
+    .dash-ring-center {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      font-size: 11px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      text-align: center;
+    }
+    .dash-ring-info { min-width: 0; flex: 1; }
+    .dash-ring-lbl { font-size: 10px; font-weight: 800; color: #cbd5e1; letter-spacing: 0.7px; text-transform: uppercase; }
+    .dash-ring-val { font-size: 19px; font-weight: 900; font-variant-numeric: tabular-nums; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .dash-ring-sub { font-size: 11px; color: #94a3b8; margin-top: 2px; font-variant-numeric: tabular-nums; }
+
     .curve-card {
-      background: var(--card-radial);
-      border: 1.5px solid var(--border-color);
+      background: #050916;
+      border: 1px solid #163a52;
       border-radius: 18px;
       padding: 16px 18px;
       margin-bottom: 16px;
     }
     .curve-svg {
       width: 100%;
-      height: 190px;
+      height: 195px;
       display: block;
       margin-top: 8px;
     }
@@ -89,26 +140,75 @@
     </div>
   </div>
 
-  <div class="grid-4">
-    <div class="card">
-      <div class="card-label">Base Capital</div>
-      <div class="card-value" id="kpiBaseCap">₹30,000.00</div>
-      <div class="card-foot">Discipline Start</div>
+  <!-- 4 Animated Circular Gauge Cards -->
+  <div class="dash-kpi-grid">
+    <!-- 1. Base Capital Circle (0 -> 30K) -->
+    <div class="dash-ring-card" id="cardBase">
+      <div class="dash-ring-box">
+        <svg viewBox="0 0 72 72">
+          <circle cx="36" cy="36" r="29" fill="none" stroke="rgba(148,163,184,0.16)" stroke-width="6"/>
+          <circle id="ringBase" cx="36" cy="36" r="29" fill="none" stroke="#00c8ff" stroke-width="6" stroke-linecap="round"/>
+        </svg>
+        <div class="dash-ring-center" style="color:#00c8ff;" id="ringBaseTxt">0%</div>
+      </div>
+      <div class="dash-ring-info">
+        <div class="dash-ring-lbl">Base Capital</div>
+        <div class="dash-ring-val" id="kpiBaseCap">₹0.00</div>
+        <div class="dash-ring-sub">Discipline Start</div>
+      </div>
     </div>
-    <div class="card">
-      <div class="card-label">Current Capital</div>
-      <div class="card-value pos" id="kpiCurCap">₹30,000.00</div>
-      <div class="card-foot" id="kpiCurGrowth">+₹0.00 (+0.0%)</div>
+
+    <!-- 2. Current Capital Circle (Red if Loss, Green if Profit) -->
+    <div class="dash-ring-card" id="cardCurrent">
+      <div class="dash-ring-box">
+        <svg viewBox="0 0 72 72">
+          <circle cx="36" cy="36" r="29" fill="none" stroke="rgba(148,163,184,0.16)" stroke-width="6"/>
+          <circle id="ringCurrent" cx="36" cy="36" r="29" fill="none" stroke="#10b981" stroke-width="6" stroke-linecap="round"/>
+        </svg>
+        <div class="dash-ring-center" id="ringCurrentTxt">0%</div>
+      </div>
+      <div class="dash-ring-info">
+        <div class="dash-ring-lbl">Current Capital</div>
+        <div class="dash-ring-val" id="kpiCurCap">₹0.00</div>
+        <div class="dash-ring-sub" id="kpiCurGrowth">₹0.00 (0.0%)</div>
+      </div>
     </div>
-    <div class="card">
-      <div class="card-label">Win %</div>
-      <div class="card-value" id="kpiWinPct">0.0%</div>
-      <div class="card-foot" id="kpiWinSub">0W / 0L (0)</div>
+
+    <!-- 3. Dual Win % (Green) & Loss % (Red) Circle -->
+    <div class="dash-ring-card purple" id="cardWin">
+      <div class="dash-ring-box">
+        <svg viewBox="0 0 72 72">
+          <circle cx="36" cy="36" r="29" fill="none" stroke="rgba(244,63,94,0.22)" stroke-width="6"/>
+          <circle id="ringLossArc" cx="36" cy="36" r="29" fill="none" stroke="#f43f5e" stroke-width="6" stroke-linecap="butt"/>
+          <circle id="ringWinArc" cx="36" cy="36" r="29" fill="none" stroke="#00ff9d" stroke-width="6" stroke-linecap="butt"/>
+        </svg>
+        <div class="dash-ring-center" style="color:#f8fafc;" id="ringWinTxt">0%</div>
+      </div>
+      <div class="dash-ring-info">
+        <div class="dash-ring-lbl">Win % / Loss %</div>
+        <div class="dash-ring-val" style="font-size:16px;">
+          <span class="pos" id="kpiWinPct">0.0%</span>
+          <span style="color:#64748b; font-weight:600;"> / </span>
+          <span class="neg" id="kpiLossPct">0.0%</span>
+        </div>
+        <div class="dash-ring-sub" id="kpiWinSub">0W / 0L (0)</div>
+      </div>
     </div>
-    <div class="card">
-      <div class="card-label">Last Day P&amp;L</div>
-      <div class="card-value" id="kpiLastPnl">₹0.00</div>
-      <div class="card-foot" id="kpiLastDate">—</div>
+
+    <!-- 4. Today's Profit (Replaces Last Day P&L) -->
+    <div class="dash-ring-card" id="cardToday">
+      <div class="dash-ring-box">
+        <svg viewBox="0 0 72 72">
+          <circle cx="36" cy="36" r="29" fill="none" stroke="rgba(148,163,184,0.16)" stroke-width="6"/>
+          <circle id="ringToday" cx="36" cy="36" r="29" fill="none" stroke="#10b981" stroke-width="6" stroke-linecap="round"/>
+        </svg>
+        <div class="dash-ring-center" id="ringTodayTxt">0%</div>
+      </div>
+      <div class="dash-ring-info">
+        <div class="dash-ring-lbl">Today's Profit</div>
+        <div class="dash-ring-val" id="kpiTodayPnl">₹0.00</div>
+        <div class="dash-ring-sub" id="kpiTodayDate">—</div>
+      </div>
     </div>
   </div>
 
@@ -120,7 +220,7 @@
       </div>
       <span class="gold-pill" id="peakBadge">PEAK ₹30,000</span>
     </div>
-    <svg id="equityCurveSvg" class="curve-svg" viewBox="0 0 700 190" preserveAspectRatio="none"></svg>
+    <svg id="equityCurveSvg" class="curve-svg" viewBox="0 0 700 195" preserveAspectRatio="none"></svg>
   </div>
 
   <div class="section-shell">
@@ -177,7 +277,7 @@
       </div>
       <div>
         <label style="display:block; font-size:10.5px; font-weight:700; color:var(--text-secondary); text-transform:uppercase; margin-bottom:4px;">Session Note</label>
-        <input type="text" id="adjNote" placeholder="e.g. SENSEX + HDFCBANK Session" />
+        <input type="text" id="adjNote" placeholder="e.g. NIFTY + HDFCBANK Session" />
       </div>
     </div>
 
@@ -186,7 +286,35 @@
 </div>
 
 <script>
+  const RING_R = 29;
+  const RING_C = 2 * Math.PI * RING_R;
   let adjBoxOpen = false;
+  let hasAnimatedOnce = false;
+
+  function animateValue(el, from, to, duration, formatter) {
+    if (!el) return;
+    const start = performance.now();
+    const step = (now) => {
+      const p = Math.min(1, (now - start) / duration);
+      const ease = 1 - Math.pow(1 - p, 3);
+      const cur = from + (to - from) * ease;
+      el.textContent = formatter(cur);
+      if (p < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+
+  function setRing(el, pct, color) {
+    if (!el) return;
+    const clamped = Math.max(0, Math.min(100, pct));
+    el.style.stroke = color;
+    el.style.strokeDasharray = `${RING_C}`;
+    el.style.strokeDashoffset = `${RING_C}`;
+    el.style.transition = 'stroke-dashoffset 1.15s cubic-bezier(0.22, 1, 0.36, 1)';
+    requestAnimationFrame(() => {
+      el.style.strokeDashoffset = `${RING_C * (1 - clamped / 100)}`;
+    });
+  }
 
   function toggleAdjustmentBox(forceOpen) {
     adjBoxOpen = typeof forceOpen === 'boolean' ? forceOpen : !adjBoxOpen;
@@ -382,7 +510,7 @@
     XLSX.writeFile(wb, `30009_PnL_${userTag}_${today}.xlsx`);
   }
 
-  function renderEquityCurve(baseCap, rows) {
+  function renderEquityCurve(baseCap, rows, doAnim) {
     const svg = document.getElementById('equityCurveSvg');
     const peakBadge = document.getElementById('peakBadge');
     if (!svg) return;
@@ -395,7 +523,7 @@
       peakBadge.textContent = 'PEAK ₹' + Math.round(peakVal).toLocaleString('en-IN');
     }
 
-    const w = 700, h = 190, padL = 16, padR = 16, padT = 18, padB = 28;
+    const w = 700, h = 195, padL = 16, padR = 16, padT = 18, padB = 28;
     const vals = points.map(p => p.val);
     const minV = Math.min(...vals);
     const maxV = Math.max(...vals);
@@ -415,21 +543,34 @@
       : '';
 
     const dotsHtml = coords.map(pt => `
-      <circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="4" fill="#10b981" stroke="#090612" stroke-width="1.5" />
+      <circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="4" fill="#00ff9d" stroke="#02040a" stroke-width="1.5" />
       <text x="${pt.x.toFixed(1)}" y="${h - 8}" text-anchor="middle" fill="#a5b4fc" font-size="11">${pt.label}</text>
     `).join('');
 
     svg.innerHTML = `
       <defs>
         <linearGradient id="eqGrad" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#10b981" stop-opacity="0.35" />
-          <stop offset="100%" stop-color="#10b981" stop-opacity="0.0" />
+          <stop offset="0%" stop-color="#00ff9d" stop-opacity="0.32" />
+          <stop offset="100%" stop-color="#00ff9d" stop-opacity="0.0" />
         </linearGradient>
       </defs>
-      ${areaPath ? `<path d="${areaPath}" fill="url(#eqGrad)" />` : ''}
-      <path d="${linePath}" fill="none" stroke="#10b981" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+      ${areaPath ? `<path id="eqAreaPath" d="${areaPath}" fill="url(#eqGrad)" style="opacity:${doAnim ? 0 : 1}; transition:opacity 0.9s ease 0.35s;" />` : ''}
+      <path id="eqLinePath" d="${linePath}" fill="none" stroke="#00ff9d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
       ${dotsHtml}
     `;
+
+    const lineEl = document.getElementById('eqLinePath');
+    const areaEl = document.getElementById('eqAreaPath');
+    if (doAnim && lineEl) {
+      const len = lineEl.getTotalLength();
+      lineEl.style.strokeDasharray = `${len}`;
+      lineEl.style.strokeDashoffset = `${len}`;
+      lineEl.style.transition = 'stroke-dashoffset 1.3s cubic-bezier(0.22, 1, 0.36, 1)';
+      requestAnimationFrame(() => {
+        lineEl.style.strokeDashoffset = '0';
+        if (areaEl) areaEl.style.opacity = '1';
+      });
+    }
   }
 
   function saveDailyAdjustment() {
@@ -455,42 +596,101 @@
     document.getElementById('adjPnl').value = '';
     document.getElementById('adjNote').value = '';
     toggleAdjustmentBox(false);
-    renderDashboard();
+    renderDashboard(true);
   }
 
-  function renderDashboard() {
+  function renderDashboard(forceAnim = false) {
     const st = window.getState();
     const { baseCap, runningCap, rows } = buildDayLedger(st);
+    const todayStr = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date());
+    const peakCap = Math.max(baseCap, ...rows.map(r => r.capital));
+    const doAnim = forceAnim || !hasAnimatedOnce;
+    hasAnimatedOnce = true;
 
-    document.getElementById('kpiBaseCap').textContent = window.formatINR(baseCap);
-    const curEl = document.getElementById('kpiCurCap');
-    curEl.textContent = window.formatINR(runningCap);
-    curEl.className = 'card-value ' + (runningCap >= baseCap ? 'pos' : 'neg');
+    // 1. Base Capital Circle (0 -> 30K)
+    if (doAnim) {
+      setRing(document.getElementById('ringBase'), 100, '#00c8ff');
+      animateValue(document.getElementById('kpiBaseCap'), 0, baseCap, 1100, v => window.formatINR(v));
+      animateValue(document.getElementById('ringBaseTxt'), 0, 100, 1100, v => `${Math.round(v)}%`);
+    } else {
+      document.getElementById('kpiBaseCap').textContent = window.formatINR(baseCap);
+      document.getElementById('ringBaseTxt').textContent = '100%';
+    }
 
+    // 2. Current Capital Circle (Red if Loss, Green if Profit)
     const diff = runningCap - baseCap;
     const diffPct = baseCap > 0 ? (diff / baseCap) * 100 : 0;
+    const isProfit = diff >= 0;
+    const curColor = isProfit ? '#00ff9d' : '#f43f5e';
+    document.getElementById('cardCurrent').className = 'dash-ring-card ' + (isProfit ? 'bull' : 'bear');
+    document.getElementById('kpiCurCap').style.color = curColor;
+    document.getElementById('ringCurrentTxt').style.color = curColor;
+    const curPctFill = Math.max(4, Math.min(100, (runningCap / peakCap) * 100));
+
+    if (doAnim) {
+      setRing(document.getElementById('ringCurrent'), curPctFill, curColor);
+      animateValue(document.getElementById('kpiCurCap'), 0, runningCap, 1200, v => window.formatINR(v));
+      animateValue(document.getElementById('ringCurrentTxt'), 0, curPctFill, 1200, v => `${Math.round(v)}%`);
+    } else {
+      document.getElementById('kpiCurCap').textContent = window.formatINR(runningCap);
+      document.getElementById('ringCurrentTxt').textContent = `${Math.round(curPctFill)}%`;
+    }
     const growthEl = document.getElementById('kpiCurGrowth');
     growthEl.textContent = `${window.formatINR(diff, true)} (${diffPct >= 0 ? '+' : ''}${diffPct.toFixed(1)}%)`;
-    growthEl.className = 'card-foot ' + (diff >= 0 ? 'pos' : 'neg');
+    growthEl.style.color = curColor;
 
+    // 3. Dual Win % (Green) & Loss % (Red) Circle
     const totalW = rows.reduce((s, r) => s + r.wins, 0);
     const totalL = rows.reduce((s, r) => s + r.losses, 0);
     const closedCount = totalW + totalL;
     const winRate = closedCount > 0 ? (totalW / closedCount) * 100 : 0;
+    const lossRate = closedCount > 0 ? (totalL / closedCount) * 100 : 0;
+
+    const winArc = document.getElementById('ringWinArc');
+    const lossArc = document.getElementById('ringLossArc');
+    const winLen = (winRate / 100) * RING_C;
+    const lossLen = (lossRate / 100) * RING_C;
+
+    winArc.style.strokeDasharray = `${winLen} ${RING_C}`;
+    winArc.style.strokeDashoffset = doAnim ? `${winLen}` : '0';
+    winArc.style.transition = 'stroke-dashoffset 1.1s cubic-bezier(0.22, 1, 0.36, 1)';
+
+    lossArc.style.strokeDasharray = `${lossLen} ${RING_C}`;
+    lossArc.style.strokeDashoffset = doAnim ? `${RING_C}` : `${-winLen}`;
+    lossArc.style.transition = 'stroke-dashoffset 1.1s cubic-bezier(0.22, 1, 0.36, 1)';
+
+    if (doAnim) {
+      requestAnimationFrame(() => {
+        winArc.style.strokeDashoffset = '0';
+        lossArc.style.strokeDashoffset = `${-winLen}`;
+      });
+      animateValue(document.getElementById('ringWinTxt'), 0, winRate, 1100, v => `${v.toFixed(0)}%`);
+    } else {
+      document.getElementById('ringWinTxt').textContent = `${winRate.toFixed(0)}%`;
+    }
     document.getElementById('kpiWinPct').textContent = `${winRate.toFixed(1)}%`;
+    document.getElementById('kpiLossPct').textContent = `${lossRate.toFixed(1)}%`;
     document.getElementById('kpiWinSub').textContent = `${totalW}W / ${totalL}L (${closedCount})`;
 
-    const lastRow = rows.length ? rows[rows.length - 1] : null;
-    const lastPnlEl = document.getElementById('kpiLastPnl');
-    const lastDateEl = document.getElementById('kpiLastDate');
-    if (lastRow) {
-      lastPnlEl.textContent = window.formatINR(lastRow.pnl, true);
-      lastPnlEl.className = 'card-value ' + (lastRow.pnl >= 0 ? 'pos' : 'neg');
-      lastDateEl.textContent = lastRow.date;
+    // 4. Today's Profit (Replaces Last Day P&L)
+    const todayRow = rows.find(r => r.date === todayStr);
+    const todayPnl = todayRow ? todayRow.pnl : 0;
+    const todayIsProfit = todayPnl >= 0;
+    const tColor = todayIsProfit ? '#00ff9d' : '#f43f5e';
+    document.getElementById('cardToday').className = 'dash-ring-card ' + (todayIsProfit ? 'bull' : 'bear');
+    document.getElementById('kpiTodayPnl').style.color = tColor;
+    document.getElementById('ringTodayTxt').style.color = tColor;
+    const tFill = Math.abs(todayPnl) > 0 ? Math.min(100, Math.max(8, (Math.abs(todayPnl) / baseCap) * 100 * 3)) : 0;
+
+    if (doAnim) {
+      setRing(document.getElementById('ringToday'), tFill, tColor);
+      animateValue(document.getElementById('kpiTodayPnl'), 0, todayPnl, 1100, v => window.formatINR(v, true));
+      animateValue(document.getElementById('ringTodayTxt'), 0, (todayPnl / baseCap) * 100, 1100, v => `${v >= 0 ? '+' : ''}${v.toFixed(1)}%`);
     } else {
-      lastPnlEl.textContent = '₹0.00';
-      lastDateEl.textContent = 'No closed day yet';
+      document.getElementById('kpiTodayPnl').textContent = window.formatINR(todayPnl, true);
+      document.getElementById('ringTodayTxt').textContent = `${todayPnl >= 0 ? '+' : ''}${((todayPnl / baseCap) * 100).toFixed(1)}%`;
     }
+    document.getElementById('kpiTodayDate').textContent = `Today • ${todayStr}`;
 
     const tbody = document.getElementById('ledgerBody');
     if (tbody) {
@@ -515,7 +715,7 @@
       }
     }
 
-    renderEquityCurve(baseCap, rows);
+    renderEquityCurve(baseCap, rows, doAnim);
     updateIndexCards();
   }
 
@@ -527,7 +727,7 @@
       if (style) document.head.appendChild(style);
 
       const layout = doc.getElementById('commonLayout');
-      const pageContent = document.getElementById('pageContent');
+      const pageContent = doc.getElementById('pageContent');
       if (layout && pageContent) {
         const mainArea = layout.querySelector('#mainWorkspace');
         mainArea.appendChild(pageContent);
@@ -549,9 +749,9 @@
         dateInput.value = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date());
       }
 
-      renderDashboard();
-      window.addEventListener('fyersQuotesUpdated', renderDashboard);
-      window.addEventListener('guestMarketTick', renderDashboard);
+      renderDashboard(true);
+      window.addEventListener('fyersQuotesUpdated', () => renderDashboard(false));
+      window.addEventListener('guestMarketTick', () => renderDashboard(false));
     });
 </script>
 </body>
