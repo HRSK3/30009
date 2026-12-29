@@ -1336,6 +1336,85 @@
     }
   };
 
+  /* ===== UPSTOX REAL STOCK OPTION CHAIN RESOLVER (MONTHLY EXPIRY) ===== */
+  window.getNearestMonthlyExpiry = function() {
+    const now = new Date();
+    const ist = new Date(now.toLocaleString('en-US', { timeZone: 'Asia/Kolkata' }));
+    let year = ist.getFullYear();
+    let month = ist.getMonth();
+
+    const getLastThursday = (y, m) => {
+      const lastDay = new Date(y, m + 1, 0);
+      const day = lastDay.getDay();
+      const diff = (day >= 4) ? (day - 4) : (day + 3);
+      lastDay.setDate(lastDay.getDate() - diff);
+      return lastDay;
+    };
+
+    let exp = getLastThursday(year, month);
+    const todayStr = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(ist);
+    let expStr = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(exp);
+
+    if (expStr < todayStr) {
+      month += 1;
+      if (month > 11) { month = 0; year += 1; }
+      exp = getLastThursday(year, month);
+      expStr = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(exp);
+    }
+    return expStr;
+  };
+
+  window.resolveUpstoxStockOptionKey = async function(sym, spotLtp, side, token) {
+    if (!token || !sym || !(spotLtp > 0)) return null;
+    const eqKey = await window.resolveUpstoxInstrumentKey(sym, token);
+    if (!eqKey) return null;
+
+    const expiry = window.getNearestMonthlyExpiry();
+    const cacheKey = `${sym}_${expiry}_${side}`;
+    if (window.OPTION_KEY_CACHE[cacheKey]) return window.OPTION_KEY_CACHE[cacheKey];
+
+    try {
+      const url = `https://api.upstox.com/v2/option/chain?instrument_key=${encodeURIComponent(eqKey)}&expiry_date=${expiry}`;
+      const res = await fetch(url, {
+        method: 'GET',
+        headers: { 'Authorization': `Bearer ${token}`, 'Accept': 'application/json' }
+      });
+      if (!res.ok) return null;
+      const json = await res.json();
+      const rows = Array.isArray(json.data) ? json.data : [];
+      if (!rows.length) return null;
+
+      rows.sort((a, b) => Number(a.strike_price) - Number(b.strike_price));
+      let atmIdx = 0;
+      let minDiff = Infinity;
+      rows.forEach((r, idx) => {
+        const d = Math.abs(Number(r.strike_price) - spotLtp);
+        if (d < minDiff) { minDiff = d; atmIdx = idx; }
+      });
+
+      const targetIdx = side === 'PE'
+        ? Math.max(0, atmIdx - 1)
+        : Math.min(rows.length - 1, atmIdx + 1);
+
+      const row = rows[targetIdx];
+      const opt = side === 'PE' ? row.put_options : row.call_options;
+      if (!opt || !opt.instrument_key) return null;
+
+      const info = {
+        strike: Number(row.strike_price),
+        side,
+        expiry,
+        label: `${sym} ${row.strike_price} ${side}`,
+        instrumentKey: opt.instrument_key,
+        ltp: Number(opt.market_data?.ltp || 0)
+      };
+      window.OPTION_KEY_CACHE[cacheKey] = info;
+      return info;
+    } catch (e) {
+      return null;
+    }
+  };
+
   window.calcOneOtmStrike = function(ltp, side = 'CE', sym = '') {
     const price = Number(ltp) || 0;
     if (price <= 0) return '';
@@ -1939,28 +2018,40 @@
 
           if ((breakCe || breakPe) && !usedSyms.has(item.sym)) {
             const side = breakCe ? 'CE' : 'PE';
-            const entry = Math.round(Number(c) * 20) / 20;
-            const riskPts = Math.max(1, Math.round((orbRange * 0.55) * 20) / 20);
-            const tpDist = riskPts * item.rr;
-            const sl = breakCe ? Math.round((entry - riskPts) * 20) / 20 : Math.round((entry + riskPts) * 20) / 20;
-            const tp = breakCe ? Math.round((entry + tpDist) * 20) / 20 : Math.round((entry - tpDist) * 20) / 20;
-            const strike = window.calcOneOtmStrike(entry, side, item.sym);
+            const optInfo = await window.resolveUpstoxStockOptionKey(item.sym, Number(c), side, token);
+            if (!optInfo || !(optInfo.ltp > 0)) continue;
+
+            const optCandles = await fetchUpstox5mCandles(optInfo.instrumentKey);
+            const matchCandle = optCandles.find(oc => oc[0] === ts);
+            const optEntry = Number((matchCandle ? matchCandle[4] : optInfo.ltp).toFixed(2));
+            const slPts = Number((2000 / item.lot).toFixed(2));
+            const tpPts = Number((5000 / item.lot).toFixed(2));
+            const optSl = Number(Math.max(0.05, optEntry - slPts).toFixed(2));
+            const optTp = Number((optEntry + tpPts).toFixed(2));
 
             let status = 'OPEN';
             let exitPrice = null;
             let exitTime = '—';
             let pnl = 0;
 
-            for (let j = i + 1; j < candles.length; j++) {
-              const [fTs, , fH, fL] = candles[j];
-              const hitTp = breakCe ? Number(fH) >= tp : Number(fL) <= tp;
-              const hitSl = breakCe ? Number(fL) <= sl : Number(fH) >= sl;
-              if (hitSl || hitTp) {
-                exitPrice = hitSl ? sl : tp;
-                exitTime = formatEpochIst(fTs);
-                status = hitSl ? 'LOSS_SL' : 'WIN_TP1';
-                pnl = Math.round((breakCe ? 1 : -1) * (exitPrice - entry) * 0.55 * item.lot);
-                break;
+            if (optCandles.length) {
+              const startIdx = optCandles.findIndex(oc => oc[0] === ts);
+              for (let j = (startIdx >= 0 ? startIdx + 1 : 0); j < optCandles.length; j++) {
+                const [fTs, , fH, fL] = optCandles[j];
+                if (Number(fL) <= optSl) {
+                  exitPrice = optSl;
+                  exitTime = formatEpochIst(fTs);
+                  status = 'LOSS_SL';
+                  pnl = Math.round((exitPrice - optEntry) * item.lot);
+                  break;
+                }
+                if (Number(fH) >= optTp) {
+                  exitPrice = optTp;
+                  exitTime = formatEpochIst(fTs);
+                  status = 'WIN_TP1';
+                  pnl = Math.round((exitPrice - optEntry) * item.lot);
+                  break;
+                }
               }
             }
 
@@ -1968,11 +2059,16 @@
               id: 'ORB-' + ts + '-' + item.sym,
               date: clk.dateStr,
               symbol: item.sym,
-              option: `${item.sym} ${strike}`,
+              option: optInfo.label,
+              instrumentKey: optInfo.instrumentKey,
               side,
               lotSize: item.lot,
-              rrLabel: `1 : ${item.rr}`,
-              entry, sl, tp, exitPrice,
+              priceMode: 'OPTION',
+              rrLabel: '1 : 2.5',
+              entry: optEntry,
+              sl: optSl,
+              tp: optTp,
+              exitPrice,
               entryTime: formatEpochIst(ts),
               exitTime, status, pnl,
               autoTriggered: true
@@ -2018,12 +2114,9 @@
             const optInfo = await window.resolveUpstoxOptionKey(Number(c), side, sched.strikeType, token);
             if (!optInfo || !(optInfo.ltp > 0)) continue;
 
-            // Fetch real 5m candles for the OPTION strike itself
             const optCandles = await fetchUpstox5mCandles(optInfo.instrumentKey);
             const matchCandle = optCandles.find(oc => oc[0] === ts);
             const optEntry = Number((matchCandle ? matchCandle[4] : optInfo.ltp).toFixed(2));
-
-            // Option buying: SL is BELOW entry, TP is ABOVE entry
             const optSl = Number(Math.max(0.05, optEntry - sched.slPts).toFixed(2));
             const optTp = Number((optEntry + sched.tpPts).toFixed(2));
             const optBe = Number((optEntry + sched.bePts).toFixed(2));
@@ -2092,36 +2185,50 @@
 
   window.runAutoOrbStrangerScanner = async function() {
     if (!window.hasAutonomousFeedCredentials()) return;
+    const token = window.getActiveUpstoxToken();
     const clk = window.getIstClockInfo();
     const st = window.getState();
     st.signals = st.signals || [];
     let changed = false;
 
+    // 1. Track OPEN stock option signals using real Option LTP
     for (const sig of st.signals) {
       if (sig.date !== clk.dateStr || sig.status !== 'OPEN') continue;
-      const q = window.getLiveQuote(sig.symbol);
-      if (!q || !(Number(q.ltp) > 0)) continue;
-      const ltp = Number(q.ltp);
-      const isCe = sig.side === 'CE';
-      const entry = Number(sig.entry);
-      const sl = Number(sig.sl);
-      const tp = Number(sig.tp);
-      const lot = Number(sig.lotSize) || 500;
-      const dirSign = isCe ? 1 : -1;
+      if (sig.priceMode === 'OPTION' && sig.instrumentKey) {
+        try {
+          const url = `https://api.upstox.com/v2/market-quote/quotes?instrument_key=${encodeURIComponent(sig.instrumentKey)}`;
+          const res = await fetch(url, {
+            method: 'GET',
+            headers: { 'Authorization': `Bearer ${token}`, 'Accept': 'application/json' },
+            cache: 'no-store'
+          });
+          if (!res.ok) continue;
+          const j = await res.json();
+          const v = j && j.data ? Object.values(j.data)[0] : null;
+          const optLtp = Number(v?.last_price || 0);
+          if (!(optLtp > 0)) continue;
 
-      const hitTp = isCe ? ltp >= tp : ltp <= tp;
-      const hitSl = isCe ? ltp <= sl : ltp >= sl;
+          const optEntry = Number(sig.entry);
+          const optSl = Number(sig.sl);
+          const optTp = Number(sig.tp);
+          const lot = Number(sig.lotSize) || 500;
 
-      if (hitTp || hitSl || clk.isSquareOffTime) {
-        const exitPx = hitTp ? tp : (hitSl ? sl : ltp);
-        sig.exitPrice = Number(exitPx.toFixed(2));
-        sig.pnl = Math.round(dirSign * (exitPx - entry) * 0.55 * lot);
-        sig.status = hitTp ? 'WIN_TP1' : (hitSl ? 'LOSS_SL' : (sig.pnl >= 0 ? 'WIN_SQ' : 'LOSS_SQ'));
-        sig.exitTime = clk.timeStr;
-        changed = true;
+          const hitTp = optLtp >= optTp;
+          const hitSl = optLtp <= optSl;
+
+          if (hitTp || hitSl || clk.isSquareOffTime) {
+            const exitPx = hitTp ? optTp : (hitSl ? optSl : optLtp);
+            sig.exitPrice = Number(exitPx.toFixed(2));
+            sig.pnl = Math.round((exitPx - optEntry) * lot);
+            sig.status = hitTp ? 'WIN_TP1' : (hitSl ? 'LOSS_SL' : (sig.pnl >= 0 ? 'WIN_SQ' : 'LOSS_SQ'));
+            sig.exitTime = clk.timeStr;
+            changed = true;
+          }
+        } catch (e) {}
       }
     }
 
+    // 2. Scan U13 and enter using real 1-OTM Monthly Option Chain LTP
     const todaySignals = st.signals.filter(s => s.date === clk.dateStr);
     if (clk.canTriggerNew && todaySignals.length < 3) {
       let techMap = {};
@@ -2180,7 +2287,6 @@
         const orbLevel = isUp ? highPx : lowPx;
         if (Math.abs(orbLevel - ltp) / ltp * 100 > 0.6) continue;
 
-        const entry = Math.round(ltp * 20) / 20;
         const riskPts = Math.max(1, Math.round((0.55 * t.atr) * 20) / 20);
         const tpDist = riskPts * item.rr;
         const usedRange = Math.max(0, highPx - lowPx);
@@ -2190,9 +2296,14 @@
         if (remainingAtrFuel < tpDist * 1.15) continue;
 
         const side = isUp ? 'CE' : 'PE';
-        const strike = window.calcOneOtmStrike(ltp, side, item.sym);
-        const sl = isUp ? Math.round((entry - riskPts) * 20) / 20 : Math.round((entry + riskPts) * 20) / 20;
-        const tp = isUp ? Math.round((entry + tpDist) * 20) / 20 : Math.round((entry - tpDist) * 20) / 20;
+        const optInfo = await window.resolveUpstoxStockOptionKey(item.sym, ltp, side, token);
+        if (!optInfo || !(optInfo.ltp > 0)) continue;
+
+        const optEntry = Number(optInfo.ltp.toFixed(2));
+        const slPts = Number((2000 / item.lot).toFixed(2));
+        const tpPts = Number((5000 / item.lot).toFixed(2));
+        const optSl = Number(Math.max(0.05, optEntry - slPts).toFixed(2));
+        const optTp = Number((optEntry + tpPts).toFixed(2));
 
         candidates.push({
           score: Math.abs(avgScore) * 3 + Math.min(t.rv, 4) * 0.5 + (remainingAtrFuel / Math.max(1, tpDist)),
@@ -2200,11 +2311,15 @@
             id: 'ORB-' + Date.now().toString().slice(-5) + '-' + item.sym,
             date: clk.dateStr,
             symbol: item.sym,
-            option: `${item.sym} ${strike}`,
+            option: optInfo.label,
+            instrumentKey: optInfo.instrumentKey,
             side,
             lotSize: item.lot,
-            rrLabel: `1 : ${item.rr}`,
-            entry, sl, tp,
+            priceMode: 'OPTION',
+            rrLabel: '1 : 2.5',
+            entry: optEntry,
+            sl: optSl,
+            tp: optTp,
             exitPrice: null,
             entryTime: clk.timeStr,
             exitTime: '—',
