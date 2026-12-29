@@ -124,6 +124,7 @@
     }
     .lvl-tick.sl-t { background: #f43f5e; }
     .lvl-tick.en-t { background: #a855f7; }
+    .lvl-tick.be-t { background: #facc15; }
     .lvl-tick.tp-t { background: #00ff9d; }
     .lvl-lbl {
       position: absolute;
@@ -268,7 +269,7 @@
       <div><b>Risk &amp; Exit:</b> 1-OTM Monthly (avoid last 2–3 days before monthly expiry — physical delivery risk) • SL <b>-₹2,000</b> (0.8% spot cap) • TP <b>+₹5,000</b> • TSL1 <b>+₹300</b> @ +₹2,000 • TSL2 <b>+₹1,000</b> @ +₹4,000 • Exit <b>15:15 IST</b></div>
     </div>
   </div>
-  
+
   <!-- HIDDEN MANUAL ENTRY BOX (OPTION PREMIUM BASED) -->
   <div class="section-shell" id="idxManualBox">
     <div class="section-shell-head">
@@ -409,7 +410,6 @@
       const atm = Math.round(spot.ltp / sched.step) * sched.step;
       const strike = sched.strikeType === 'ATM' ? atm : (side === 'PE' ? atm - sched.step : atm + sched.step);
       document.getElementById('idxInOpt').value = `NIFTY ${strike} ${side}`;
-      // Default realistic option premium placeholder for manual testing
       const estOptEntry = sched.strikeType === 'ATM' ? 140.00 : 105.00;
       document.getElementById('idxInEntry').value = estOptEntry.toFixed(2);
       document.getElementById('idxInSl').value = Math.max(0.05, estOptEntry - sched.slPts).toFixed(2);
@@ -472,6 +472,8 @@
       entry,
       sl,
       tp,
+      be: isStock ? Number((entry + 300 / lot).toFixed(2)) : Number((entry + sched.bePts).toFixed(2)),
+      beTriggered: false,
       exitPrice: null,
       entryTime: nowStr,
       exitTime: '—',
@@ -503,7 +505,10 @@
     } else {
       if (outcome === 'TP') exitPx = Number(sig.tp);
       else if (outcome === 'SL') exitPx = Number(sig.sl);
-      else if (outcome === 'BE') exitPx = entry + sched.bePts;
+      else if (outcome === 'BE') {
+        exitPx = entry + sched.bePts;
+        sig.beTriggered = true;
+      }
       realized = Math.round((exitPx - entry) * lot);
     }
 
@@ -535,7 +540,6 @@
 
     const st = window.getState();
     const todayStr = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date());
-    // Exclude any legacy SENSEX signals
     const daySignals = (st.indexSignals || [])
       .filter(s => s.date === todayStr && s.symbol !== 'SENSEX')
       .slice(0, 2);
@@ -572,6 +576,13 @@
       const pos = x => Math.max(0, Math.min(100, ((x - lo) / span) * 100));
       const pnlPos = pnlINR >= 0;
 
+      // Detect if BE / TSL rule has triggered (either via flag or live price reaching 50% trigger)
+      const beTrigPx = isStock ? (entry + 2000 / lot) : (entry + sched.trailTrig);
+      const beLevel = Number(sig.be || (isStock ? (entry + 300 / lot) : (entry + sched.bePts)));
+      const showBe = !isStock
+        ? (Boolean(sig.beTriggered) || cmp >= beTrigPx || sig.status === 'BE')
+        : (Boolean(sig.tsl1Triggered) || pnlINR >= 2000 || ['TSL1', 'TSL2'].includes(sig.status));
+
       const exitBtns = isStock ? `
         <button type="button" class="btn btn-sm btn-bull" onclick="exitIndexSignal('${sig.id}', 'TP')">TP (+₹5k)</button>
         <button type="button" class="btn btn-sm" onclick="exitIndexSignal('${sig.id}', 'TSL2')">TSL2 (+₹1k)</button>
@@ -591,6 +602,7 @@
               <b style="font-size:17px;">${sig.option}</b>
               <span class="tag ${isCe ? 'tag-bull' : 'tag-bear'}">${sig.side} • Lot ${lot}</span>
               ${!isStock ? `<span class="tag tag-warn">1:3 RR • ₹125 Friction</span>` : ''}
+              ${showBe ? `<span class="tag tag-warn">BE ${isStock ? 'TSL' : `₹${beLevel.toFixed(1)} (+${sched.bePts})`} ACTIVE</span>` : ''}
             </div>
             <div class="${pnlPos ? 'pos' : 'neg'}" style="font-size:18px; font-weight:900; font-variant-numeric:tabular-nums;">
               ${window.formatINR(pnlINR, true)} (${optPts >= 0 ? '+' : ''}${optPts.toFixed(2)} pts)
@@ -614,6 +626,7 @@
             <div class="range-bar">
               <div class="lvl-tick sl-t" style="left:${pos(sl).toFixed(1)}%;"><span class="lvl-lbl">SL ₹${sl.toFixed(1)}</span></div>
               <div class="lvl-tick en-t" style="left:${pos(entry).toFixed(1)}%;"><span class="lvl-lbl">Entry ₹${entry.toFixed(1)}</span></div>
+              ${showBe ? `<div class="lvl-tick be-t" style="left:${pos(beLevel).toFixed(1)}%;"><span class="lvl-lbl" style="color:#facc15;">BE ₹${beLevel.toFixed(1)}</span></div>` : ''}
               <div class="lvl-tick tp-t" style="left:${pos(tp).toFixed(1)}%;"><span class="lvl-lbl">TP ₹${tp.toFixed(1)}</span></div>
               <div class="range-marker" style="left:${pos(cmp).toFixed(1)}%;"></div>
             </div>
@@ -632,7 +645,7 @@
     pnlEl.className = 'card-value ' + (totalPnl >= 0 ? 'pos' : 'neg');
   }
 
-  fetch('common.html')
+  fetch('common.html', { cache: 'no-store' })
     .then(r => r.text())
     .then(html => {
       const doc = new DOMParser().parseFromString(html, 'text/html');
