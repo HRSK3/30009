@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Indices &amp; Universe 13 — Combined Test Setup</title>
+  <title>Indices &amp; Universe 13 — Locked Finalized Setup</title>
   <style>
     .idx-hero-grid {
       display: grid;
@@ -16,24 +16,18 @@
       .idx-hero-grid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
     }
     .idx-kpi-card {
-      background: var(--card-radial);
-      backdrop-filter: blur(18px);
-      border: 1.5px solid var(--border-color);
+      background: #060a17;
+      border: 1px solid #00c8ff;
       border-radius: 16px;
       padding: 14px 18px;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.36);
       display: flex;
       flex-direction: column;
       justify-content: center;
       min-height: 92px;
-      transition: border-color 0.22s ease;
     }
-    .idx-kpi-card:hover {
-      border-color: var(--border-glow);
-    }
-    .idx-kpi-card .card-label {
-      margin-bottom: 3px;
-    }
+    .idx-kpi-card:nth-child(2) { border-color: #a855f7; }
+    .idx-kpi-card:nth-child(3) { border-color: #10b981; }
+    .idx-kpi-card .card-label { margin-bottom: 3px; }
     .idx-kpi-card .card-value {
       font-size: clamp(20px, 2.4vw, 25px);
       line-height: 1.15;
@@ -41,20 +35,22 @@
     }
     .idx-kpi-card .card-foot {
       margin-top: 4px;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 600;
+      color: var(--text-secondary);
     }
+
     .live-trade-card {
-      background: var(--card-radial);
-      border: 1.5px solid var(--border-color);
+      background: #060a17;
+      border: 1.5px solid #00c8ff;
       border-radius: 18px;
       padding: 16px;
       margin-bottom: 14px;
       position: relative;
       overflow: hidden;
     }
-    .live-trade-card.ce-dir { border-color: rgba(16, 185, 129, 0.36); }
-    .live-trade-card.pe-dir { border-color: rgba(255, 77, 109, 0.36); }
+    .live-trade-card.ce-dir { border-color: #10b981; }
+    .live-trade-card.pe-dir { border-color: #f43f5e; }
     .live-trade-head {
       display: flex;
       justify-content: space-between;
@@ -73,8 +69,8 @@
       .live-metrics-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     }
     .m-box {
-      background: var(--bg-elevated);
-      border: 1px solid var(--border-color);
+      background: #0a1024;
+      border: 1px solid #163a52;
       border-radius: 11px;
       padding: 8px 10px;
     }
@@ -83,7 +79,7 @@
       font-size: 9.5px;
       text-transform: uppercase;
       letter-spacing: 0.55px;
-      color: var(--text-secondary);
+      color: #94a3b8;
       font-weight: 700;
     }
     .m-box b {
@@ -94,8 +90,8 @@
       font-variant-numeric: tabular-nums;
     }
     .range-box {
-      background: var(--bg-elevated);
-      border: 1px solid var(--border-color);
+      background: #0a1024;
+      border: 1px solid #163a52;
       border-radius: 12px;
       padding: 12px 14px 26px;
       margin-bottom: 12px;
@@ -115,7 +111,7 @@
       height: 7px;
       margin: 0 8px;
       border-radius: 999px;
-      background: linear-gradient(90deg, var(--bear) 0%, #8b5cf6 38%, var(--bull) 75%, var(--bull) 100%);
+      background: linear-gradient(90deg, #f43f5e 0%, #8b5cf6 38%, #00ff9d 75%, #00ff9d 100%);
     }
     .lvl-tick {
       position: absolute;
@@ -126,17 +122,17 @@
       transform: translate(-50%, -50%);
       z-index: 2;
     }
-    .lvl-tick.sl-t { background: var(--bear); }
+    .lvl-tick.sl-t { background: #f43f5e; }
     .lvl-tick.en-t { background: #a855f7; }
-    .lvl-tick.tp-t { background: var(--bull); }
+    .lvl-tick.tp-t { background: #00ff9d; }
     .lvl-lbl {
       position: absolute;
       top: 13px;
       left: 50%;
       transform: translateX(-50%);
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 700;
-      color: var(--text-secondary);
+      color: #cbd5e1;
       white-space: nowrap;
       font-variant-numeric: tabular-nums;
     }
@@ -147,9 +143,8 @@
       height: 15px;
       border-radius: 50%;
       background: #ffffff;
-      border: 3px solid var(--accent);
+      border: 3px solid #00e5ff;
       transform: translate(-50%, -50%);
-      box-shadow: 0 0 12px rgba(255, 255, 255, 0.75);
       transition: left 0.3s ease;
       z-index: 4;
     }
@@ -168,8 +163,8 @@
       gap: 8px;
       padding: 6px 14px;
       border-radius: 999px;
-      background: var(--bg-surface-solid);
-      border: 1px solid var(--border-color);
+      background: #060a17;
+      border: 1px solid #163a52;
       color: var(--text-secondary);
       font-size: 11.5px;
       font-weight: 700;
@@ -178,25 +173,20 @@
     }
     .manual-dot-btn:hover,
     .manual-dot-btn.open {
-      border-color: var(--border-glow);
-      color: var(--text-primary);
-      background: var(--accent-soft);
+      border-color: #00e5ff;
+      color: #ffffff;
+      background: #0a192f;
     }
     .manual-dot-btn .mini-dot {
       width: 7px;
       height: 7px;
       border-radius: 50%;
-      background: var(--accent);
-      box-shadow: 0 0 8px var(--accent);
+      background: #00e5ff;
     }
     #idxRulesBox,
-    #idxManualBox {
-      display: none;
-    }
+    #idxManualBox { display: none; }
     #idxRulesBox.open,
-    #idxManualBox.open {
-      display: block;
-    }
+    #idxManualBox.open { display: block; }
     .entry-strip-grid {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -210,10 +200,10 @@
       display: grid;
       gap: 8px;
       font-size: 12.5px;
-      color: var(--text-secondary);
+      color: #cbd5e1;
     }
     .rules-divider {
-      border-top: 1px solid var(--border-color);
+      border-top: 1px solid #163a52;
       margin: 6px 0;
     }
   </style>
@@ -231,10 +221,12 @@
     <div class="idx-kpi-card">
       <div class="card-label">Entries Today (U13 + NIFTY)</div>
       <div class="card-value" id="idxDayCount">0 / 2</div>
+      <div class="card-foot" id="idxWindowHint">Zero-Overlap Schedule</div>
     </div>
     <div class="idx-kpi-card">
-      <div class="card-label">Live Combined P&amp;L</div>
+      <div class="card-label">Live Combined Option P&amp;L</div>
       <div class="card-value" id="idxLivePnl">₹0.00</div>
+      <div class="card-foot">Calculated on Option Premium</div>
     </div>
   </div>
 
@@ -257,30 +249,31 @@
   <div class="section-shell" id="idxRulesBox">
     <div class="section-shell-head">
       <div class="section-shell-title">
-        <span>Combined Rulebook — Universe 13 + NIFTY 50</span>
+        <span>Finalized Rulebook — 5 Day Universe (NIFTY 50) + Universe 13</span>
       </div>
       <button type="button" class="btn btn-sm" onclick="toggleIdxRulesBox(false)">Hide</button>
     </div>
     <div class="rules-list">
-      <div><b style="color:var(--accent);">1. UNIVERSE 13 — FINAL STRANGER (09:30–11:30 IST)</b></div>
-      <div><b>Watchlist:</b> SUNPHARMA, HDFCBANK, ICICIBANK, AXISBANK, SBIN, RELIANCE, BHARTIARTL, INFY, M&amp;M, BAJFINANCE, HAL, LT, TRENT</div>
-      <div><b>Setup:</b> 15m ORB Breakout (09:15–09:30 range) • RVOL ≥ 1.10 • Body/Range ≥ 0.60 • ADX(14) &gt; 25 • Max <b>1 earliest signal/day</b></div>
-      <div><b>Risk &amp; Exit:</b> 1-OTM Monthly • SL <b>-₹2,000</b> • TP <b>+₹5,000</b> • TSL1 lock <b>+₹300</b> @ +₹2,000 • TSL2 lock <b>+₹1,000</b> @ +₹4,000 • Exit <b>15:15 IST</b></div>
+      <div><b style="color:#00e5ff;">1. 5 DAY UNIVERSE (NIFTY 50 — ORB TRAP REVERSAL)</b></div>
+      <div><b>Monday:</b> 30m ORB (09:15–09:45) • Active 09:45–11:30 IST • ≥3/4 Filters • 1-OTM • SL <b>20 pts</b> / TP <b>60 pts</b> (1:3) • Trail <b>BE +6</b> @ +30 pts</div>
+      <div><b>Tuesday (0DTE Expiry):</b> 15m ORB (09:15–09:30) • Active 11:15–12:30 only (Skip PM) • 4/4 Strict • |Δ| ≥ 0.48 • ATM • SL <b>30 pts</b> / TP <b>90 pts</b> (1:3) • Trail <b>BE +10</b> @ +45 pts</div>
+      <div><b>Wed–Fri:</b> 15m ORB (09:15–09:30) • Active 11:15–12:30 &amp; 13:15–15:05 IST • 4/4 Strict • |Δ| ≥ 0.42 • 1-OTM • SL <b>20 pts</b> / TP <b>60 pts</b> (1:3) • Trail <b>BE +6</b> @ +30 pts</div>
+      <div><b>Execution:</b> Lot <b>65</b> • Max 1 trade/day • Limit Orders Only • ₹125/trade friction • EOD exit <b>15:15 IST</b></div>
 
       <div class="rules-divider"></div>
 
-      <div><b style="color:var(--accent);">2. NIFTY 50 — 15m ORB TRAP (11:15–12:30 &amp; 13:15–15:05 IST)</b></div>
-      <div><b>Schedule:</b> Tue–Fri only (Skip Mon) • 11:15–12:30 (Tue–Fri) &amp; 13:15–15:05 (Wed–Fri only; Skip Tue PM) • Max <b>1 trade/day</b> (Lot 65)</div>
-      <div><b>Filters:</b> 4/4 strict (VWAP reclaim, RVOL &gt; 1.2×, Wick/Structure, RSI-14 ≥ 3pt pullback) + Delta floor (|Δ| ≥ 0.42 Wed–Fri / ≥ 0.48 Tue)</div>
-      <div><b>Wed–Fri:</b> 1-OTM • SL <b>20 pts</b> • TP <b>60 pts</b> • Trail <b>BE +6 pts</b> @ +30 pts &nbsp;|&nbsp; <b>Tue (0DTE):</b> ATM • SL <b>30 pts</b> • TP <b>90 pts</b> • Trail <b>BE +6 pts</b> @ +45 pts</div>
+      <div><b style="color:#00ff9d;">2. UNIVERSE 13 — FINAL STRANGER (MORNING BREAKOUT)</b></div>
+      <div><b>Watchlist (No TCS):</b> SUNPHARMA, HDFCBANK, ICICIBANK, AXISBANK, SBIN, RELIANCE, BHARTIARTL, INFY, M&amp;M, BAJFINANCE, HAL, LT, TRENT</div>
+      <div><b>Setup:</b> 15m ORB (09:15–09:30) • Active <b>09:30–11:30 IST</b> • RVOL ≥ 1.10 • Body/Range ≥ 0.60 • ADX(14) &gt; 25 • #1 earliest valid signal</div>
+      <div><b>Risk &amp; Exit:</b> 1-OTM Monthly • SL <b>-₹2,000</b> (0.8% spot cap) • TP <b>+₹5,000</b> • TSL1 <b>+₹300</b> @ +₹2,000 • TSL2 <b>+₹1,000</b> @ +₹4,000 • Exit <b>15:15 IST</b></div>
     </div>
   </div>
 
-  <!-- HIDDEN MANUAL ENTRY BOX -->
+  <!-- HIDDEN MANUAL ENTRY BOX (OPTION PREMIUM BASED) -->
   <div class="section-shell" id="idxManualBox">
     <div class="section-shell-head">
       <div class="section-shell-title">
-        <span>Add Test Signal (NIFTY 50 or Universe 13)</span>
+        <span>Add Test Signal (Option Premium Based — NIFTY 50 or U13)</span>
       </div>
       <button type="button" class="btn btn-sm" onclick="toggleIdxManualBox(false)">Hide</button>
     </div>
@@ -289,7 +282,7 @@
       <div>
         <label style="display:block; font-size:10px; font-weight:700; color:var(--text-secondary); text-transform:uppercase; margin-bottom:4px;">Symbol</label>
         <select id="idxInSym" onchange="syncIdxDefaults()">
-          <optgroup label="Index (ORB Trap)">
+          <optgroup label="5 Day Universe (ORB Trap)">
             <option value="NIFTY">NIFTY</option>
           </optgroup>
           <optgroup label="Universe 13 (FINAL STRANGER)">
@@ -318,25 +311,25 @@
       </div>
       <div>
         <label style="display:block; font-size:10px; font-weight:700; color:var(--text-secondary); text-transform:uppercase; margin-bottom:4px;">Option Strike</label>
-        <input type="text" id="idxInOpt" placeholder="e.g. NIFTY 25900 CE" />
+        <input type="text" id="idxInOpt" placeholder="e.g. NIFTY 25250 CE" />
       </div>
       <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px;">
         <div>
-          <label style="display:block; font-size:10px; font-weight:700; color:var(--text-secondary); text-transform:uppercase; margin-bottom:4px;">Entry</label>
+          <label style="display:block; font-size:10px; font-weight:700; color:var(--text-secondary); text-transform:uppercase; margin-bottom:4px;">Opt Entry</label>
           <input type="number" id="idxInEntry" step="0.05" />
         </div>
         <div>
-          <label style="display:block; font-size:10px; font-weight:700; color:var(--text-secondary); text-transform:uppercase; margin-bottom:4px;">SL</label>
+          <label style="display:block; font-size:10px; font-weight:700; color:var(--text-secondary); text-transform:uppercase; margin-bottom:4px;">Opt SL</label>
           <input type="number" id="idxInSl" step="0.05" />
         </div>
         <div>
-          <label style="display:block; font-size:10px; font-weight:700; color:var(--text-secondary); text-transform:uppercase; margin-bottom:4px;">TP</label>
+          <label style="display:block; font-size:10px; font-weight:700; color:var(--text-secondary); text-transform:uppercase; margin-bottom:4px;">Opt TP</label>
           <input type="number" id="idxInTp" step="0.05" />
         </div>
       </div>
     </div>
 
-    <button type="button" class="btn btn-primary" onclick="addManualIndexSignal()">+ Lock Test Entry</button>
+    <button type="button" class="btn btn-primary" onclick="addManualIndexSignal()">+ Lock Test Option Entry</button>
   </div>
 </div>
 
@@ -347,44 +340,51 @@
     'HAL', 'LT', 'TRENT'
   ];
 
+  const U13_LOT_MAP = {
+    SUNPHARMA: 350, HDFCBANK: 550, ICICIBANK: 700, AXISBANK: 625, SBIN: 750,
+    RELIANCE: 500, BHARTIARTL: 475, INFY: 400, 'M&M': 175, BAJFINANCE: 125,
+    HAL: 150, LT: 150, TRENT: 100
+  };
+
   let idxRulesOpen = false;
   let idxManualOpen = false;
 
   function toggleIdxRulesBox(force) {
     idxRulesOpen = typeof force === 'boolean' ? force : !idxRulesOpen;
-    const box = document.getElementById('idxRulesBox');
-    const btn = document.getElementById('idxRulesDotBtn');
+    document.getElementById('idxRulesBox')?.classList.toggle('open', idxRulesOpen);
+    document.getElementById('idxRulesDotBtn')?.classList.toggle('open', idxRulesOpen);
     const lbl = document.getElementById('idxRulesDotLabel');
-    if (box) box.classList.toggle('open', idxRulesOpen);
-    if (btn) btn.classList.toggle('open', idxRulesOpen);
     if (lbl) lbl.textContent = idxRulesOpen ? 'Hide Rules' : 'Rules (NIFTY + U13)';
   }
 
   function toggleIdxManualBox(force) {
     idxManualOpen = typeof force === 'boolean' ? force : !idxManualOpen;
-    const box = document.getElementById('idxManualBox');
-    const btn = document.getElementById('idxDotBtn');
+    document.getElementById('idxManualBox')?.classList.toggle('open', idxManualOpen);
+    document.getElementById('idxDotBtn')?.classList.toggle('open', idxManualOpen);
     const lbl = document.getElementById('idxDotLabel');
-    if (box) box.classList.toggle('open', idxManualOpen);
-    if (btn) btn.classList.toggle('open', idxManualOpen);
     if (lbl) lbl.textContent = idxManualOpen ? 'Hide Add Test Signal' : 'Add Test Signal';
   }
 
   function getScheduledIndexToday() {
     const wd = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Kolkata', weekday: 'short' }).format(new Date());
-    const isTue = wd === 'Tue';
-    const isMon = wd === 'Mon';
+    if (wd === 'Mon') {
+      return {
+        weekday: wd, sym: 'NIFTY', lot: 65, step: 50,
+        strikeType: '1-OTM', slPts: 20, tpPts: 60, trailTrig: 30, bePts: 6,
+        windowTxt: '09:45–11:30 IST • ≥3/4 Filters'
+      };
+    }
+    if (wd === 'Tue') {
+      return {
+        weekday: wd, sym: 'NIFTY', lot: 65, step: 50,
+        strikeType: 'ATM', slPts: 30, tpPts: 90, trailTrig: 45, bePts: 10,
+        windowTxt: '11:15–12:30 IST (0DTE • Skip PM)'
+      };
+    }
     return {
-      weekday: wd,
-      sym: 'NIFTY',
-      lot: 65,
-      step: 50,
-      isTue,
-      isMon,
-      strikeType: isTue ? 'ATM' : '1-OTM',
-      slPts: isTue ? 30 : 20,
-      tpPts: isTue ? 90 : 60,
-      bePts: 6
+      weekday: wd, sym: 'NIFTY', lot: 65, step: 50,
+      strikeType: '1-OTM', slPts: 20, tpPts: 60, trailTrig: 30, bePts: 6,
+      windowTxt: '11:15–12:30 & 13:15–15:05 IST'
     };
   }
 
@@ -395,7 +395,7 @@
         return { ltp: Number(q.ltp), chp: Number(q.chp || 0) };
       }
     }
-    if (sym === 'NIFTY') return { ltp: 25858.00, chp: 0 };
+    if (sym === 'NIFTY') return { ltp: 25259.95, chp: 0 };
     return { ltp: 1000.00, chp: 0 };
   }
 
@@ -404,30 +404,28 @@
     const sym = document.getElementById('idxInSym').value;
     const side = document.getElementById('idxInSide').value;
     const spot = getLiveSpot(sym);
-    const entry = Math.round(spot.ltp * 20) / 20;
 
     if (sym === 'NIFTY') {
       const atm = Math.round(spot.ltp / sched.step) * sched.step;
-      const strike = sched.isTue ? atm : (side === 'PE' ? (atm - sched.step) : (atm + sched.step));
-      document.getElementById('idxInOpt').value = `${sym} ${strike} ${side}`;
-      const sl = side === 'CE' ? entry - sched.slPts : entry + sched.slPts;
-      const tp = side === 'CE' ? entry + sched.tpPts : entry - sched.tpPts;
-      document.getElementById('idxInEntry').value = entry.toFixed(2);
-      document.getElementById('idxInSl').value = sl.toFixed(2);
-      document.getElementById('idxInTp').value = tp.toFixed(2);
+      const strike = sched.strikeType === 'ATM' ? atm : (side === 'PE' ? atm - sched.step : atm + sched.step);
+      document.getElementById('idxInOpt').value = `NIFTY ${strike} ${side}`;
+      // Default realistic option premium placeholder for manual testing
+      const estOptEntry = sched.strikeType === 'ATM' ? 140.00 : 105.00;
+      document.getElementById('idxInEntry').value = estOptEntry.toFixed(2);
+      document.getElementById('idxInSl').value = Math.max(0.05, estOptEntry - sched.slPts).toFixed(2);
+      document.getElementById('idxInTp').value = (estOptEntry + sched.tpPts).toFixed(2);
     } else {
-      // Universe 13 stock option default (1-OTM, ~0.8% SL / ~2.0% TP placeholder on spot)
       const step = spot.ltp > 2500 ? 50 : (spot.ltp > 1000 ? 20 : 10);
       const atm = Math.round(spot.ltp / step) * step;
-      const strike = side === 'PE' ? (atm - step) : (atm + step);
+      const strike = side === 'PE' ? atm - step : atm + step;
       document.getElementById('idxInOpt').value = `${sym} ${strike} ${side}`;
-      const slMove = Number((entry * 0.008).toFixed(2));
-      const tpMove = Number((entry * 0.020).toFixed(2));
-      const sl = side === 'CE' ? entry - slMove : entry + slMove;
-      const tp = side === 'CE' ? entry + tpMove : entry - tpMove;
-      document.getElementById('idxInEntry').value = entry.toFixed(2);
-      document.getElementById('idxInSl').value = sl.toFixed(2);
-      document.getElementById('idxInTp').value = tp.toFixed(2);
+      const lot = U13_LOT_MAP[sym] || 500;
+      const estOptEntry = Number((spot.ltp * 0.025).toFixed(2));
+      const riskPts = Number((2000 / lot).toFixed(2));
+      const tpPts = Number((5000 / lot).toFixed(2));
+      document.getElementById('idxInEntry').value = estOptEntry.toFixed(2);
+      document.getElementById('idxInSl').value = Math.max(0.05, estOptEntry - riskPts).toFixed(2);
+      document.getElementById('idxInTp').value = (estOptEntry + tpPts).toFixed(2);
     }
   }
 
@@ -435,25 +433,17 @@
     const sched = getScheduledIndexToday();
     const sym = document.getElementById('idxInSym').value;
     const isStock = UNIVERSE_13.includes(sym);
-
-    if (!isStock && sched.isMon) {
-      alert('Monday is skipped in the finalized NIFTY 50 ORB Trap setup (Tue–Fri only).');
-      return;
-    }
-
     const st = window.getState();
     const todayStr = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date());
-    st.indexSignals = st.indexSignals || [];
+    st.indexSignals = (st.indexSignals || []).filter(s => s.symbol !== 'SENSEX');
     const todayAll = st.indexSignals.filter(s => s.date === todayStr);
-    const todayNifty = todayAll.filter(s => s.symbol === 'NIFTY');
-    const todayStocks = todayAll.filter(s => UNIVERSE_13.includes(s.symbol));
 
-    if (!isStock && todayNifty.length >= 1) {
-      alert('Max 1 NIFTY trade per day allowed in this test setup.');
+    if (!isStock && todayAll.some(s => s.symbol === 'NIFTY')) {
+      alert('Max 1 NIFTY trade per day allowed in 5 Day Universe.');
       return;
     }
-    if (isStock && todayStocks.length >= 1) {
-      alert('Max 1 Universe 13 stock trade per day allowed (earliest #1 signal).');
+    if (isStock && todayAll.some(s => UNIVERSE_13.includes(s.symbol))) {
+      alert('Max 1 Universe 13 stock trade per day allowed.');
       return;
     }
 
@@ -462,9 +452,10 @@
     const entry = parseFloat(document.getElementById('idxInEntry').value);
     const sl = parseFloat(document.getElementById('idxInSl').value);
     const tp = parseFloat(document.getElementById('idxInTp').value);
+    const lot = isStock ? (U13_LOT_MAP[sym] || 500) : 65;
 
     if (!opt || !(entry > 0) || !(sl > 0) || !(tp > 0)) {
-      alert('Enter valid strike, Entry, SL, and TP.');
+      alert('Enter valid strike, Opt Entry, Opt SL, and Opt TP.');
       return;
     }
 
@@ -472,11 +463,12 @@
     st.indexSignals.unshift({
       id: (isStock ? 'U13-' : 'IDX-') + Date.now().toString().slice(-5),
       date: todayStr,
-      strategy: isStock ? 'FINAL STRANGER' : 'ORB TRAP',
+      strategy: isStock ? 'FINAL STRANGER' : '5D ORB TRAP',
       symbol: sym,
       option: opt,
       side,
-      lotSize: isStock ? 1 : 65,
+      lotSize: lot,
+      priceMode: 'OPTION',
       entry,
       sl,
       tp,
@@ -496,31 +488,28 @@
     const st = window.getState();
     const sig = (st.indexSignals || []).find(s => s.id === id);
     if (!sig) return;
-
+    const sched = getScheduledIndexToday();
     const isStock = UNIVERSE_13.includes(sig.symbol);
-    const spot = getLiveSpot(sig.symbol);
-    const dirSign = sig.side === 'CE' ? 1 : -1;
-    let exitPx = spot.ltp;
+    const lot = Number(sig.lotSize) || (isStock ? (U13_LOT_MAP[sig.symbol] || 500) : 65);
+    const entry = Number(sig.entry);
+    let exitPx = entry;
     let realized = 0;
 
     if (isStock) {
       if (outcome === 'TP') { exitPx = Number(sig.tp); realized = 5000; }
-      else if (outcome === 'TSL2') { exitPx = Number(sig.entry) + (dirSign * Math.abs(sig.tp - sig.entry) * 0.25); realized = 1000; }
-      else if (outcome === 'TSL1') { exitPx = Number(sig.entry) + (dirSign * Math.abs(sig.tp - sig.entry) * 0.08); realized = 300; }
+      else if (outcome === 'TSL2') { exitPx = entry + (1000 / lot); realized = 1000; }
+      else if (outcome === 'TSL1') { exitPx = entry + (300 / lot); realized = 300; }
       else if (outcome === 'SL') { exitPx = Number(sig.sl); realized = -2000; }
     } else {
-      const lot = Number(sig.lotSize) || 65;
       if (outcome === 'TP') exitPx = Number(sig.tp);
       else if (outcome === 'SL') exitPx = Number(sig.sl);
-      else if (outcome === 'BE') exitPx = Number(sig.entry) + (dirSign * 6);
-      realized = Math.round(dirSign * (exitPx - Number(sig.entry)) * 0.50 * lot);
+      else if (outcome === 'BE') exitPx = entry + sched.bePts;
+      realized = Math.round((exitPx - entry) * lot);
     }
 
     sig.exitPrice = Number(exitPx.toFixed(2));
     sig.pnl = realized;
-    sig.status = outcome === 'BE' || outcome === 'TSL1' || outcome === 'TSL2'
-      ? outcome
-      : (realized >= 0 ? 'WIN_TP1' : 'LOSS_SL');
+    sig.status = ['BE', 'TSL1', 'TSL2'].includes(outcome) ? outcome : (realized >= 0 ? 'WIN_TP1' : 'LOSS_SL');
     sig.exitTime = new Date().toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', hour12: true });
 
     window.saveState(st);
@@ -538,14 +527,18 @@
     const sched = getScheduledIndexToday();
     const spot = getLiveSpot('NIFTY');
 
-    document.getElementById('idxActiveName').textContent = `NIFTY (${sched.isMon ? 'SKIP MON' : sched.strikeType}) + U13`;
+    document.getElementById('idxActiveName').textContent = `NIFTY (${sched.strikeType}) + U13`;
     const spotEl = document.getElementById('idxActiveSpot');
     spotEl.textContent = `NIFTY ₹${spot.ltp.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} (${spot.chp >= 0 ? '+' : ''}${spot.chp.toFixed(2)}%)`;
     spotEl.className = 'card-foot ' + (spot.chp >= 0 ? 'pos' : 'neg');
+    document.getElementById('idxWindowHint').textContent = sched.windowTxt;
 
     const st = window.getState();
     const todayStr = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date());
-    const daySignals = (st.indexSignals || []).filter(s => s.date === todayStr).slice(0, 2);
+    // Exclude any legacy SENSEX signals
+    const daySignals = (st.indexSignals || [])
+      .filter(s => s.date === todayStr && s.symbol !== 'SENSEX')
+      .slice(0, 2);
 
     document.getElementById('idxDayCount').textContent = `${daySignals.length} / 2`;
 
@@ -559,28 +552,24 @@
       return;
     }
 
-    container.innerHTML = daySignals.map((sig, i) => {
+    container.innerHTML = daySignals.map(sig => {
       const isStock = UNIVERSE_13.includes(sig.symbol);
-      const liveSpot = getLiveSpot(sig.symbol);
       const isCe = sig.side === 'CE';
       const isOpen = sig.status === 'OPEN';
-      const dirSign = isCe ? 1 : -1;
+      const lot = Number(sig.lotSize) || (isStock ? (U13_LOT_MAP[sig.symbol] || 500) : 65);
       const entry = Number(sig.entry);
       const sl = Number(sig.sl);
       const tp = Number(sig.tp);
-      const cmp = isOpen ? liveSpot.ltp : Number(sig.exitPrice || liveSpot.ltp);
-
-      const movePts = dirSign * (cmp - entry);
-      const pnlINR = isOpen
-        ? (isStock ? Math.round((movePts / Math.max(0.01, Math.abs(entry - sl))) * 2000) : Math.round(movePts * 0.50 * 65))
-        : Number(sig.pnl || 0);
+      const cmp = isOpen ? entry : Number(sig.exitPrice || entry);
+      const optPts = cmp - entry;
+      const pnlINR = isOpen ? Math.round(optPts * lot) : Number(sig.pnl || 0);
       totalPnl += pnlINR;
 
       const vals = [sl, entry, tp, cmp];
       const lo = Math.min(...vals);
       const hi = Math.max(...vals);
-      const span = Math.max(1, hi - lo);
-      const pos = x => Math.max(0, Math.min(100, (isCe ? (x - lo) : (hi - x)) / span * 100));
+      const span = Math.max(0.5, hi - lo);
+      const pos = x => Math.max(0, Math.min(100, ((x - lo) / span) * 100));
       const pnlPos = pnlINR >= 0;
 
       const exitBtns = isStock ? `
@@ -589,42 +578,43 @@
         <button type="button" class="btn btn-sm" onclick="exitIndexSignal('${sig.id}', 'TSL1')">TSL1 (+₹300)</button>
         <button type="button" class="btn btn-sm btn-bear" onclick="exitIndexSignal('${sig.id}', 'SL')">SL (-₹2k)</button>
       ` : `
-        <button type="button" class="btn btn-sm btn-bull" onclick="exitIndexSignal('${sig.id}', 'TP')">Exit at TP</button>
-        <button type="button" class="btn btn-sm" onclick="exitIndexSignal('${sig.id}', 'BE')">Exit BE (+6)</button>
-        <button type="button" class="btn btn-sm btn-bear" onclick="exitIndexSignal('${sig.id}', 'SL')">Exit at SL</button>
+        <button type="button" class="btn btn-sm btn-bull" onclick="exitIndexSignal('${sig.id}', 'TP')">TP (+${sched.tpPts} pts)</button>
+        <button type="button" class="btn btn-sm" onclick="exitIndexSignal('${sig.id}', 'BE')">BE (+${sched.bePts} pts)</button>
+        <button type="button" class="btn btn-sm btn-bear" onclick="exitIndexSignal('${sig.id}', 'SL')">SL (-${sched.slPts} pts)</button>
       `;
 
       return `
         <div class="live-trade-card ${isCe ? 'ce-dir' : 'pe-dir'}">
           <div class="live-trade-head">
             <div style="display:flex; align-items:center; flex-wrap:wrap; gap:8px;">
-              <span class="tag tag-accent">${isStock ? 'U13 • FINAL STRANGER' : 'NIFTY • ORB TRAP'}</span>
+              <span class="tag tag-accent">${isStock ? 'U13 • FINAL STRANGER' : 'NIFTY • 5D ORB TRAP'}</span>
               <b style="font-size:17px;">${sig.option}</b>
-              <span class="tag ${isCe ? 'tag-bull' : 'tag-bear'}">${sig.side}${isStock ? ' • Monthly' : ' • Lot 65'}</span>
+              <span class="tag ${isCe ? 'tag-bull' : 'tag-bear'}">${sig.side} • Lot ${lot}</span>
+              ${!isStock ? `<span class="tag tag-warn">1:3 RR • ₹125 Friction</span>` : ''}
             </div>
             <div class="${pnlPos ? 'pos' : 'neg'}" style="font-size:18px; font-weight:900; font-variant-numeric:tabular-nums;">
-              ${window.formatINR(pnlINR, true)} (${movePts >= 0 ? '+' : ''}${movePts.toFixed(1)} pts)
+              ${window.formatINR(pnlINR, true)} (${optPts >= 0 ? '+' : ''}${optPts.toFixed(2)} pts)
             </div>
           </div>
 
           <div class="live-metrics-grid">
             <div class="m-box"><small>Entry Time</small><b>${sig.entryTime || (isStock ? '09:30 AM' : '11:15 AM')}</b></div>
             <div class="m-box"><small>Exit Time</small><b>${isOpen ? 'Active' : (sig.exitTime || '—')}</b></div>
-            <div class="m-box"><small>Live ${sig.symbol}</small><b style="color:var(--accent);">₹${cmp.toFixed(2)}</b></div>
-            <div class="m-box"><small>Entry</small><b>₹${entry.toFixed(2)}</b></div>
-            <div class="m-box"><small>SL</small><b class="neg">₹${sl.toFixed(2)}</b></div>
-            <div class="m-box"><small>Target</small><b class="pos">₹${tp.toFixed(2)}</b></div>
+            <div class="m-box"><small>Opt CMP</small><b style="color:#00e5ff;">₹${cmp.toFixed(2)}</b></div>
+            <div class="m-box"><small>Opt Entry</small><b>₹${entry.toFixed(2)}</b></div>
+            <div class="m-box"><small>Opt SL</small><b class="neg">₹${sl.toFixed(2)}</b></div>
+            <div class="m-box"><small>Opt Target</small><b class="pos">₹${tp.toFixed(2)}</b></div>
           </div>
 
           <div class="range-box">
             <div class="range-labels">
-              <span><b>Range:</b> ₹${lo.toFixed(2)} – ₹${hi.toFixed(2)}</span>
-              <span>CMP: <b>₹${cmp.toFixed(2)}</b></span>
+              <span><b>Opt Range:</b> ₹${lo.toFixed(2)} – ₹${hi.toFixed(2)}</span>
+              <span>Opt CMP: <b>₹${cmp.toFixed(2)}</b></span>
             </div>
             <div class="range-bar">
-              <div class="lvl-tick sl-t" style="left:${pos(sl).toFixed(1)}%;"><span class="lvl-lbl">SL ₹${sl.toFixed(0)}</span></div>
-              <div class="lvl-tick en-t" style="left:${pos(entry).toFixed(1)}%;"><span class="lvl-lbl">Entry ₹${entry.toFixed(0)}</span></div>
-              <div class="lvl-tick tp-t" style="left:${pos(tp).toFixed(1)}%;"><span class="lvl-lbl">TP ₹${tp.toFixed(0)}</span></div>
+              <div class="lvl-tick sl-t" style="left:${pos(sl).toFixed(1)}%;"><span class="lvl-lbl">SL ₹${sl.toFixed(1)}</span></div>
+              <div class="lvl-tick en-t" style="left:${pos(entry).toFixed(1)}%;"><span class="lvl-lbl">Entry ₹${entry.toFixed(1)}</span></div>
+              <div class="lvl-tick tp-t" style="left:${pos(tp).toFixed(1)}%;"><span class="lvl-lbl">TP ₹${tp.toFixed(1)}</span></div>
               <div class="range-marker" style="left:${pos(cmp).toFixed(1)}%;"></div>
             </div>
           </div>
@@ -652,8 +642,7 @@
       const layout = doc.getElementById('commonLayout');
       const pageContent = document.getElementById('pageContent');
       if (layout && pageContent) {
-        const mainArea = layout.querySelector('#mainWorkspace');
-        mainArea.appendChild(pageContent);
+        layout.querySelector('#mainWorkspace').appendChild(pageContent);
         document.body.prepend(layout);
       }
 
