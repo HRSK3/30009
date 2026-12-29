@@ -417,9 +417,7 @@
     transition: all 0.18s ease;
   }
 
-  .theme-icon-btn:hover {
-    border-color: var(--accent);
-  }
+  .theme-icon-btn:hover { border-color: var(--accent); }
 
   .theme-active-dot {
     width: 6px;
@@ -606,19 +604,13 @@
     padding: 20px 22px 56px;
   }
 
-  .mobile-bottom-nav {
-    display: none;
-  }
+  .mobile-bottom-nav { display: none; }
 
   @media (max-width: 880px) {
     .sidebar { display: none !important; }
     .micro-bar-tagline { display: none; }
     .top-micro-bar { padding: calc(6px + env(safe-area-inset-top, 0px)) 12px 6px; }
-
-    .main-area {
-      padding: 12px 12px calc(92px + env(safe-area-inset-bottom, 0px));
-    }
-
+    .main-area { padding: 12px 12px calc(92px + env(safe-area-inset-bottom, 0px)); }
     .mobile-bottom-nav {
       position: fixed;
       bottom: 0;
@@ -635,7 +627,6 @@
       z-index: 999;
       transform: translateZ(0);
     }
-
     .mob-nav-item {
       display: flex;
       flex-direction: column;
@@ -651,21 +642,14 @@
       border: 1px solid transparent;
       transition: transform 0.14s ease, background 0.18s ease, color 0.18s ease;
     }
-
-    .mob-nav-item:active {
-      transform: scale(0.95);
-    }
-
+    .mob-nav-item:active { transform: scale(0.95); }
     .mob-nav-item.active {
       background: var(--accent-soft);
       color: var(--text-primary);
       border-color: var(--border-glow);
       box-shadow: 0 0 16px rgba(168, 85, 247, 0.24);
     }
-
-    .mob-nav-item.active svg {
-      stroke: var(--accent);
-    }
+    .mob-nav-item.active svg { stroke: var(--accent); }
   }
 
   .section-shell {
@@ -733,9 +717,7 @@
     transition: border-color 0.22s ease, transform 0.22s ease;
   }
 
-  .card:hover {
-    border-color: var(--border-glow);
-  }
+  .card:hover { border-color: var(--border-glow); }
 
   @media (max-width: 768px) {
     .card { padding: 13px 14px; border-radius: 16px; }
@@ -884,9 +866,7 @@
     -moz-osx-font-smoothing: grayscale !important;
   }
 
-  .bg-layer {
-    background: transparent !important;
-  }
+  .bg-layer { background: transparent !important; }
 
   .sidebar {
     background: #040711 !important;
@@ -929,25 +909,12 @@
   .pill-pro,
   .pill-fyers-on,
   .tag-bull,
-  .btn-primary {
-    animation: none !important;
-  }
+  .btn-primary { animation: none !important; }
 
-  .card-label {
-    color: #cbd5e1 !important;
-  }
-  .card-value {
-    color: #ffffff !important;
-    text-shadow: none !important;
-  }
-  .pos {
-    color: #00ff9d !important;
-    text-shadow: none !important;
-  }
-  .neg {
-    color: #ff477e !important;
-    text-shadow: none !important;
-  }
+  .card-label { color: #cbd5e1 !important; }
+  .card-value { color: #ffffff !important; text-shadow: none !important; }
+  .pos { color: #00ff9d !important; text-shadow: none !important; }
+  .neg { color: #ff477e !important; text-shadow: none !important; }
   .section-shell-title span,
   .ob-title-glow {
     background: linear-gradient(90deg, #00e5ff, #c084fc, #00ff9d) !important;
@@ -956,7 +923,7 @@
     text-shadow: none !important;
   }
 
-  /* ===== COLOR-SPREAD HUD CARDS (MATCHES ORDER BLOCKS ON EVERY PAGE) ===== */
+  /* ===== COLOR-SPREAD HUD CARDS ===== */
   .grid-4 .card:nth-child(1),
   .grid-3 .card:nth-child(1),
   .grid-2 .card:nth-child(1) {
@@ -979,15 +946,9 @@
     box-shadow: inset 0 0 0 1px rgba(168, 85, 247, 0.14) !important;
   }
 
-  .section-shell .card:nth-of-type(3n+1) {
-    border-color: rgba(0, 200, 255, 0.65) !important;
-  }
-  .section-shell .card:nth-of-type(3n+2) {
-    border-color: rgba(16, 185, 129, 0.65) !important;
-  }
-  .section-shell .card:nth-of-type(3n+3) {
-    border-color: rgba(168, 85, 247, 0.65) !important;
-  }
+  .section-shell .card:nth-of-type(3n+1) { border-color: rgba(0, 200, 255, 0.65) !important; }
+  .section-shell .card:nth-of-type(3n+2) { border-color: rgba(16, 185, 129, 0.65) !important; }
+  .section-shell .card:nth-of-type(3n+3) { border-color: rgba(168, 85, 247, 0.65) !important; }
 
   .section-shell {
     background-color: #050916 !important;
@@ -996,10 +957,8 @@
     border-color: #163a52 !important;
   }
 
-  /* ===== PREMIUM MOTION & DRAWING ANIMATIONS (ALL PAGES) ===== */
-  @keyframes hudDrawLine {
-    to { stroke-dashoffset: 0; }
-  }
+  /* ===== PREMIUM MOTION & DRAWING ANIMATIONS ===== */
+  @keyframes hudDrawLine { to { stroke-dashoffset: 0; } }
   @keyframes hudGrowBar {
     from { transform: scaleX(0); }
     to { transform: scaleX(1); }
@@ -1115,10 +1074,10 @@
         <div class="sidebar-rules-card">
           <div style="font-weight:800; color:var(--accent); margin-bottom:6px; letter-spacing:0.4px;">TERMINAL RULES</div>
           <div style="display:grid; gap:4px; line-height:1.4;">
-            <div>1. Stocks: ORB Stranger (Max 3)</div>
-            <div>2. Indices: ICT Stranger (Max 2)</div>
-            <div>3. Mon/Thu/Fri NIFTY • Tue/Wed SENSEX</div>
-            <div>4. 1-OTM Option • 1 Lot Per Trade</div>
+            <div>1. Stocks: U13 Final Stranger</div>
+            <div>2. Indices: NIFTY 5D ORB Trap</div>
+            <div>3. Mon–Fri: NIFTY Only (Lot 65)</div>
+            <div>4. 1-OTM / ATM • 1 Lot Per Trade</div>
             <div>5. Auto Square-Off at 3:15 PM</div>
           </div>
         </div>
@@ -1252,31 +1211,28 @@
     'RELIANCE': 'NSE_EQ|INE002A01018',
     'BHARTIARTL': 'NSE_EQ|INE397D01024',
     'INFY': 'NSE_EQ|INE009A01021',
-    'TCS': 'NSE_EQ|INE467B01029',
     'M&M': 'NSE_EQ|INE101A01026',
     'BAJFINANCE': 'NSE_EQ|INE296A01024',
-    'TATAMOTORS': 'NSE_EQ|INE155A01022',
-    'BEL': 'NSE_EQ|INE263A01024',
     'HAL': 'NSE_EQ|INE066F01012',
     'LT': 'NSE_EQ|INE018A01030',
-    'TRENT': 'NSE_EQ|INE849A01020',
-    'MARUTI': 'NSE_EQ|INE585B01010',
-    'BAJAJ-AUTO': 'NSE_EQ|INE917I01010'
+    'TRENT': 'NSE_EQ|INE849A01020'
   };
 
+  /* Exact locked 13-Stock Universe (U13 — TCS excluded) */
   window.ORB_UNIVERSE = [
-    { sym: 'HDFCBANK',   lot: 1100, rr: 1.5 },
-    { sym: 'ICICIBANK',  lot: 700,  rr: 2.0 },
-    { sym: 'SBIN',       lot: 750,  rr: 2.0 },
-    { sym: 'AXISBANK',   lot: 625,  rr: 2.0 },
-    { sym: 'KOTAKBANK',  lot: 400,  rr: 2.0 },
-    { sym: 'RELIANCE',   lot: 500,  rr: 2.0 },
-    { sym: 'INFY',       lot: 400,  rr: 2.0 },
-    { sym: 'TCS',        lot: 175,  rr: 2.5 },
-    { sym: 'M&M',        lot: 175,  rr: 2.5 },
-    { sym: 'TATAMOTORS', lot: 550,  rr: 2.0 },
-    { sym: 'BEL',        lot: 1425, rr: 1.5 },
-    { sym: 'HAL',        lot: 150,  rr: 2.5 }
+    { sym: 'SUNPHARMA',  lot: 350, rr: 2.0 },
+    { sym: 'HDFCBANK',   lot: 550, rr: 1.5 },
+    { sym: 'ICICIBANK',  lot: 700, rr: 2.0 },
+    { sym: 'AXISBANK',   lot: 625, rr: 2.0 },
+    { sym: 'SBIN',       lot: 750, rr: 2.0 },
+    { sym: 'RELIANCE',   lot: 500, rr: 2.0 },
+    { sym: 'BHARTIARTL', lot: 475, rr: 2.0 },
+    { sym: 'INFY',       lot: 400, rr: 2.0 },
+    { sym: 'M&M',        lot: 175, rr: 2.5 },
+    { sym: 'BAJFINANCE', lot: 125, rr: 2.0 },
+    { sym: 'HAL',        lot: 150, rr: 2.5 },
+    { sym: 'LT',         lot: 150, rr: 2.0 },
+    { sym: 'TRENT',      lot: 100, rr: 2.5 }
   ];
 
   window.toBareSymbol = function(rawSym) {
@@ -1310,10 +1266,7 @@
       const url = `https://api.upstox.com/v2/instruments/search?query=${encodeURIComponent(bare)}&exchanges=NSE&segments=EQ&records=5`;
       const res = await fetch(url, {
         method: 'GET',
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Accept': 'application/json'
-        }
+        headers: { 'Authorization': `Bearer ${token}`, 'Accept': 'application/json' }
       });
       if (res.ok) {
         const j = await res.json();
@@ -1334,7 +1287,6 @@
     const cleanSym = String(sym || '').toUpperCase();
     let step = 10;
     if (cleanSym === 'NIFTY') step = 50;
-    else if (cleanSym === 'SENSEX') step = 100;
     else if (price >= 10000) step = 100;
     else if (price >= 2500) step = 50;
     else if (price >= 1000) step = 20;
@@ -1510,11 +1462,7 @@
         activeUids.push(uid);
       }
 
-      members[uid] = {
-        name: displayName || 'Member',
-        lastActive: Date.now()
-      };
-
+      members[uid] = { name: displayName || 'Member', lastActive: Date.now() };
       tx.set(regRef, { activeUids, members, adminUid }, { merge: true });
       window.CIRCLE_REGISTRY = { activeUids, members, adminUid };
     });
@@ -1771,10 +1719,7 @@
       const url = `https://api.upstox.com/v2/market-quote/quotes?instrument_key=${encodeURIComponent(uniqueIkeys.join(','))}`;
       const res = await fetch(url, {
         method: 'GET',
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Accept': 'application/json'
-        },
+        headers: { 'Authorization': `Bearer ${token}`, 'Accept': 'application/json' },
         cache: 'no-store'
       });
       if (res.ok) {
@@ -1828,14 +1773,27 @@
     };
   };
 
+  /* Locked strictly to NIFTY 50 (no SENSEX on Tue/Wed) with 5 Day Universe rules */
   window.getScheduledIndexInfo = function() {
     const wd = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Kolkata', weekday: 'short' }).format(new Date());
-    const isSensex = wd === 'Tue' || wd === 'Wed';
+    if (wd === 'Mon') {
+      return {
+        weekday: wd, sym: 'NIFTY', lot: 65, step: 50,
+        strikeType: '1-OTM', slPts: 20, tpPts: 60, trailTrig: 30, bePts: 6,
+        windowTxt: '09:45–11:30 IST • ≥3/4 Filters'
+      };
+    }
+    if (wd === 'Tue') {
+      return {
+        weekday: wd, sym: 'NIFTY', lot: 65, step: 50,
+        strikeType: 'ATM', slPts: 30, tpPts: 90, trailTrig: 45, bePts: 10,
+        windowTxt: '11:15–12:30 IST (0DTE • Skip PM)'
+      };
+    }
     return {
-      weekday: wd,
-      sym: isSensex ? 'SENSEX' : 'NIFTY',
-      lot: isSensex ? 20 : 65,
-      step: isSensex ? 100 : 50
+      weekday: wd, sym: 'NIFTY', lot: 65, step: 50,
+      strikeType: '1-OTM', slPts: 20, tpPts: 60, trailTrig: 30, bePts: 6,
+      windowTxt: '11:15–12:30 & 13:15–15:05 IST'
     };
   };
 
@@ -1847,7 +1805,7 @@
 
     const st = window.getState();
     const todayStockSigs = (st.signals || []).filter(s => s.date === clk.dateStr);
-    const todayIdxSigs = (st.indexSignals || []).filter(s => s.date === clk.dateStr);
+    const todayIdxSigs = (st.indexSignals || []).filter(s => s.date === clk.dateStr && s.symbol === 'NIFTY');
     if (todayStockSigs.length > 0 && todayIdxSigs.length > 0) {
       window.CATCHUP_DONE_DATE = clk.dateStr;
       return;
@@ -1858,10 +1816,7 @@
         const url = `https://api.upstox.com/v2/historical-candle/intraday/${encodeURIComponent(ikey)}/1minute`;
         const res = await fetch(url, {
           method: 'GET',
-          headers: {
-            'Authorization': `Bearer ${token}`,
-            'Accept': 'application/json'
-          }
+          headers: { 'Authorization': `Bearer ${token}`, 'Accept': 'application/json' }
         });
         if (!res.ok) return [];
         const j = await res.json();
@@ -1962,14 +1917,9 @@
               side,
               lotSize: item.lot,
               rrLabel: `1 : ${item.rr}`,
-              entry,
-              sl,
-              tp,
-              exitPrice,
+              entry, sl, tp, exitPrice,
               entryTime: formatEpochIst(ts),
-              exitTime,
-              status,
-              pnl,
+              exitTime, status, pnl,
               autoTriggered: true
             });
 
@@ -1984,7 +1934,7 @@
 
     if (todayIdxSigs.length === 0) {
       const sched = window.getScheduledIndexInfo();
-      const idxKey = window.toUpstoxInstrumentKey(sched.sym);
+      const idxKey = window.toUpstoxInstrumentKey('NIFTY');
       const idxCandles = idxKey ? await fetchUpstox5mCandles(idxKey) : [];
       if (idxCandles.length >= 4) {
         let addedIdx = 0;
@@ -1992,7 +1942,7 @@
         let runLow = Number(idxCandles[0][3]);
 
         for (let i = 1; i < idxCandles.length; i++) {
-          if (addedIdx >= 2) break;
+          if (addedIdx >= 1) break;
           const [ts, o, h, l, c] = idxCandles[i];
           const cTime = new Date(ts * 1000);
           const istParts = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Kolkata', hour: 'numeric', minute: 'numeric', hourCycle: 'h23' }).formatToParts(cTime);
@@ -2011,10 +1961,12 @@
           if (sweepCe || sweepPe) {
             const side = sweepCe ? 'CE' : 'PE';
             const entry = Math.round(Number(c) * 20) / 20;
-            const riskPts = sched.sym === 'SENSEX' ? 140 : 45;
-            const sl = sweepCe ? entry - riskPts : entry + riskPts;
-            const tp = sweepCe ? entry + (riskPts * 2) : entry - (riskPts * 2);
-            const strike = window.calcOneOtmStrike(entry, side, sched.sym);
+            const atm = Math.round(entry / 50) * 50;
+            const strike = sched.strikeType === 'ATM'
+              ? `${atm} ${side}`
+              : `${side === 'PE' ? atm - 50 : atm + 50} ${side}`;
+            const sl = sweepCe ? entry - sched.slPts : entry + sched.slPts;
+            const tp = sweepCe ? entry + sched.tpPts : entry - sched.tpPts;
 
             let status = 'OPEN';
             let exitPrice = null;
@@ -2029,7 +1981,7 @@
                 exitPrice = hitSl ? sl : tp;
                 exitTime = formatEpochIst(fTs);
                 status = hitSl ? 'LOSS_SL' : 'WIN_TP1';
-                pnl = Math.round((sweepCe ? 1 : -1) * (exitPrice - entry) * 0.50 * sched.lot);
+                pnl = Math.round((sweepCe ? 1 : -1) * (exitPrice - entry) * 0.50 * 65);
                 break;
               }
             }
@@ -2037,18 +1989,13 @@
             st.indexSignals.unshift({
               id: 'IDX-' + ts + '-' + addedIdx,
               date: clk.dateStr,
-              symbol: sched.sym,
-              option: `${sched.sym} ${strike}`,
+              symbol: 'NIFTY',
+              option: `NIFTY ${strike}`,
               side,
-              lotSize: sched.lot,
-              entry,
-              sl,
-              tp,
-              exitPrice,
+              lotSize: 65,
+              entry, sl, tp, exitPrice,
               entryTime: formatEpochIst(ts),
-              exitTime,
-              status,
-              pnl,
+              exitTime, status, pnl,
               autoTriggered: true
             });
 
@@ -2181,9 +2128,7 @@
             side,
             lotSize: item.lot,
             rrLabel: `1 : ${item.rr}`,
-            entry,
-            sl,
-            tp,
+            entry, sl, tp,
             exitPrice: null,
             entryTime: clk.timeStr,
             exitTime: '—',
@@ -2225,7 +2170,7 @@
       const entry = Number(sig.entry);
       const sl = Number(sig.sl);
       const tp = Number(sig.tp);
-      const lot = Number(sig.lotSize) || sched.lot;
+      const lot = Number(sig.lotSize) || 65;
       const dirSign = isCe ? 1 : -1;
 
       const hitTp = isCe ? ltp >= tp : ltp <= tp;
@@ -2241,11 +2186,11 @@
       }
     }
 
-    const todayIdx = st.indexSignals.filter(s => s.date === clk.dateStr);
+    const todayIdx = st.indexSignals.filter(s => s.date === clk.dateStr && s.symbol === 'NIFTY');
     const hasOpenIdx = todayIdx.some(s => s.status === 'OPEN');
 
-    if (clk.canTriggerNew && todayIdx.length < 2 && !hasOpenIdx) {
-      const q = window.getLiveQuote(sched.sym);
+    if (clk.canTriggerNew && todayIdx.length < 1 && !hasOpenIdx) {
+      const q = window.getLiveQuote('NIFTY');
       if (q && Number(q.ltp) > 0) {
         const ltp = Number(q.ltp);
         const chp = Number(q.chp || 0);
@@ -2253,29 +2198,29 @@
         const lo = Math.min(Number(q.low || ltp), ltp);
         const span = hi - lo;
 
-        if (span >= (sched.sym === 'SENSEX' ? 180 : 60)) {
+        if (span >= 60) {
           const eqMid = (hi + lo) / 2;
           const isDiscountCe = ltp <= eqMid && (ltp - lo) >= span * 0.22 && chp >= 0.15;
           const isPremiumPe = ltp >= eqMid && (hi - ltp) >= span * 0.22 && chp <= -0.15;
 
           if (isDiscountCe || isPremiumPe) {
             const side = isDiscountCe ? 'CE' : 'PE';
-            const strike = window.calcOneOtmStrike(ltp, side, sched.sym);
             const entry = Math.round(ltp * 20) / 20;
-            const riskPts = sched.sym === 'SENSEX' ? 140 : 45;
-            const sl = side === 'CE' ? entry - riskPts : entry + riskPts;
-            const tp = side === 'CE' ? entry + (riskPts * 2) : entry - (riskPts * 2);
+            const atm = Math.round(entry / 50) * 50;
+            const strike = sched.strikeType === 'ATM'
+              ? `${atm} ${side}`
+              : `${side === 'PE' ? atm - 50 : atm + 50} ${side}`;
+            const sl = side === 'CE' ? entry - sched.slPts : entry + sched.slPts;
+            const tp = side === 'CE' ? entry + sched.tpPts : entry - sched.tpPts;
 
             st.indexSignals.unshift({
               id: 'IDX-' + Date.now().toString().slice(-5),
               date: clk.dateStr,
-              symbol: sched.sym,
-              option: `${sched.sym} ${strike}`,
+              symbol: 'NIFTY',
+              option: `NIFTY ${strike}`,
               side,
-              lotSize: sched.lot,
-              entry,
-              sl,
-              tp,
+              lotSize: 65,
+              entry, sl, tp,
               exitPrice: null,
               entryTime: clk.timeStr,
               exitTime: '—',
