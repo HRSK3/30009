@@ -1155,6 +1155,7 @@
   window.LAST_FYERS_OK = false;
   window.CATCHUP_DONE_DATE = '';
   window.DYNAMIC_UPSTOX_KEYS = {};
+  window.OPTION_KEY_CACHE = {};
 
   let fbAuth = null;
   let fbDb = null;
@@ -1279,6 +1280,60 @@
       }
     } catch (e) {}
     return '';
+  };
+
+  /* ===== UPSTOX REAL OPTION STRIKE & PREMIUM RESOLVER ===== */
+  window.getNearestNiftyExpiry = function() {
+    const now = new Date();
+    const ist = new Date(now.toLocaleString('en-US', { timeZone: 'Asia/Kolkata' }));
+    const day = ist.getDay(); // 0=Sun, 2=Tue
+    let diff = (2 - day + 7) % 7;
+    if (diff === 0 && (ist.getHours() > 15 || (ist.getHours() === 15 && ist.getMinutes() >= 30))) {
+      diff = 7;
+    }
+    ist.setDate(ist.getDate() + diff);
+    return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(ist);
+  };
+
+  window.resolveUpstoxOptionKey = async function(spotLtp, side, strikeMode, token) {
+    if (!token || !(spotLtp > 0)) return null;
+    const step = 50;
+    const atm = Math.round(Number(spotLtp) / step) * step;
+    const strike = strikeMode === 'ATM'
+      ? atm
+      : (side === 'PE' ? atm - step : atm + step);
+    const expiry = window.getNearestNiftyExpiry();
+    const cacheKey = `NIFTY_${expiry}_${strike}_${side}`;
+    if (window.OPTION_KEY_CACHE[cacheKey]) return window.OPTION_KEY_CACHE[cacheKey];
+
+    try {
+      const url = `https://api.upstox.com/v2/option/chain?instrument_key=${encodeURIComponent('NSE_INDEX|Nifty 50')}&expiry_date=${expiry}`;
+      const res = await fetch(url, {
+        method: 'GET',
+        headers: { 'Authorization': `Bearer ${token}`, 'Accept': 'application/json' }
+      });
+      if (!res.ok) return null;
+      const json = await res.json();
+      const rows = Array.isArray(json.data) ? json.data : [];
+      const row = rows.find(r => Number(r.strike_price) === strike);
+      if (!row) return null;
+      const opt = side === 'PE' ? row.put_options : row.call_options;
+      if (!opt || !opt.instrument_key) return null;
+
+      const info = {
+        strike,
+        side,
+        expiry,
+        label: `NIFTY ${strike} ${side}`,
+        instrumentKey: opt.instrument_key,
+        ltp: Number(opt.market_data?.ltp || 0),
+        delta: Math.abs(Number(opt.option_greeks?.delta || 0))
+      };
+      window.OPTION_KEY_CACHE[cacheKey] = info;
+      return info;
+    } catch (e) {
+      return null;
+    }
   };
 
   window.calcOneOtmStrike = function(ltp, side = 'CE', sym = '') {
@@ -1960,29 +2015,42 @@
 
           if (sweepCe || sweepPe) {
             const side = sweepCe ? 'CE' : 'PE';
-            const entry = Math.round(Number(c) * 20) / 20;
-            const atm = Math.round(entry / 50) * 50;
-            const strike = sched.strikeType === 'ATM'
-              ? `${atm} ${side}`
-              : `${side === 'PE' ? atm - 50 : atm + 50} ${side}`;
-            const sl = sweepCe ? entry - sched.slPts : entry + sched.slPts;
-            const tp = sweepCe ? entry + sched.tpPts : entry - sched.tpPts;
+            const optInfo = await window.resolveUpstoxOptionKey(Number(c), side, sched.strikeType, token);
+            if (!optInfo || !(optInfo.ltp > 0)) continue;
+
+            // Fetch real 5m candles for the OPTION strike itself
+            const optCandles = await fetchUpstox5mCandles(optInfo.instrumentKey);
+            const matchCandle = optCandles.find(oc => oc[0] === ts);
+            const optEntry = Number((matchCandle ? matchCandle[4] : optInfo.ltp).toFixed(2));
+
+            // Option buying: SL is BELOW entry, TP is ABOVE entry
+            const optSl = Number(Math.max(0.05, optEntry - sched.slPts).toFixed(2));
+            const optTp = Number((optEntry + sched.tpPts).toFixed(2));
+            const optBe = Number((optEntry + sched.bePts).toFixed(2));
 
             let status = 'OPEN';
             let exitPrice = null;
             let exitTime = '—';
             let pnl = 0;
 
-            for (let j = i + 1; j < idxCandles.length; j++) {
-              const [fTs, , fH, fL] = idxCandles[j];
-              const hitTp = sweepCe ? Number(fH) >= tp : Number(fL) <= tp;
-              const hitSl = sweepCe ? Number(fL) <= sl : Number(fH) >= sl;
-              if (hitSl || hitTp) {
-                exitPrice = hitSl ? sl : tp;
-                exitTime = formatEpochIst(fTs);
-                status = hitSl ? 'LOSS_SL' : 'WIN_TP1';
-                pnl = Math.round((sweepCe ? 1 : -1) * (exitPrice - entry) * 0.50 * 65);
-                break;
+            if (optCandles.length) {
+              const startIdx = optCandles.findIndex(oc => oc[0] === ts);
+              for (let j = (startIdx >= 0 ? startIdx + 1 : 0); j < optCandles.length; j++) {
+                const [fTs, , fH, fL] = optCandles[j];
+                if (Number(fL) <= optSl) {
+                  exitPrice = optSl;
+                  exitTime = formatEpochIst(fTs);
+                  status = 'LOSS_SL';
+                  pnl = Math.round((exitPrice - optEntry) * 65);
+                  break;
+                }
+                if (Number(fH) >= optTp) {
+                  exitPrice = optTp;
+                  exitTime = formatEpochIst(fTs);
+                  status = 'WIN_TP1';
+                  pnl = Math.round((exitPrice - optEntry) * 65);
+                  break;
+                }
               }
             }
 
@@ -1990,12 +2058,20 @@
               id: 'IDX-' + ts + '-' + addedIdx,
               date: clk.dateStr,
               symbol: 'NIFTY',
-              option: `NIFTY ${strike}`,
+              option: optInfo.label,
+              instrumentKey: optInfo.instrumentKey,
               side,
               lotSize: 65,
-              entry, sl, tp, exitPrice,
+              priceMode: 'OPTION',
+              entry: optEntry,
+              sl: optSl,
+              tp: optTp,
+              be: optBe,
+              exitPrice,
               entryTime: formatEpochIst(ts),
-              exitTime, status, pnl,
+              exitTime,
+              status,
+              pnl,
               autoTriggered: true
             });
 
@@ -2155,6 +2231,7 @@
 
   window.runAutoIndexIctScanner = async function() {
     if (!window.hasAutonomousFeedCredentials()) return;
+    const token = window.getActiveUpstoxToken();
     const clk = window.getIstClockInfo();
     const sched = window.getScheduledIndexInfo();
     const st = window.getState();
@@ -2163,26 +2240,37 @@
 
     for (const sig of st.indexSignals) {
       if (sig.date !== clk.dateStr || sig.status !== 'OPEN') continue;
-      const q = window.getLiveQuote(sig.symbol);
-      if (!q || !(Number(q.ltp) > 0)) continue;
-      const ltp = Number(q.ltp);
-      const isCe = sig.side === 'CE';
-      const entry = Number(sig.entry);
-      const sl = Number(sig.sl);
-      const tp = Number(sig.tp);
-      const lot = Number(sig.lotSize) || 65;
-      const dirSign = isCe ? 1 : -1;
+      if (sig.priceMode === 'OPTION' && sig.instrumentKey) {
+        try {
+          const url = `https://api.upstox.com/v2/market-quote/quotes?instrument_key=${encodeURIComponent(sig.instrumentKey)}`;
+          const res = await fetch(url, {
+            method: 'GET',
+            headers: { 'Authorization': `Bearer ${token}`, 'Accept': 'application/json' },
+            cache: 'no-store'
+          });
+          if (!res.ok) continue;
+          const j = await res.json();
+          const v = j && j.data ? Object.values(j.data)[0] : null;
+          const optLtp = Number(v?.last_price || 0);
+          if (!(optLtp > 0)) continue;
 
-      const hitTp = isCe ? ltp >= tp : ltp <= tp;
-      const hitSl = isCe ? ltp <= sl : ltp >= sl;
+          const optEntry = Number(sig.entry);
+          const optSl = Number(sig.sl);
+          const optTp = Number(sig.tp);
+          const lot = Number(sig.lotSize) || 65;
 
-      if (hitTp || hitSl || clk.isSquareOffTime) {
-        const exitPx = hitTp ? tp : (hitSl ? sl : ltp);
-        sig.exitPrice = Number(exitPx.toFixed(2));
-        sig.pnl = Math.round(dirSign * (exitPx - entry) * 0.50 * lot);
-        sig.status = hitTp ? 'WIN_TP1' : (hitSl ? 'LOSS_SL' : (sig.pnl >= 0 ? 'WIN_SQ' : 'LOSS_SQ'));
-        sig.exitTime = clk.timeStr;
-        changed = true;
+          const hitTp = optLtp >= optTp;
+          const hitSl = optLtp <= optSl;
+
+          if (hitTp || hitSl || clk.isSquareOffTime) {
+            const exitPx = hitTp ? optTp : (hitSl ? optSl : optLtp);
+            sig.exitPrice = Number(exitPx.toFixed(2));
+            sig.pnl = Math.round((exitPx - optEntry) * lot);
+            sig.status = hitTp ? 'WIN_TP1' : (hitSl ? 'LOSS_SL' : (sig.pnl >= 0 ? 'WIN_SQ' : 'LOSS_SQ'));
+            sig.exitTime = clk.timeStr;
+            changed = true;
+          }
+        } catch (e) {}
       }
     }
 
@@ -2205,30 +2293,35 @@
 
           if (isDiscountCe || isPremiumPe) {
             const side = isDiscountCe ? 'CE' : 'PE';
-            const entry = Math.round(ltp * 20) / 20;
-            const atm = Math.round(entry / 50) * 50;
-            const strike = sched.strikeType === 'ATM'
-              ? `${atm} ${side}`
-              : `${side === 'PE' ? atm - 50 : atm + 50} ${side}`;
-            const sl = side === 'CE' ? entry - sched.slPts : entry + sched.slPts;
-            const tp = side === 'CE' ? entry + sched.tpPts : entry - sched.tpPts;
+            const optInfo = await window.resolveUpstoxOptionKey(ltp, side, sched.strikeType, token);
+            if (optInfo && optInfo.ltp > 0) {
+              const optEntry = Number(optInfo.ltp.toFixed(2));
+              const optSl = Number(Math.max(0.05, optEntry - sched.slPts).toFixed(2));
+              const optTp = Number((optEntry + sched.tpPts).toFixed(2));
+              const optBe = Number((optEntry + sched.bePts).toFixed(2));
 
-            st.indexSignals.unshift({
-              id: 'IDX-' + Date.now().toString().slice(-5),
-              date: clk.dateStr,
-              symbol: 'NIFTY',
-              option: `NIFTY ${strike}`,
-              side,
-              lotSize: 65,
-              entry, sl, tp,
-              exitPrice: null,
-              entryTime: clk.timeStr,
-              exitTime: '—',
-              status: 'OPEN',
-              pnl: 0,
-              autoTriggered: true
-            });
-            changed = true;
+              st.indexSignals.unshift({
+                id: 'IDX-' + Date.now().toString().slice(-5),
+                date: clk.dateStr,
+                symbol: 'NIFTY',
+                option: optInfo.label,
+                instrumentKey: optInfo.instrumentKey,
+                side,
+                lotSize: 65,
+                priceMode: 'OPTION',
+                entry: optEntry,
+                sl: optSl,
+                tp: optTp,
+                be: optBe,
+                exitPrice: null,
+                entryTime: clk.timeStr,
+                exitTime: '—',
+                status: 'OPEN',
+                pnl: 0,
+                autoTriggered: true
+              });
+              changed = true;
+            }
           }
         }
       }
