@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Terminal Healthcheck — SNIPER A+ (30009)</title>
+  <script src="traderules.js"></script>
+  <style>
+    :root {
+      --bg: #02040a;
+      --surface: #060a17;
+      --elevated: #0a1024;
+      --border: #163a52;
+      --cyan: #00e5ff;
+      --green: #00ff9d;
+      --red: #ff477e;
+      --amber: #facc15;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background-color: var(--bg);
+      background-image: radial-gradient(rgba(0, 229, 255, 0.12) 1px, transparent 1px);
+      background-size: 22px 22px;
+      color: var(--text);
+      min-height: 100vh;
+      padding: 20px 14px 48px;
+      line-height: 1.45;
+    }
+    .wrap { max-width: 900px; margin: 0 auto; }
+    .header {
+      background: var(--surface);
+      border: 1px solid var(--cyan);
+      border-radius: 16px;
+      padding: 18px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .header h1 {
+      font-size: 19px;
+      font-weight: 900;
+      letter-spacing: -0.2px;
+      background: linear-gradient(90deg, #00e5ff, #c084fc, #00ff9d);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .header p { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--elevated);
+      color: var(--text);
+      text-decoration: none;
+      transition: border-color 0.18s ease;
+    }
+    .btn:hover { border-color: var(--cyan); }
+    .btn-primary {
+      background: linear-gradient(135deg, #00e5ff, #00ff9d);
+      color: #021417;
+      border-color: transparent;
+    }
+    .summary-bar {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 600px) { .summary-bar { grid-template-columns: 1fr; } }
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 16px;
+    }
+    .kpi small {
+      display: block;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+    .kpi b {
+      display: block;
+      font-size: 22px;
+      font-weight: 900;
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+    .kpi.pass b { color: var(--green); }
+    .kpi.fail b { color: var(--red); }
+    .kpi.warn b { color: var(--amber); }
+
+    .section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .section-title {
+      font-size: 13px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--cyan);
+      margin-bottom: 12px;
+    }
+    .check-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: 11px;
+      background: var(--elevated);
+      border: 1px solid var(--border);
+      margin-bottom: 8px;
+      font-size: 13px;
+    }
+    .check-row:last-child { margin-bottom: 0; }
+    .check-row.pass { border-color: rgba(0, 255, 157, 0.35); }
+    .check-row.fail { border-color: rgba(255, 71, 126, 0.55); background: rgba(255, 71, 126, 0.08); }
+    .check-row.warn { border-color: rgba(250, 204, 21, 0.45); }
+    .check-name { font-weight: 800; color: var(--text); }
+    .check-detail { font-size: 12px; color: var(--muted); margin-top: 2px; word-break: break-word; }
+    .badge {
+      flex-shrink: 0;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      white-space: nowrap;
+    }
+    .badge.pass { background: rgba(0, 255, 157, 0.16); color: var(--green); border: 1px solid rgba(0, 255, 157, 0.45); }
+    .badge.fail { background: rgba(255, 71, 126, 0.18); color: var(--red); border: 1px solid rgba(255, 71, 126, 0.55); }
+    .badge.warn { background: rgba(250, 204, 21, 0.18); color: var(--amber); border: 1px solid rgba(250, 204, 21, 0.45); }
+    .err-box {
+      display: none;
+      background: rgba(255, 71, 126, 0.10);
+      border: 1px solid var(--red);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
+      font-size: 12.5px;
+    }
+    .err-box.open { display: block; }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--green);
+      color: #021417;
+      font-weight: 900;
+      font-size: 12.5px;
+      padding: 9px 18px;
+      border-radius: 999px;
+      display: none;
+      z-index: 999;
+    }
+    .toast.show { display: block; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="header">
+    <div>
+      <h1>SNIPER A+ — Automated Healthcheck</h1>
+      <p>Dynamic rulebook, signal logic, page links, and Upstox token diagnostics (no F12 needed).</p>
+    </div>
+    <div class="btn-row">
+      <button type="button" class="btn btn-primary" onclick="runAllChecks()">Run Again</button>
+      <button type="button" class="btn" onclick="copyReport()">Copy Report</button>
+      <a href="dashboard.html" class="btn">Back to Terminal</a>
+    </div>
+  </div>
+
+  <div id="runtimeErrBox" class="err-box">
+    <div style="font-weight:900; color:#ff477e; margin-bottom:6px;">JavaScript Runtime Error Caught:</div>
+    <div id="runtimeErrList"></div>
+  </div>
+
+  <div class="summary-bar">
+    <div class="kpi pass"><small>Passed</small><b id="kpiPass">0</b></div>
+    <div class="kpi warn"><small>Warnings</small><b id="kpiWarn">0</b></div>
+    <div class="kpi fail"><small>Failed</small><b id="kpiFail">0</b></div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">1. Rulebook Schema (traderules.js)</div>
+    <div id="secSchema"></div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">2. Signal Logic Tests (Synthetic 5m Candles)</div>
+    <div id="secSignals"></div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">3. Page Link Integrity</div>
+    <div id="secPages"></div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">4. Browser Storage &amp; Upstox Token</div>
+    <div id="secLive"></div>
+  </div>
+
+</div>
+<div id="toast" class="toast">Diagnostic report copied!</div>
+
+<script>
+  const runtimeErrors = [];
+  let reportRows = [];
+
+  window.addEventListener('error', (e) => {
+    runtimeErrors.push(`${e.message} (${e.filename || 'inline'}:${e.lineno || 0})`);
+    renderRuntimeErrors();
+  });
+  window.addEventListener('unhandledrejection', (e) => {
+    runtimeErrors.push(`Promise rejected: ${e.reason}`);
+    renderRuntimeErrors();
+  });
+
+  function renderRuntimeErrors() {
+    const box = document.getElementById('runtimeErrBox');
+    const list = document.getElementById('runtimeErrList');
+    if (!runtimeErrors.length) {
+      box.classList.remove('open');
+      return;
+    }
+    box.classList.add('open');
+    list.innerHTML = runtimeErrors.map(msg => `<div>• ${msg}</div>`).join('');
+  }
+
+  function addRow(targetId, status, name, detail) {
+    reportRows.push({ section: targetId, status, name, detail });
+    const el = document.getElementById(targetId);
+    const div = document.createElement('div');
+    div.className = `check-row ${status.toLowerCase()}`;
+    div.innerHTML = `
+      <div>
+        <div class="check-name">${name}</div>
+        <div class="check-detail">${detail}</div>
+      </div>
+      <span class="badge ${status.toLowerCase()}">${status}</span>
+    `;
+    el.appendChild(div);
+  }
+
+  function makeIstEpochSec(hour, minute) {
+    // Build a fixed Wednesday (normal day) timestamp in IST
+    const d = new Date('2026-12-30T00:00:00+05:30');
+    return Math.floor((d.getTime() + (hour * 60 + minute) * 60 * 1000) / 1000);
+  }
+
+  function buildSyntheticCandles({ orbBars, breakOutBody, wickOnly, entryMins }) {
+    const candles = [];
+    // ORB bars from 09:15 IST (555 mins): High = 25100, Low = 25000
+    for (let i = 0; i < orbBars; i++) {
+      const m = 555 + i * 5;
+      candles.push([makeIstEpochSec(Math.floor(m / 60), m % 60), 25040, 25100, 25000, 25060, 100]);
+    }
+    // Filler bars up to entryMins - 10 so RSI-14 and 20-bar range average have history
+    const lastOrbMin = 555 + orbBars * 5;
+    for (let m = lastOrbMin; m < entryMins - 10; m += 5) {
+      const wobble = (m % 10 === 0) ? 5 : -5;
+      candles.push([
+        makeIstEpochSec(Math.floor(m / 60), m % 60),
+        25050 + wobble,
+        25065,
+        25035,
+        25050 - wobble,
+        100
+      ]);
+    }
+    // Prior bar (i - 1): Breakout or Wick-only fakeout below ORB Low (25000)
+    const pm = entryMins - 5;
+    if (wickOnly) {
+      candles.push([makeIstEpochSec(Math.floor(pm / 60), pm % 60), 25020, 25040, 24960, 25010, 100]);
+    } else if (breakOutBody) {
+      candles.push([makeIstEpochSec(Math.floor(pm / 60), pm % 60), 25020, 25025, 24950, 24980, 100]);
+    }
+    // Current bar (i): Reclaim bar closing back inside ORB (> 25000)
+    candles.push([makeIstEpochSec(Math.floor(entryMins / 60), entryMins % 60), 24985, 25075, 24970, 25065, 100]);
+    return candles;
+  }
+
+  function findSavedUpstoxToken() {
+    let found = '';
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && k.startsWith('upstox_device_tok_')) {
+          const val = String(localStorage.getItem(k) || '').trim().replace(/^Bearer\s+/i, '');
+          if (val) { found = val; break; }
+        }
+      }
+    } catch (e) {}
+    return found;
+  }
+
+  async function runAllChecks() {
+    reportRows = [];
+    ['secSchema', 'secSignals', 'secPages', 'secLive'].forEach(id => {
+      document.getElementById(id).innerHTML = '';
+    });
+
+    // --- 1. RULEBOOK SCHEMA CHECKS ---
+    const rb = window.RULEBOOK;
+    if (rb && typeof rb === 'object') {
+      addRow('secSchema', 'PASS', 'traderules.js Loaded', 'window.RULEBOOK is available.');
+    } else {
+      addRow('secSchema', 'FAIL', 'traderules.js Missing', 'window.RULEBOOK was not found. Make sure traderules.js is committed in HRSK3/30009/.');
+      finishSummary();
+      return;
+    }
+
+    const niftyOk = rb.NIFTY && rb.NIFTY.days && rb.NIFTY.days.Mon && rb.NIFTY.days.Tue && rb.NIFTY.days.WedFri;
+    if (niftyOk) {
+      const badDay = ['Mon', 'Tue', 'WedFri'].find(d => {
+        const c = rb.NIFTY.days[d];
+        return !(c.orbBars > 0 && Array.isArray(c.windows) && c.windows.length > 0 && c.slPts > 0 && c.tpPts > c.slPts);
+      });
+      if (!badDay) {
+        addRow('secSchema', 'PASS', 'NIFTY 5-Day Structure Valid', `Mon/Tue/WedFri configs verified (Lot: ${rb.NIFTY.lotSize}).`);
+      } else {
+        addRow('secSchema', 'FAIL', `NIFTY Config Issue (${badDay})`, 'Check that orbBars > 0, windows is non-empty, slPts > 0, and tpPts > slPts.');
+      }
+    } else {
+      addRow('secSchema', 'FAIL', 'NIFTY Rules Missing', 'RULEBOOK.NIFTY.days must contain Mon, Tue, and WedFri.');
+    }
+
+    const uList = rb.U13 && Array.isArray(rb.U13.whitelist) ? rb.U13.whitelist : [];
+    const uBad = uList.find(x => !x || !x.sym || !(Number(x.lot) > 0));
+    if (uList.length > 0 && !uBad) {
+      const hasTcs = uList.some(x => String(x.sym).toUpperCase() === 'TCS');
+      if (hasTcs) {
+        addRow('secSchema', 'WARN', 'U13 Whitelist Contains TCS', `${uList.length} stocks loaded, but TCS is currently included.`);
+      } else {
+        addRow('secSchema', 'PASS', 'U13 Whitelist Valid', `${uList.length} stocks loaded with valid lot sizes (TCS excluded).`);
+      }
+    } else {
+      addRow('secSchema', 'FAIL', 'U13 Whitelist Invalid', 'RULEBOOK.U13.whitelist must be a non-empty array of { sym, lot } objects.');
+    }
+
+    if (typeof window.evaluateNiftySignal === 'function' && typeof window.getNiftyDayConfig === 'function') {
+      addRow('secSchema', 'PASS', 'Rulebook Engine Functions Ready', 'evaluateNiftySignal() and getNiftyDayConfig() are loaded.');
+    } else {
+      addRow('secSchema', 'FAIL', 'Rulebook Functions Missing', 'evaluateNiftySignal() or getNiftyDayConfig() is missing from traderules.js.');
+    }
+
+    // --- 2. SYNTHETIC SIGNAL LOGIC TESTS ---
+    if (typeof window.evaluateNiftySignal === 'function') {
+      const monCfg = rb.NIFTY.days.Mon;
+      const validEntryMin = monCfg.windows[0][0] + 15;
+      try {
+        const wickCandles = buildSyntheticCandles({ orbBars: monCfg.orbBars, breakOutBody: false, wickOnly: true, entryMins: validEntryMin });
+        const wickRes = window.evaluateNiftySignal(wickCandles, 'Mon');
+        if (wickRes === null) {
+          addRow('secSignals', 'PASS', 'Wick-Only Fakeout Ignored', 'Returned null as expected (strict body-close rule working).');
+        } else {
+          addRow('secSignals', 'FAIL', 'Wick-Only Fakeout Triggered', `Expected null, but got ${wickRes.side}. Check 2-bar body-close logic.`);
+        }
+      } catch (e) {
+        addRow('secSignals', 'FAIL', 'Wick-Only Test Crashed', e.message);
+      }
+
+      try {
+        const outMin = 765; // 12:45 IST (No-Trade Zone)
+        const outCandles = buildSyntheticCandles({ orbBars: rb.NIFTY.days.WedFri.orbBars, breakOutBody: true, wickOnly: false, entryMins: outMin });
+        const outRes = window.evaluateNiftySignal(outCandles, 'Wed');
+        if (outRes === null) {
+          addRow('secSignals', 'PASS', 'No-Trade Zone Blocked (12:45 IST)', 'Returned null outside active trading windows.');
+        } else {
+          addRow('secSignals', 'FAIL', 'No-Trade Zone Bypassed', `Triggered ${outRes.side} at 12:45 IST. Check window filtering.`);
+        }
+      } catch (e) {
+        addRow('secSignals', 'FAIL', 'No-Trade Zone Test Crashed', e.message);
+      }
+    }
+
+    // --- 3. PAGE LINK INTEGRITY ---
+    const pagesToCheck = ['common.html', 'indices.html', 'profile.html', 'signals.html'];
+    for (const page of pagesToCheck) {
+      try {
+        const res = await fetch(page, { cache: 'no-store' });
+        if (!res.ok) {
+          addRow('secPages', 'WARN', `${page} Not Found`, `HTTP ${res.status} when fetching ${page}.`);
+          continue;
+        }
+        const txt = await res.text();
+        const hasRules = txt.includes('traderules.js');
+        const hasOldSweep = txt.includes('isDiscountCe') || txt.includes('ltp <= eqMid');
+        if (hasOldSweep) {
+          addRow('secPages', 'FAIL', `${page} Has Old Sweep Code`, 'Found old isDiscountCe / ltp <= eqMid logic. Replace with latest common.html.');
+        } else if (hasRules) {
+          addRow('secPages', 'PASS', `${page} Connected to traderules.js`, 'No legacy sweep logic detected.');
+        } else {
+          addRow('secPages', 'WARN', `${page} Missing traderules.js Tag`, `Add <script src="traderules.js"><\/script> inside <head> of ${page}.`);
+        }
+      } catch (e) {
+        addRow('secPages', 'WARN', `${page} Check Skipped`, e.message);
+      }
+    }
+
+    // --- 4. STORAGE & LIVE UPSTOX TOKEN ---
+    try {
+      localStorage.setItem('__hc_test', '1');
+      localStorage.removeItem('__hc_test');
+      addRow('secLive', 'PASS', 'Browser Storage Available', 'localStorage read/write works properly.');
+    } catch (e) {
+      addRow('secLive', 'FAIL', 'Browser Storage Blocked', e.message);
+    }
+
+    const tok = findSavedUpstoxToken();
+    if (!tok) {
+      addRow('secLive', 'WARN', 'Upstox Token Status: NO TOKEN', 'No saved Upstox token found on this device. Open 7. Profile to paste today\'s token.');
+    } else {
+      const t0 = performance.now();
+      try {
+        const url = `https://api.upstox.com/v2/market-quote/quotes?instrument_key=${encodeURIComponent('NSE_INDEX|Nifty 50')}`;
+        const res = await fetch(url, {
+          method: 'GET',
+          headers: { 'Authorization': `Bearer ${tok}`, 'Accept': 'application/json' },
+          cache: 'no-store'
+        });
+        const ms = Math.round(performance.now() - t0);
+        if (res.status === 200) {
+          addRow('secLive', 'PASS', 'Upstox Token Status: LIVE (200 OK)', `Real market feed responded in ${ms} ms.`);
+        } else if (res.status === 401 || res.status === 403) {
+          addRow('secLive', 'FAIL', `Upstox Token Status: EXPIRED (HTTP ${res.status})`, 'Paste today\'s fresh daily token in 7. Profile.');
+        } else {
+          addRow('secLive', 'WARN', `Upstox HTTP ${res.status}`, `Unexpected response in ${ms} ms.`);
+        }
+      } catch (e) {
+        addRow('secLive', 'FAIL', 'Upstox Connection Failed', e.message);
+      }
+    }
+
+    finishSummary();
+  }
+
+  function finishSummary() {
+    const pass = reportRows.filter(r => r.status === 'PASS').length;
+    const warn = reportRows.filter(r => r.status === 'WARN').length;
+    const fail = reportRows.filter(r => r.status === 'FAIL').length;
+    document.getElementById('kpiPass').textContent = pass;
+    document.getElementById('kpiWarn').textContent = warn;
+    document.getElementById('kpiFail').textContent = fail;
+  }
+
+  function copyReport() {
+    const now = new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' });
+    const lines = [
+      `SNIPER A+ (30009) Healthcheck Report — ${now}`,
+      ...reportRows.map(r => `[${r.status}] ${r.name}: ${r.detail}`)
+    ];
+    if (runtimeErrors.length) {
+      lines.push('--- Runtime Errors ---', ...runtimeErrors);
+    }
+    const text = lines.join('\n');
+    navigator.clipboard.writeText(text).then(() => {
+      const t = document.getElementById('toast');
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2200);
+    }).catch(() => {
+      prompt('Copy this diagnostic report:', text);
+    });
+  }
+
+  runAllChecks();
+</script>
+</body>
+</html>
