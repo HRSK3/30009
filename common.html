@@ -817,6 +817,11 @@
       </div>
 
       <div class="status-cluster">
+        <a href="healthcheck.html" id="adminHealthBtn" class="theme-icon-btn" title="Healthcheck Diagnostics (Admin Only)" style="display:none; text-decoration:none;">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#00ff9d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+          </svg>
+        </a>
         <div class="theme-picker-wrap">
           <button type="button" id="themeIconBtn" class="theme-icon-btn" onclick="toggleThemeMenu(event)" title="Choose Theme (12 Themes)">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -938,6 +943,7 @@
   window.LIVE_QUOTES_CACHE = {};
   window.LIVE_FEED_TIMER = null;
   window.LAST_FYERS_OK = false;
+  window.TOKEN_EXPIRED = false;
   window.CATCHUP_DONE_DATE = '';
   window.DYNAMIC_UPSTOX_KEYS = {};
   window.OPTION_KEY_CACHE = {};
@@ -1481,6 +1487,7 @@
     window.CURRENT_USER = null;
     window.LIVE_QUOTES_CACHE = {};
     window.LAST_FYERS_OK = false;
+    window.TOKEN_EXPIRED = false;
     await fbAuth.signOut();
     window.applyGlobalChrome();
     window.dispatchEvent(new CustomEvent('circleAuthChanged'));
@@ -1627,7 +1634,14 @@
         headers: { 'Authorization': `Bearer ${token}`, 'Accept': 'application/json' },
         cache: 'no-store'
       });
+      if (res.status === 401 || res.status === 403) {
+        window.TOKEN_EXPIRED = true;
+        window.LAST_FYERS_OK = false;
+        window.applyGlobalChrome();
+        return null;
+      }
       if (res.ok) {
+        window.TOKEN_EXPIRED = false;
         const json = await res.json();
         if (window.ingestUpstoxPayload(json, pairs) > 0) gotAny = true;
       }
@@ -2027,7 +2041,10 @@
 
     const fyersBadge = document.getElementById('globalFyersBadge');
     if (fyersBadge) {
-      if (window.hasAutonomousFeedCredentials() && window.LAST_FYERS_OK) {
+      if (window.TOKEN_EXPIRED) {
+        fyersBadge.className = 'pill-badge pill-fyers-off';
+        fyersBadge.innerHTML = '<span class="dot"></span> UPSTOX: TOKEN EXPIRED';
+      } else if (window.hasAutonomousFeedCredentials() && window.LAST_FYERS_OK) {
         fyersBadge.className = 'pill-badge pill-fyers-on';
         fyersBadge.innerHTML = '<span class="dot pulse"></span> UPSTOX: Live Feed OK';
       } else if (window.hasAutonomousFeedCredentials()) {
@@ -2037,6 +2054,16 @@
         fyersBadge.className = 'pill-badge pill-fyers-off';
         fyersBadge.innerHTML = '<span class="dot"></span> UPSTOX: Simulated';
       }
+    }
+
+    const adminHealthBtn = document.getElementById('adminHealthBtn');
+    if (adminHealthBtn) {
+      const isAdmin = Boolean(
+        window.CURRENT_USER &&
+        window.CIRCLE_REGISTRY &&
+        window.CIRCLE_REGISTRY.adminUid === window.CURRENT_USER.uid
+      );
+      adminHealthBtn.style.display = isAdmin ? 'inline-flex' : 'none';
     }
   };
 
