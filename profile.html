@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Profile — Circle Login &amp; Upstox Token</title>
+  <script src="traderules.js"></script>
   <style>
     .profile-stack {
       display: grid;
@@ -30,6 +31,21 @@
       background: var(--bg-elevated);
       font-size: 12.5px;
       margin-bottom: 14px;
+      line-height: 1.45;
+    }
+    .status-banner.expired {
+      border-color: rgba(255, 77, 109, 0.55);
+      background: var(--bear-soft);
+    }
+    .status-banner.live {
+      border-color: rgba(16, 185, 129, 0.45);
+      background: var(--bull-soft);
+    }
+    .badge-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
     }
     .auth-tabs {
       display: flex;
@@ -59,7 +75,10 @@
         <div class="section-shell-title">
           <span>🔐 Circle Member Access &amp; Upstox Daily Token</span>
         </div>
-        <span class="tag tag-warn" id="profileSlotBadge">0 / 5 ACTIVE</span>
+        <div class="badge-row">
+          <span class="tag tag-warn" id="tokenStatusBadge" style="display:none;">CHECKING...</span>
+          <span class="tag tag-warn" id="profileSlotBadge">0 / 5 ACTIVE</span>
+        </div>
       </div>
 
       <div class="status-banner" id="profileStatusBanner">
@@ -90,8 +109,9 @@
           <input type="password" id="proUpstoxToken" placeholder="Paste today's Upstox daily access token" />
         </div>
 
-        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px;">
+        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:6px;">
           <button type="button" class="btn btn-primary" id="saveConnectBtn" onclick="saveAndConnectUpstox()">Save &amp; Test Upstox Feed</button>
+          <button type="button" class="btn" id="clearTokenBtn" onclick="clearSavedToken()">Clear Token</button>
           <button type="button" class="btn btn-bear" id="signOutBtn" onclick="handleCircleSignOut()">Sign Out (Free Session Slot)</button>
         </div>
       </div>
@@ -131,6 +151,43 @@
     document.getElementById('authSubmitBtn').textContent = isLogin ? 'Login to Owner Mode' : 'Create Profile & Login';
   }
 
+  function updateTokenBadgeAndGlobalPill(state) {
+    const tokBadge = document.getElementById('tokenStatusBadge');
+    const globalPill = document.getElementById('globalFyersBadge');
+
+    if (!window.CURRENT_USER) {
+      if (tokBadge) tokBadge.style.display = 'none';
+      return;
+    }
+
+    if (tokBadge) tokBadge.style.display = 'inline-block';
+
+    if (state === 'EXPIRED') {
+      if (tokBadge) {
+        tokBadge.className = 'tag tag-bear';
+        tokBadge.textContent = 'TOKEN EXPIRED';
+      }
+      if (globalPill) {
+        globalPill.className = 'pill-badge pill-fyers-off';
+        globalPill.innerHTML = '<span class="dot"></span> UPSTOX: TOKEN EXPIRED';
+      }
+    } else if (state === 'LIVE') {
+      if (tokBadge) {
+        tokBadge.className = 'tag tag-bull';
+        tokBadge.textContent = 'TOKEN LIVE';
+      }
+      if (globalPill) {
+        globalPill.className = 'pill-badge pill-fyers-on';
+        globalPill.innerHTML = '<span class="dot pulse"></span> UPSTOX: Live Feed OK';
+      }
+    } else {
+      if (tokBadge) {
+        tokBadge.className = 'tag tag-warn';
+        tokBadge.textContent = 'NO TOKEN';
+      }
+    }
+  }
+
   function renderProfileUI() {
     const reg = window.CIRCLE_REGISTRY || { activeUids: [], members: {}, adminUid: '' };
     const activeCount = (reg.activeUids || []).length;
@@ -151,6 +208,8 @@
       ownerBox.style.display = 'none';
       adminBox.style.display = 'none';
       resetBox.style.display = 'none';
+      banner.className = 'status-banner';
+      updateTokenBadgeAndGlobalPill('NONE');
 
       if (activeCount >= 5) {
         banner.innerHTML = '<span class="neg"><b>Session Locked (5 / 5 Active):</b> All 5 circle slots are currently signed in. Wait for a member to sign out.</span>';
@@ -165,12 +224,27 @@
     resetBox.style.display = 'block';
 
     const st = window.getState();
-    document.getElementById('proUpstoxToken').value = st.upstoxToken || '';
+    const tokInput = document.getElementById('proUpstoxToken');
+    if (tokInput && document.activeElement !== tokInput) {
+      tokInput.value = st.upstoxToken || '';
+    }
 
     const name = window.CURRENT_USER.displayName || 'Owner';
-    banner.innerHTML = window.LAST_FYERS_OK
-      ? `<span class="pos"><b>Owner Live (${name}):</b> Your saved profile is loaded and your personal Upstox live feed is active.</span>`
-      : `<b>Owner Live (${name}):</b> Your saved profile is loaded. Paste your personal <b>Upstox Daily Access Token</b> below to activate live data on this device.`;
+    const hasToken = Boolean(window.cleanUpstoxToken(st.upstoxToken || ''));
+
+    if (!hasToken) {
+      banner.className = 'status-banner';
+      banner.innerHTML = `<b>Owner Live (${name}):</b> Your saved profile is loaded. Paste your personal <b>Upstox Daily Access Token</b> below to activate live data on this device.`;
+      updateTokenBadgeAndGlobalPill('NONE');
+    } else if (window.LAST_FYERS_OK && !window.TOKEN_EXPIRED) {
+      banner.className = 'status-banner live';
+      banner.innerHTML = `<span class="pos"><b>Owner Live (${name}):</b></span> Your saved profile is loaded and your personal Upstox live feed is active (<b>200 OK</b>).`;
+      updateTokenBadgeAndGlobalPill('LIVE');
+    } else {
+      banner.className = 'status-banner expired';
+      banner.innerHTML = `<span class="neg"><b>TOKEN EXPIRED (${name}):</b></span> Upstox rejected the saved daily token (HTTP 401). Please paste today's fresh <b>Upstox Daily Access Token</b> and click <b>Save &amp; Test Upstox Feed</b>.`;
+      updateTokenBadgeAndGlobalPill('EXPIRED');
+    }
 
     if (reg.adminUid === window.CURRENT_USER.uid) {
       adminBox.style.display = 'block';
@@ -189,6 +263,26 @@
       }).join('');
     } else {
       adminBox.style.display = 'none';
+    }
+  }
+
+  async function verifyTokenDirectlyWithUpstox(tok) {
+    try {
+      const url = `https://api.upstox.com/v2/market-quote/quotes?instrument_key=${encodeURIComponent('NSE_INDEX|Nifty 50')}`;
+      const res = await fetch(url, {
+        method: 'GET',
+        headers: { 'Authorization': `Bearer ${tok}`, 'Accept': 'application/json' },
+        cache: 'no-store'
+      });
+      if (res.status === 401 || res.status === 403) {
+        return { ok: false, expired: true, status: res.status };
+      }
+      if (!res.ok) {
+        return { ok: false, expired: false, status: res.status };
+      }
+      return { ok: true, expired: false, status: 200 };
+    } catch (e) {
+      return { ok: false, expired: false, status: 0 };
     }
   }
 
@@ -228,6 +322,7 @@
       alert('Please paste your personal Upstox Daily Access Token.');
       return;
     }
+
     const st = window.getState();
     st.upstoxToken = tok;
     st.savedUpstoxToken = tok;
@@ -237,21 +332,50 @@
     const btn = document.getElementById('saveConnectBtn');
     btn.disabled = true;
     btn.textContent = 'Testing Upstox...';
+
     try {
-      window.CATCHUP_DONE_DATE = '';
-      const q = await window.fetchFyersLiveQuotes(['NIFTY', 'SENSEX', 'HDFCBANK', 'RELIANCE', 'HAL']);
-      if (q && window.LAST_FYERS_OK) {
+      const check = await verifyTokenDirectlyWithUpstox(tok);
+      if (check.expired) {
+        window.TOKEN_EXPIRED = true;
+        window.LAST_FYERS_OK = false;
+        window.applyGlobalChrome();
+        updateTokenBadgeAndGlobalPill('EXPIRED');
+        alert('TOKEN EXPIRED (HTTP 401): Upstox rejected this token. Please paste a fresh daily access token.');
+        return;
+      }
+
+      if (check.ok) {
+        window.TOKEN_EXPIRED = false;
+        window.LAST_FYERS_OK = true;
+        window.CATCHUP_DONE_DATE = '';
+        await window.fetchFyersLiveQuotes(['NIFTY', 'SENSEX', 'HDFCBANK', 'RELIANCE', 'HAL']);
         await window.catchUpIntradaySignals();
         await window.runAutoOrbStrangerScanner();
         await window.runAutoIndexIctScanner();
+        updateTokenBadgeAndGlobalPill('LIVE');
       } else {
-        alert('Upstox API rejected the token. Paste a valid today\'s Upstox daily access token.');
+        window.LAST_FYERS_OK = false;
+        alert(`Could not verify token (HTTP ${check.status}). Check your connection and try again.`);
       }
     } finally {
       btn.disabled = false;
       btn.textContent = 'Save & Test Upstox Feed';
       renderProfileUI();
     }
+  }
+
+  function clearSavedToken() {
+    if (!confirm('Remove the saved Upstox token from this device?')) return;
+    const st = window.getState();
+    st.upstoxToken = '';
+    st.savedUpstoxToken = '';
+    st.upstoxConnected = false;
+    window.TOKEN_EXPIRED = false;
+    window.LAST_FYERS_OK = false;
+    window.LIVE_QUOTES_CACHE = {};
+    window.saveState(st);
+    document.getElementById('proUpstoxToken').value = '';
+    renderProfileUI();
   }
 
   async function handleCircleSignOut() {
@@ -278,7 +402,7 @@
     alert('Today\'s signals cleared.');
   }
 
-  fetch('common.html')
+  fetch('common.html', { cache: 'no-store' })
     .then(r => r.text())
     .then(html => {
       const doc = new DOMParser().parseFromString(html, 'text/html');
@@ -296,12 +420,13 @@
       const script = doc.getElementById('commonScript');
       if (script) {
         const s = document.createElement('script');
-        s.type = 'module';
         s.textContent = script.textContent;
         document.body.appendChild(s);
       }
 
       document.querySelectorAll('[data-page="profile.html"]').forEach(el => el.classList.add('active'));
+      if (typeof window.applyGlobalChrome === 'function') window.applyGlobalChrome();
+
       window.addEventListener('circleAuthChanged', renderProfileUI);
       window.addEventListener('fyersQuotesUpdated', renderProfileUI);
       setTimeout(renderProfileUI, 350);
