@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Indices &amp; Universe 13 — Locked Finalized Setup</title>
+  <script src="traderules.js"></script>
   <style>
     .idx-hero-grid {
       display: grid;
@@ -246,28 +247,15 @@
     </button>
   </div>
 
-  <!-- HIDDEN RULES BOX -->
+  <!-- HIDDEN RULES BOX (LIVE FROM traderules.js) -->
   <div class="section-shell" id="idxRulesBox">
     <div class="section-shell-head">
       <div class="section-shell-title">
-        <span>Finalized Rulebook — 5 Day Universe (NIFTY 50) + Universe 13</span>
+        <span>Finalized Rulebook — Live from traderules.js</span>
       </div>
       <button type="button" class="btn btn-sm" onclick="toggleIdxRulesBox(false)">Hide</button>
     </div>
-    <div class="rules-list">
-      <div><b style="color:#00e5ff;">1. 5 DAY UNIVERSE (NIFTY 50 — ORB TRAP REVERSAL)</b></div>
-      <div><b>Monday:</b> 30m ORB (09:15–09:45) • Active 09:45–11:30 IST • ≥3/4 Filters • No |Δ| floor • 1-OTM • SL <b>20 pts</b> / TP <b>60 pts</b> (1:3) • Trail <b>BE +6</b> @ +30 pts</div>
-      <div><b>Tuesday (0DTE Expiry):</b> 15m ORB (09:15–09:30) • Active 11:15–12:30 only (Skip PM) • 4/4 Strict • |Δ| ≥ 0.48 • ATM • SL <b>30 pts</b> / TP <b>90 pts</b> (1:3) • Trail <b>BE +10</b> @ +45 pts</div>
-      <div><b>Wed–Fri:</b> 15m ORB (09:15–09:30) • Active 11:15–12:30 &amp; 13:15–15:05 IST • 4/4 Strict • |Δ| ≥ 0.42 • 1-OTM • SL <b>20 pts</b> / TP <b>60 pts</b> (1:3) • Trail <b>BE +6</b> @ +30 pts</div>
-      <div><b>Execution:</b> Strict body-close (wicks ignored) • Lot <b>65</b> • Max 1 trade/day • Limit Orders Only • ₹125/trade friction • EOD exit <b>15:15 IST</b></div>
-
-      <div class="rules-divider"></div>
-
-      <div><b style="color:#00ff9d;">2. UNIVERSE 13 — FINAL STRANGER (MORNING BREAKOUT)</b></div>
-      <div><b>Watchlist (No TCS):</b> SUNPHARMA, HDFCBANK, ICICIBANK, AXISBANK, SBIN, RELIANCE, BHARTIARTL, INFY, M&amp;M, BAJFINANCE, HAL, LT, TRENT</div>
-      <div><b>Setup:</b> 15m ORB (09:15–09:30) • Active <b>09:30–11:30 IST</b> • RVOL ≥ 1.10 • Body/Range ≥ 0.60 • ADX(14) &gt; 25 • #1 earliest valid signal • Tie-breaker: highest RVOL</div>
-      <div><b>Risk &amp; Exit:</b> 1-OTM Monthly (avoid last 2–3 days before monthly expiry — physical delivery risk) • SL <b>-₹2,000</b> (0.8% spot cap) • TP <b>+₹5,000</b> • TSL1 <b>+₹300</b> @ +₹2,000 • TSL2 <b>+₹1,000</b> @ +₹4,000 • Exit <b>15:15 IST</b></div>
-    </div>
+    <div class="rules-list" id="idxRulesDynamic"></div>
   </div>
 
   <!-- HIDDEN MANUAL ENTRY BOX (OPTION PREMIUM BASED) -->
@@ -282,26 +270,7 @@
     <div class="entry-strip-grid">
       <div>
         <label style="display:block; font-size:10px; font-weight:700; color:var(--text-secondary); text-transform:uppercase; margin-bottom:4px;">Symbol</label>
-        <select id="idxInSym" onchange="syncIdxDefaults()">
-          <optgroup label="5 Day Universe (ORB Trap)">
-            <option value="NIFTY">NIFTY</option>
-          </optgroup>
-          <optgroup label="Universe 13 (FINAL STRANGER)">
-            <option value="SUNPHARMA">SUNPHARMA</option>
-            <option value="HDFCBANK">HDFCBANK</option>
-            <option value="ICICIBANK">ICICIBANK</option>
-            <option value="AXISBANK">AXISBANK</option>
-            <option value="SBIN">SBIN</option>
-            <option value="RELIANCE">RELIANCE</option>
-            <option value="BHARTIARTL">BHARTIARTL</option>
-            <option value="INFY">INFY</option>
-            <option value="M&M">M&amp;M</option>
-            <option value="BAJFINANCE">BAJFINANCE</option>
-            <option value="HAL">HAL</option>
-            <option value="LT">LT</option>
-            <option value="TRENT">TRENT</option>
-          </optgroup>
-        </select>
+        <select id="idxInSym" onchange="syncIdxDefaults()"></select>
       </div>
       <div>
         <label style="display:block; font-size:10px; font-weight:700; color:var(--text-secondary); text-transform:uppercase; margin-bottom:4px;">Direction</label>
@@ -335,20 +304,59 @@
 </div>
 
 <script>
-  const UNIVERSE_13 = [
-    'SUNPHARMA', 'HDFCBANK', 'ICICIBANK', 'AXISBANK', 'SBIN',
-    'RELIANCE', 'BHARTIARTL', 'INFY', 'M&M', 'BAJFINANCE',
-    'HAL', 'LT', 'TRENT'
-  ];
-
-  const U13_LOT_MAP = {
-    SUNPHARMA: 350, HDFCBANK: 550, ICICIBANK: 700, AXISBANK: 625, SBIN: 750,
-    RELIANCE: 500, BHARTIARTL: 475, INFY: 400, 'M&M': 175, BAJFINANCE: 125,
-    HAL: 150, LT: 150, TRENT: 100
-  };
-
   let idxRulesOpen = false;
   let idxManualOpen = false;
+
+  function getU13List() {
+    return (window.RULEBOOK && window.RULEBOOK.U13 && window.RULEBOOK.U13.whitelist) || [];
+  }
+
+  function isU13Symbol(sym) {
+    return getU13List().some(x => x.sym === sym);
+  }
+
+  function getU13Lot(sym) {
+    const found = getU13List().find(x => x.sym === sym);
+    return found ? Number(found.lot) : 500;
+  }
+
+  function populateSymbolDropdown() {
+    const sel = document.getElementById('idxInSym');
+    if (!sel) return;
+    const u13Opts = getU13List()
+      .map(x => `<option value="${x.sym}">${x.sym}</option>`)
+      .join('');
+    sel.innerHTML = `
+      <optgroup label="5 Day Universe (ORB Trap)">
+        <option value="NIFTY">NIFTY</option>
+      </optgroup>
+      <optgroup label="Universe 13 (FINAL STRANGER)">
+        ${u13Opts}
+      </optgroup>
+    `;
+  }
+
+  function renderRulesBoxFromRulebook() {
+    const box = document.getElementById('idxRulesDynamic');
+    if (!box || !window.RULEBOOK) return;
+    const n = window.RULEBOOK.NIFTY;
+    const u = window.RULEBOOK.U13;
+    const mon = n.days.Mon, tue = n.days.Tue, wf = n.days.WedFri;
+    box.innerHTML = `
+      <div><b style="color:#00e5ff;">1. 5 DAY UNIVERSE (NIFTY 50 — ORB TRAP REVERSAL)</b></div>
+      <div><b>Monday:</b> 30m ORB (${mon.orbBars} bars) • Active ${mon.windowLabel} • No |Δ| floor • ${mon.strikeMode} • SL <b>${mon.slPts} pts</b> / TP <b>${mon.tpPts} pts</b> (1:3) • Trail <b>BE +${mon.bePts}</b> @ +${mon.beTriggerPts} pts</div>
+      <div><b>Tuesday (0DTE Expiry):</b> 15m ORB (${tue.orbBars} bars) • Active ${tue.windowLabel} • ${tue.minScore}/4 Strict • |Δ| ≥ ${tue.deltaFloor} • ${tue.strikeMode} • SL <b>${tue.slPts} pts</b> / TP <b>${tue.tpPts} pts</b> (1:3) • Trail <b>BE +${tue.bePts}</b> @ +${tue.beTriggerPts} pts</div>
+      <div><b>Wed–Fri:</b> 15m ORB (${wf.orbBars} bars) • Active ${wf.windowLabel} • ${wf.minScore}/4 Strict • |Δ| ≥ ${wf.deltaFloor} • ${wf.strikeMode} • SL <b>${wf.slPts} pts</b> / TP <b>${wf.tpPts} pts</b> (1:3) • Trail <b>BE +${wf.bePts}</b> @ +${wf.beTriggerPts} pts</div>
+      <div><b>Execution:</b> Strict 2-bar body-close (wicks ignored) • Lot <b>${n.lotSize}</b> • Max ${n.maxTradesPerDay} trade/day • Limit Orders Only • EOD exit <b>${window.RULEBOOK.EOD_EXIT_IST} IST</b></div>
+
+      <div class="rules-divider"></div>
+
+      <div><b style="color:#00ff9d;">2. UNIVERSE 13 — FINAL STRANGER (MORNING BREAKOUT)</b></div>
+      <div><b>Watchlist (No TCS/BEL/TATAMOTORS):</b> ${u.whitelist.map(x => x.sym).join(', ')}</div>
+      <div><b>Setup:</b> 15m ORB (09:15–09:30) • Active <b>09:30–11:30 IST</b> • RVOL ≥ ${u.minRvol.toFixed(2)} • Body/Range ≥ ${u.minBodyRangeRatio.toFixed(2)} • ADX(14) &gt; ${u.minAdx} • #1 earliest valid signal</div>
+      <div><b>Risk &amp; Exit:</b> 1-OTM Monthly (&gt;${u.thetaAtmDaysThreshold}d) / ATM (≤${u.thetaAtmDaysThreshold}d) / Roll (≤${u.rollSkipDaysThreshold}d) • SL <b>₹${Math.abs(u.slINR).toLocaleString('en-IN')}</b> • TP <b>+₹${u.tpINR.toLocaleString('en-IN')}</b> • TSL1 <b>+₹${u.tsl1LockINR}</b> @ +₹${u.tsl1TriggerINR.toLocaleString('en-IN')} • TSL2 <b>+₹${u.tsl2LockINR.toLocaleString('en-IN')}</b> @ +₹${u.tsl2TriggerINR.toLocaleString('en-IN')} • Exit <b>${window.RULEBOOK.EOD_EXIT_IST} IST</b></div>
+    `;
+  }
 
   function toggleIdxRulesBox(force) {
     idxRulesOpen = typeof force === 'boolean' ? force : !idxRulesOpen;
@@ -367,23 +375,23 @@
   }
 
   function getScheduledIndexToday() {
-    const wd = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Kolkata', weekday: 'short' }).format(new Date());
-    if (wd === 'Mon') {
+    if (typeof window.getNiftyDayConfig === 'function') {
+      const c = window.getNiftyDayConfig();
       return {
-        weekday: wd, sym: 'NIFTY', lot: 65, step: 50,
-        strikeType: '1-OTM', slPts: 20, tpPts: 60, trailTrig: 30, bePts: 6,
-        windowTxt: '09:45–11:30 IST • ≥3/4 Filters'
-      };
-    }
-    if (wd === 'Tue') {
-      return {
-        weekday: wd, sym: 'NIFTY', lot: 65, step: 50,
-        strikeType: 'ATM', slPts: 30, tpPts: 90, trailTrig: 45, bePts: 10,
-        windowTxt: '11:15–12:30 IST (0DTE • Skip PM)'
+        weekday: c.weekday,
+        sym: 'NIFTY',
+        lot: window.RULEBOOK.NIFTY.lotSize,
+        step: window.RULEBOOK.NIFTY.strikeStep,
+        strikeType: c.strikeMode,
+        slPts: c.slPts,
+        tpPts: c.tpPts,
+        trailTrig: c.beTriggerPts,
+        bePts: c.bePts,
+        windowTxt: c.windowLabel
       };
     }
     return {
-      weekday: wd, sym: 'NIFTY', lot: 65, step: 50,
+      weekday: 'Wed', sym: 'NIFTY', lot: 65, step: 50,
       strikeType: '1-OTM', slPts: 20, tpPts: 60, trailTrig: 30, bePts: 6,
       windowTxt: '11:15–12:30 & 13:15–15:05 IST'
     };
@@ -402,7 +410,9 @@
 
   function syncIdxDefaults() {
     const sched = getScheduledIndexToday();
-    const sym = document.getElementById('idxInSym').value;
+    const symEl = document.getElementById('idxInSym');
+    if (!symEl || !symEl.value) return;
+    const sym = symEl.value;
     const side = document.getElementById('idxInSide').value;
     const spot = getLiveSpot(sym);
 
@@ -419,10 +429,11 @@
       const atm = Math.round(spot.ltp / step) * step;
       const strike = side === 'PE' ? atm - step : atm + step;
       document.getElementById('idxInOpt').value = `${sym} ${strike} ${side}`;
-      const lot = U13_LOT_MAP[sym] || 500;
+      const lot = getU13Lot(sym);
+      const u = window.RULEBOOK.U13;
       const estOptEntry = Number((spot.ltp * 0.025).toFixed(2));
-      const riskPts = Number((2000 / lot).toFixed(2));
-      const tpPts = Number((5000 / lot).toFixed(2));
+      const riskPts = Number((Math.abs(u.slINR) / lot).toFixed(2));
+      const tpPts = Number((u.tpINR / lot).toFixed(2));
       document.getElementById('idxInEntry').value = estOptEntry.toFixed(2);
       document.getElementById('idxInSl').value = Math.max(0.05, estOptEntry - riskPts).toFixed(2);
       document.getElementById('idxInTp').value = (estOptEntry + tpPts).toFixed(2);
@@ -432,7 +443,7 @@
   function addManualIndexSignal() {
     const sched = getScheduledIndexToday();
     const sym = document.getElementById('idxInSym').value;
-    const isStock = UNIVERSE_13.includes(sym);
+    const isStock = isU13Symbol(sym);
     const st = window.getState();
     const todayStr = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date());
     st.indexSignals = (st.indexSignals || []).filter(s => s.symbol !== 'SENSEX');
@@ -442,7 +453,7 @@
       alert('Max 1 NIFTY trade per day allowed in 5 Day Universe.');
       return;
     }
-    if (isStock && todayAll.some(s => UNIVERSE_13.includes(s.symbol))) {
+    if (isStock && todayAll.some(s => isU13Symbol(s.symbol))) {
       alert('Max 1 Universe 13 stock trade per day allowed.');
       return;
     }
@@ -452,7 +463,8 @@
     const entry = parseFloat(document.getElementById('idxInEntry').value);
     const sl = parseFloat(document.getElementById('idxInSl').value);
     const tp = parseFloat(document.getElementById('idxInTp').value);
-    const lot = isStock ? (U13_LOT_MAP[sym] || 500) : 65;
+    const lot = isStock ? getU13Lot(sym) : window.RULEBOOK.NIFTY.lotSize;
+    const u = window.RULEBOOK.U13;
 
     if (!opt || !(entry > 0) || !(sl > 0) || !(tp > 0)) {
       alert('Enter valid strike, Opt Entry, Opt SL, and Opt TP.');
@@ -472,7 +484,7 @@
       entry,
       sl,
       tp,
-      be: isStock ? Number((entry + 300 / lot).toFixed(2)) : Number((entry + sched.bePts).toFixed(2)),
+      be: isStock ? Number((entry + u.tsl1LockINR / lot).toFixed(2)) : Number((entry + sched.bePts).toFixed(2)),
       beTriggered: false,
       exitPrice: null,
       entryTime: nowStr,
@@ -491,17 +503,18 @@
     const sig = (st.indexSignals || []).find(s => s.id === id);
     if (!sig) return;
     const sched = getScheduledIndexToday();
-    const isStock = UNIVERSE_13.includes(sig.symbol);
-    const lot = Number(sig.lotSize) || (isStock ? (U13_LOT_MAP[sig.symbol] || 500) : 65);
+    const isStock = isU13Symbol(sig.symbol);
+    const lot = Number(sig.lotSize) || (isStock ? getU13Lot(sig.symbol) : window.RULEBOOK.NIFTY.lotSize);
     const entry = Number(sig.entry);
+    const u = window.RULEBOOK.U13;
     let exitPx = entry;
     let realized = 0;
 
     if (isStock) {
-      if (outcome === 'TP') { exitPx = Number(sig.tp); realized = 5000; }
-      else if (outcome === 'TSL2') { exitPx = entry + (1000 / lot); realized = 1000; }
-      else if (outcome === 'TSL1') { exitPx = entry + (300 / lot); realized = 300; }
-      else if (outcome === 'SL') { exitPx = Number(sig.sl); realized = -2000; }
+      if (outcome === 'TP') { exitPx = Number(sig.tp); realized = u.tpINR; }
+      else if (outcome === 'TSL2') { exitPx = entry + (u.tsl2LockINR / lot); realized = u.tsl2LockINR; }
+      else if (outcome === 'TSL1') { exitPx = entry + (u.tsl1LockINR / lot); realized = u.tsl1LockINR; }
+      else if (outcome === 'SL') { exitPx = Number(sig.sl); realized = u.slINR; }
     } else {
       if (outcome === 'TP') exitPx = Number(sig.tp);
       else if (outcome === 'SL') exitPx = Number(sig.sl);
@@ -556,11 +569,13 @@
       return;
     }
 
+    const u = window.RULEBOOK.U13;
+
     container.innerHTML = daySignals.map(sig => {
-      const isStock = UNIVERSE_13.includes(sig.symbol);
+      const isStock = isU13Symbol(sig.symbol);
       const isCe = sig.side === 'CE';
       const isOpen = sig.status === 'OPEN';
-      const lot = Number(sig.lotSize) || (isStock ? (U13_LOT_MAP[sig.symbol] || 500) : 65);
+      const lot = Number(sig.lotSize) || (isStock ? getU13Lot(sig.symbol) : window.RULEBOOK.NIFTY.lotSize);
       const entry = Number(sig.entry);
       const sl = Number(sig.sl);
       const tp = Number(sig.tp);
@@ -576,18 +591,17 @@
       const pos = x => Math.max(0, Math.min(100, ((x - lo) / span) * 100));
       const pnlPos = pnlINR >= 0;
 
-      // Detect if BE / TSL rule has triggered (either via flag or live price reaching 50% trigger)
-      const beTrigPx = isStock ? (entry + 2000 / lot) : (entry + sched.trailTrig);
-      const beLevel = Number(sig.be || (isStock ? (entry + 300 / lot) : (entry + sched.bePts)));
+      const beTrigPx = isStock ? (entry + u.tsl1TriggerINR / lot) : (entry + sched.trailTrig);
+      const beLevel = Number(sig.be || (isStock ? (entry + u.tsl1LockINR / lot) : (entry + sched.bePts)));
       const showBe = !isStock
         ? (Boolean(sig.beTriggered) || cmp >= beTrigPx || sig.status === 'BE')
-        : (Boolean(sig.tsl1Triggered) || pnlINR >= 2000 || ['TSL1', 'TSL2'].includes(sig.status));
+        : (Boolean(sig.tsl1Triggered) || pnlINR >= u.tsl1TriggerINR || ['TSL1', 'TSL2'].includes(sig.status));
 
       const exitBtns = isStock ? `
-        <button type="button" class="btn btn-sm btn-bull" onclick="exitIndexSignal('${sig.id}', 'TP')">TP (+₹5k)</button>
-        <button type="button" class="btn btn-sm" onclick="exitIndexSignal('${sig.id}', 'TSL2')">TSL2 (+₹1k)</button>
-        <button type="button" class="btn btn-sm" onclick="exitIndexSignal('${sig.id}', 'TSL1')">TSL1 (+₹300)</button>
-        <button type="button" class="btn btn-sm btn-bear" onclick="exitIndexSignal('${sig.id}', 'SL')">SL (-₹2k)</button>
+        <button type="button" class="btn btn-sm btn-bull" onclick="exitIndexSignal('${sig.id}', 'TP')">TP (+₹${(u.tpINR/1000).toFixed(0)}k)</button>
+        <button type="button" class="btn btn-sm" onclick="exitIndexSignal('${sig.id}', 'TSL2')">TSL2 (+₹${(u.tsl2LockINR/1000).toFixed(0)}k)</button>
+        <button type="button" class="btn btn-sm" onclick="exitIndexSignal('${sig.id}', 'TSL1')">TSL1 (+₹${u.tsl1LockINR})</button>
+        <button type="button" class="btn btn-sm btn-bear" onclick="exitIndexSignal('${sig.id}', 'SL')">SL (-₹${(Math.abs(u.slINR)/1000).toFixed(0)}k)</button>
       ` : `
         <button type="button" class="btn btn-sm btn-bull" onclick="exitIndexSignal('${sig.id}', 'TP')">TP (+${sched.tpPts} pts)</button>
         <button type="button" class="btn btn-sm" onclick="exitIndexSignal('${sig.id}', 'BE')">BE (+${sched.bePts} pts)</button>
@@ -669,6 +683,8 @@
       document.querySelectorAll('[data-page="indices.html"]').forEach(el => el.classList.add('active'));
       if (typeof window.applyGlobalChrome === 'function') window.applyGlobalChrome();
 
+      populateSymbolDropdown();
+      renderRulesBoxFromRulebook();
       syncIdxDefaults();
       renderIndicesPage();
 
