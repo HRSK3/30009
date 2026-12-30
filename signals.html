@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Signals — Top 3 Auto ORB Stranger Trades</title>
+  <script src="traderules.js"></script>
   <style>
     .top3-kpi-grid {
       display: grid;
@@ -165,12 +166,8 @@
       background: var(--accent);
       box-shadow: 0 0 8px var(--accent);
     }
-    #top3EntryBox {
-      display: none;
-    }
-    #top3EntryBox.open {
-      display: block;
-    }
+    #top3EntryBox { display: none; }
+    #top3EntryBox.open { display: block; }
   </style>
 </head>
 <body>
@@ -180,7 +177,7 @@
     <div class="card">
       <div class="card-label">Top 3 Signals Today</div>
       <div class="card-value" id="sigTop3Count">0 / 3</div>
-      <div class="card-foot">Auto ORB Stranger • 1-OTM Option (1 Lot)</div>
+      <div class="card-foot">U13 Final Stranger • 1-OTM Option (1 Lot)</div>
     </div>
     <div class="card">
       <div class="card-label">Live Top-3 P&amp;L</div>
@@ -192,7 +189,7 @@
   <div class="section-shell">
     <div class="section-shell-head">
       <div class="section-shell-title">
-        <span>🏆 Top 3 Signals of the Day (Auto ORB Stranger + Live P&amp;L)</span>
+        <span>🏆 Top 3 Signals of the Day (U13 Final Stranger + Live P&amp;L)</span>
       </div>
       <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
         <button type="button" class="btn btn-sm btn-primary" id="manualScanBtn" onclick="triggerImmediateScan()">Scan Now</button>
@@ -215,28 +212,15 @@
   <div class="section-shell" id="top3EntryBox">
     <div class="section-shell-head">
       <div class="section-shell-title">
-        <span>⚡ Manual Signal Entry (Top 3 Max • 1 Lot)</span>
+        <span>⚡ Manual Signal Entry (U13 Whitelist • Top 3 Max • 1 Lot)</span>
       </div>
       <button type="button" class="btn btn-sm" onclick="toggleManualSignalBox(false)">Hide</button>
     </div>
 
     <div class="entry-strip-grid">
       <div>
-        <label style="display:block; font-size:10px; font-weight:700; color:var(--text-secondary); text-transform:uppercase; margin-bottom:4px;">Stock</label>
-        <select id="inSym" onchange="syncDefaults()">
-          <option value="HDFCBANK">HDFCBANK (Lot 1100 • 1:1.5 RR)</option>
-          <option value="ICICIBANK">ICICIBANK (Lot 700 • 1:2.0 RR)</option>
-          <option value="SBIN">SBIN (Lot 750 • 1:2.0 RR)</option>
-          <option value="AXISBANK">AXISBANK (Lot 625 • 1:2.0 RR)</option>
-          <option value="KOTAKBANK">KOTAKBANK (Lot 400 • 1:2.0 RR)</option>
-          <option value="RELIANCE">RELIANCE (Lot 500 • 1:2.0 RR)</option>
-          <option value="INFY">INFY (Lot 400 • 1:2.0 RR)</option>
-          <option value="TCS">TCS (Lot 175 • 1:2.5 RR)</option>
-          <option value="M&M">M&amp;M (Lot 175 • 1:2.5 RR)</option>
-          <option value="TATAMOTORS">TATAMOTORS (Lot 550 • 1:2.0 RR)</option>
-          <option value="BEL">BEL (Lot 1425 • 1:1.5 RR)</option>
-          <option value="HAL">HAL (Lot 150 • 1:2.5 RR)</option>
-        </select>
+        <label style="display:block; font-size:10px; font-weight:700; color:var(--text-secondary); text-transform:uppercase; margin-bottom:4px;">Stock (from traderules.js)</label>
+        <select id="inSym" onchange="syncDefaults()"></select>
       </div>
 
       <div>
@@ -275,22 +259,27 @@
 </div>
 
 <script>
-  const LOT_MAP = {
-    'HDFCBANK':   { lot: 1100, rr: 1.5, ltp: 878.95 },
-    'ICICIBANK':  { lot: 700,  rr: 2.0, ltp: 1322.00 },
-    'SBIN':       { lot: 750,  rr: 2.0, ltp: 842.00 },
-    'AXISBANK':   { lot: 625,  rr: 2.0, ltp: 1148.00 },
-    'KOTAKBANK':  { lot: 400,  rr: 2.0, ltp: 1785.00 },
-    'RELIANCE':   { lot: 500,  rr: 2.0, ltp: 1278.00 },
-    'INFY':       { lot: 400,  rr: 2.0, ltp: 1915.00 },
-    'TCS':        { lot: 175,  rr: 2.5, ltp: 4280.00 },
-    'M&M':        { lot: 175,  rr: 2.5, ltp: 3025.00 },
-    'TATAMOTORS': { lot: 550,  rr: 2.0, ltp: 792.00 },
-    'BEL':        { lot: 1425, rr: 1.5, ltp: 314.50 },
-    'HAL':        { lot: 150,  rr: 2.5, ltp: 5425.00 }
-  };
-
   let manualBoxOpen = false;
+
+  function getU13List() {
+    return (window.RULEBOOK && window.RULEBOOK.U13 && Array.isArray(window.RULEBOOK.U13.whitelist))
+      ? window.RULEBOOK.U13.whitelist
+      : [];
+  }
+
+  function getU13Lot(sym) {
+    const clean = String(sym || '').toUpperCase();
+    const found = getU13List().find(x => x.sym === clean);
+    return found ? Number(found.lot) : 500;
+  }
+
+  function populateU13Dropdown() {
+    const sel = document.getElementById('inSym');
+    if (!sel) return;
+    sel.innerHTML = getU13List()
+      .map(x => `<option value="${x.sym}">${x.sym} (Lot ${x.lot})</option>`)
+      .join('');
+  }
 
   function getTodayIstDate() {
     if (typeof window.getIstClockInfo === 'function') {
@@ -319,20 +308,20 @@
         return { ltp: Number(q.ltp), chp: Number(q.chp || 0), isRealLive: true };
       }
     }
-    const base = LOT_MAP[sym] || { ltp: 1000 };
-    return { ltp: base.ltp, chp: 0, isRealLive: false };
+    return { ltp: 1000.00, chp: 0, isRealLive: false };
   }
 
   function buildSetupForStock(sym, side, overrideOpt, overrideSpot) {
-    const cleanSym = String(sym || 'HDFCBANK').toUpperCase();
+    const cleanSym = String(sym || (getU13List()[0]?.sym || 'HDFCBANK')).toUpperCase();
     const cleanSide = side === 'PE' ? 'PE' : 'CE';
-    const meta = LOT_MAP[cleanSym] || { lot: 500, rr: 2.0, ltp: 1000 };
+    const lot = getU13Lot(cleanSym);
+    const rr = 2.5; // U13 Final Stranger: -₹2,000 SL / +₹5,000 TP (1 : 2.5)
     const spot = overrideSpot && Number(overrideSpot) > 0
       ? { ltp: Number(overrideSpot), chp: getLiveSpot(cleanSym).chp, isRealLive: true }
       : getLiveSpot(cleanSym);
 
     const strike = typeof window.calcOneOtmStrike === 'function'
-      ? window.calcOneOtmStrike(spot.ltp, cleanSide)
+      ? window.calcOneOtmStrike(spot.ltp, cleanSide, cleanSym)
       : `${Math.round(spot.ltp)} ${cleanSide}`;
 
     const opt = overrideOpt && String(overrideOpt).trim()
@@ -345,8 +334,8 @@
       ? Math.round((entry - riskPts) * 20) / 20
       : Math.round((entry + riskPts) * 20) / 20;
     const tp = cleanSide === 'CE'
-      ? Math.round((entry + riskPts * meta.rr) * 20) / 20
-      : Math.round((entry - riskPts * meta.rr) * 20) / 20;
+      ? Math.round((entry + riskPts * rr) * 20) / 20
+      : Math.round((entry - riskPts * rr) * 20) / 20;
 
     return {
       sym: cleanSym,
@@ -355,17 +344,18 @@
       entry,
       sl,
       tp,
-      lot: meta.lot,
-      rr: meta.rr,
+      lot,
+      rr,
       spotLtp: spot.ltp,
       spotChp: spot.chp
     };
   }
 
   function syncDefaults() {
-    const sym = document.getElementById('inSym').value;
-    const side = document.getElementById('inSide').value;
-    const built = buildSetupForStock(sym, side);
+    const symEl = document.getElementById('inSym');
+    const sideEl = document.getElementById('inSide');
+    if (!symEl || !symEl.value) return;
+    const built = buildSetupForStock(symEl.value, sideEl.value);
 
     document.getElementById('inOpt').value = built.opt;
     document.getElementById('inEntry').value = built.entry.toFixed(2);
@@ -409,7 +399,7 @@
     }
 
     const selSym = document.getElementById('inSym');
-    if (selSym && LOT_MAP[targetSym]) selSym.value = targetSym;
+    if (selSym && getU13List().some(x => x.sym === targetSym)) selSym.value = targetSym;
     const selSide = document.getElementById('inSide');
     if (selSide && (targetSide === 'CE' || targetSide === 'PE')) selSide.value = targetSide;
 
@@ -464,7 +454,7 @@
       btn.disabled = true;
       btn.textContent = 'Scanning...';
     }
-    if (statusTag) statusTag.textContent = 'SCANNING ORB STRANGER...';
+    if (statusTag) statusTag.textContent = 'SCANNING U13...';
 
     try {
       if (typeof window.fetchFyersLiveQuotes === 'function') {
@@ -491,7 +481,7 @@
   function computeSignalLiveMetrics(sig) {
     const sym = sig.symbol || (sig.option ? sig.option.split(' ')[0] : 'HDFCBANK');
     const spot = getLiveSpot(sym);
-    const lot = Number(sig.lotSize) || (LOT_MAP[sym]?.lot || 500);
+    const lot = Number(sig.lotSize) || getU13Lot(sym);
     const dirOk = isStrictDirectionValid(sig, spot);
 
     if (spot.isRealLive && Number(sig.entry) < spot.ltp * 0.25 && sig.status === 'OPEN') {
@@ -520,7 +510,6 @@
     const stockMovePts = dirSign * (currentPx - entry);
     const stockMovePct = entry > 0 ? (stockMovePts / entry) * 100 : 0;
 
-    // 1-OTM Option Delta (~0.55) * 1 Lot Quantity
     const optionDelta = 0.55;
     const pnlINR = (sig.status !== 'OPEN' && Number.isFinite(Number(sig.pnl)) && sig.pnl !== 0)
       ? Number(sig.pnl)
@@ -571,7 +560,7 @@
     const entry = parseFloat(document.getElementById('inEntry').value);
     const sl = parseFloat(document.getElementById('inSl').value);
     const tp = parseFloat(document.getElementById('inTp').value);
-    const meta = LOT_MAP[sym] || { lot: 500, rr: 2.0 };
+    const lot = getU13Lot(sym);
 
     if (!opt || !(entry > 0) || !(sl > 0) || !(tp > 0)) {
       alert('Enter valid Contract, Entry, Stop Loss, and Target.');
@@ -585,8 +574,8 @@
       symbol: sym,
       option: opt,
       side: side,
-      lotSize: meta.lot,
-      rrLabel: `1 : ${meta.rr}`,
+      lotSize: lot,
+      rrLabel: '1 : 2.5',
       entry: entry,
       sl: sl,
       tp: tp,
@@ -640,13 +629,13 @@
     const container = document.getElementById('top3ListContainer');
 
     if (!top3.length) {
-      const fyersActive = typeof window.isFyersLiveActive === 'function' && window.isFyersLiveActive();
+      const upstoxActive = typeof window.isFyersLiveActive === 'function' && window.isFyersLiveActive();
       const clk = typeof window.getIstClockInfo === 'function' ? window.getIstClockInfo() : { canTriggerNew: true };
-      const msg = !fyersActive
-        ? 'Connect Fyers Live Token on Profile to activate the ORB Stranger auto-scanner.'
+      const msg = !upstoxActive
+        ? 'Connect Upstox Daily Access Token on 7. Profile to activate the U13 Final Stranger scanner.'
         : !clk.canTriggerNew
-          ? 'ORB Stranger auto-scanner runs between 9:30 AM and 2:30 PM IST. No setup matched yet.'
-          : 'Scanning live NSE F&O stocks for 15m ORB + 5m breakout, RVOL ≥ 1.3x, VWAP alignment, and full ATR target headroom...';
+          ? 'U13 Final Stranger scanner runs between 9:30 AM and 11:30 AM IST. No setup matched yet.'
+          : 'Scanning live U13 NSE F&O stocks from traderules.js for 15m ORB + 5m breakout...';
       container.innerHTML = `<p style="color:var(--text-secondary); font-size:13px;">${msg}</p>`;
       document.getElementById('sigLivePnl').textContent = '₹0.00';
       document.getElementById('sigLivePnl').className = 'card-value';
@@ -666,7 +655,7 @@
         : `<span class="tag tag-bear">AGAINST DIRECTION (${sig.side})</span>`;
 
       const autoTag = sig.autoTriggered
-        ? `<span class="tag tag-accent">ORB STRANGER AUTO</span>`
+        ? `<span class="tag tag-accent">U13 AUTO</span>`
         : `<span class="tag tag-accent">#${idx + 1} TOP SIGNAL</span>`;
 
       return `
@@ -745,7 +734,7 @@
     pnlEl.className = 'card-value ' + (totalLivePnl >= 0 ? 'pos' : 'neg');
   }
 
-  fetch('common.html')
+  fetch('common.html', { cache: 'no-store' })
     .then(r => r.text())
     .then(html => {
       const doc = new DOMParser().parseFromString(html, 'text/html');
@@ -770,6 +759,7 @@
       document.querySelectorAll('[data-page="signals.html"]').forEach(el => el.classList.add('active'));
       if (typeof window.applyGlobalChrome === 'function') window.applyGlobalChrome();
 
+      populateU13Dropdown();
       autoLockIncomingSignal();
       renderTop3Signals();
       triggerImmediateScan();
