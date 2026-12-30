@@ -1871,30 +1871,42 @@
       const sched = window.getScheduledIndexInfo();
       const idxKey = window.toUpstoxInstrumentKey('NIFTY');
       const idxCandles = idxKey ? await fetchUpstox5mCandles(idxKey) : [];
-      if (idxCandles.length >= 4) {
+
+      // Mon: 30m ORB (6 x 5m candles, 09:15-09:45) | Tue-Fri: 15m ORB (3 x 5m candles, 09:15-09:30)
+      const orbBarCount = sched.weekday === 'Mon' ? 6 : 3;
+      const inActiveWindow = (m) => {
+        if (sched.weekday === 'Mon') return m >= 585 && m <= 690; // 09:45 - 11:30
+        if (sched.weekday === 'Tue') return m >= 675 && m <= 750; // 11:15 - 12:30 only (skip PM)
+        return (m >= 675 && m <= 750) || (m >= 795 && m <= 905); // 11:15 - 12:30 & 13:15 - 15:05
+      };
+
+      if (idxCandles.length > orbBarCount + 1) {
+        const orbSlice = idxCandles.slice(0, orbBarCount);
+        const orbHigh = Math.max(...orbSlice.map(c => Number(c[2])));
+        const orbLow = Math.min(...orbSlice.map(c => Number(c[3])));
         let addedIdx = 0;
-        let runHigh = Number(idxCandles[0][2]);
-        let runLow = Number(idxCandles[0][3]);
 
-        for (let i = 1; i < idxCandles.length; i++) {
+        for (let i = orbBarCount + 1; i < idxCandles.length; i++) {
           if (addedIdx >= 1) break;
+          const [pTs, pO, pH, pL, pC] = idxCandles[i - 1];
           const [ts, o, h, l, c] = idxCandles[i];
+
           const cTime = new Date(ts * 1000);
-          const istParts = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Kolkata', hour: 'numeric', minute: 'numeric', hourCycle: 'h23' }).formatToParts(cTime);
-          const cMins = Number((istParts.find(p => p.type === 'hour') || {}).value) * 60 + Number((istParts.find(p => p.type === 'minute') || {}).value);
+          const istParts = new Intl.DateTimeFormat('en-US', {
+            timeZone: 'Asia/Kolkata', hour: 'numeric', minute: 'numeric', hourCycle: 'h23'
+          }).formatToParts(cTime);
+          const cMins = Number((istParts.find(p => p.type === 'hour') || {}).value) * 60 +
+                        Number((istParts.find(p => p.type === 'minute') || {}).value);
 
-          const prevHigh = runHigh;
-          const prevLow = runLow;
-          runHigh = Math.max(runHigh, Number(h));
-          runLow = Math.min(runLow, Number(l));
-          if (cMins < 570 || cMins >= 870) continue;
+          if (!inActiveWindow(cMins)) continue;
 
-          const eqMid = (prevHigh + prevLow) / 2;
-          const sweepCe = Number(l) < prevLow && Number(c) > prevLow && Number(c) <= eqMid && Number(c) > Number(o);
-          const sweepPe = Number(h) > prevHigh && Number(c) < prevHigh && Number(c) >= eqMid && Number(c) < Number(o);
+          // Strict 2-bar BODY-CLOSE trap (wicks ignored):
+          // Bar i-1 body closes OUTSIDE ORB, Bar i body closes BACK INSIDE ORB
+          const trapBullCe = Number(pC) < orbLow && Number(c) > orbLow && Number(c) < orbHigh && Number(c) > Number(o);
+          const trapBearPe = Number(pC) > orbHigh && Number(c) < orbHigh && Number(c) > orbLow && Number(c) < Number(o);
 
-          if (sweepCe || sweepPe) {
-            const side = sweepCe ? 'CE' : 'PE';
+          if (trapBullCe || trapBearPe) {
+            const side = trapBullCe ? 'CE' : 'PE';
             const optInfo = await window.resolveUpstoxOptionKey(Number(c), side, sched.strikeType, token);
             if (!optInfo || !(optInfo.ltp > 0)) continue;
 
@@ -1909,15 +1921,21 @@
             let exitPrice = null;
             let exitTime = '—';
             let pnl = 0;
+            let beTriggered = false;
 
             if (optCandles.length) {
               const startIdx = optCandles.findIndex(oc => oc[0] === ts);
+              let activeSl = optSl;
               for (let j = (startIdx >= 0 ? startIdx + 1 : 0); j < optCandles.length; j++) {
                 const [fTs, , fH, fL] = optCandles[j];
-                if (Number(fL) <= optSl) {
-                  exitPrice = optSl;
+                if (!beTriggered && Number(fH) >= optEntry + sched.trailTrig) {
+                  beTriggered = true;
+                  activeSl = optBe;
+                }
+                if (Number(fL) <= activeSl) {
+                  exitPrice = activeSl;
                   exitTime = formatEpochIst(fTs);
-                  status = 'LOSS_SL';
+                  status = beTriggered ? 'BE' : 'LOSS_SL';
                   pnl = Math.round((exitPrice - optEntry) * 65);
                   break;
                 }
@@ -1941,9 +1959,10 @@
               lotSize: 65,
               priceMode: 'OPTION',
               entry: optEntry,
-              sl: optSl,
+              sl: beTriggered ? optBe : optSl,
               tp: optTp,
               be: optBe,
+              beTriggered,
               exitPrice,
               entryTime: formatEpochIst(ts),
               exitTime,
@@ -1954,7 +1973,7 @@
 
             addedIdx++;
             changed = true;
-            i += 3;
+            break;
           }
         }
       }
