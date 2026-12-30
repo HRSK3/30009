@@ -8,6 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<script src="traderules.js"></script>
 <script>
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
@@ -882,11 +883,11 @@
         <div class="sidebar-rules-card">
           <div style="font-weight:800; color:var(--accent); margin-bottom:6px; letter-spacing:0.4px;">TERMINAL RULES</div>
           <div style="display:grid; gap:4px; line-height:1.4;">
-            <div>1. Stocks: U13 Final Stranger</div>
-            <div>2. Indices: NIFTY 5D ORB Trap</div>
-            <div>3. Mon–Fri: NIFTY Only (Lot 65)</div>
-            <div>4. 1-OTM / ATM • 1 Lot Per Trade</div>
-            <div>5. Auto Square-Off at 3:15 PM</div>
+            <div>1. Source: traderules.js</div>
+            <div>2. Stocks: U13 Final Stranger</div>
+            <div>3. Indices: NIFTY 5D ORB Trap</div>
+            <div>4. Limit Orders • 1 Lot / Trade</div>
+            <div>5. Hard EOD Exit: 15:15 IST</div>
           </div>
         </div>
       </aside>
@@ -1003,22 +1004,8 @@
     'TRENT': 'NSE_EQ|INE849A01020'
   };
 
-  /* Exact locked 13-Stock Universe (U13 — TCS excluded) */
-  window.ORB_UNIVERSE = [
-    { sym: 'SUNPHARMA',  lot: 350, rr: 2.0 },
-    { sym: 'HDFCBANK',   lot: 550, rr: 1.5 },
-    { sym: 'ICICIBANK',  lot: 700, rr: 2.0 },
-    { sym: 'AXISBANK',   lot: 625, rr: 2.0 },
-    { sym: 'SBIN',       lot: 750, rr: 2.0 },
-    { sym: 'RELIANCE',   lot: 500, rr: 2.0 },
-    { sym: 'BHARTIARTL', lot: 475, rr: 2.0 },
-    { sym: 'INFY',       lot: 400, rr: 2.0 },
-    { sym: 'M&M',        lot: 175, rr: 2.5 },
-    { sym: 'BAJFINANCE', lot: 125, rr: 2.0 },
-    { sym: 'HAL',        lot: 150, rr: 2.5 },
-    { sym: 'LT',         lot: 150, rr: 2.0 },
-    { sym: 'TRENT',      lot: 100, rr: 2.5 }
-  ];
+  /* Rules loaded from traderules.js */
+  window.ORB_UNIVERSE = (window.RULEBOOK && window.RULEBOOK.U13 && window.RULEBOOK.U13.whitelist) || [];
 
   window.toBareSymbol = function(rawSym) {
     if (!rawSym) return '';
@@ -1680,40 +1667,144 @@
     const wd = getP('weekday');
     const mins = Number(getP('hour')) * 60 + Number(getP('minute'));
     const isWeekday = !['Sat', 'Sun'].includes(wd);
+    const eodMins = (window.RULEBOOK && window.RULEBOOK.EOD_EXIT_MINS) || 915;
     return {
       weekday: wd,
       mins,
       isMarketOpen: isWeekday && mins >= 555 && mins < 930,
       canTriggerNew: isWeekday && mins >= 570 && mins < 870,
-      isSquareOffTime: isWeekday && mins >= 915,
+      isSquareOffTime: isWeekday && mins >= eodMins,
       dateStr: new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(now),
       timeStr: now.toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', hour12: true })
     };
   };
 
-  /* Locked strictly to NIFTY 50 (no SENSEX on Tue/Wed) with 5 Day Universe rules */
+  /* Delegate directly to traderules.js */
   window.getScheduledIndexInfo = function() {
-    const wd = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Kolkata', weekday: 'short' }).format(new Date());
-    if (wd === 'Mon') {
-      return {
-        weekday: wd, sym: 'NIFTY', lot: 65, step: 50,
-        strikeType: '1-OTM', slPts: 20, tpPts: 60, trailTrig: 30, bePts: 6,
-        windowTxt: '09:45–11:30 IST • ≥3/4 Filters'
-      };
-    }
-    if (wd === 'Tue') {
-      return {
-        weekday: wd, sym: 'NIFTY', lot: 65, step: 50,
-        strikeType: 'ATM', slPts: 30, tpPts: 90, trailTrig: 45, bePts: 10,
-        windowTxt: '11:15–12:30 IST (0DTE • Skip PM)'
-      };
-    }
-    return {
-      weekday: wd, sym: 'NIFTY', lot: 65, step: 50,
-      strikeType: '1-OTM', slPts: 20, tpPts: 60, trailTrig: 30, bePts: 6,
-      windowTxt: '11:15–12:30 & 13:15–15:05 IST'
-    };
+    return typeof window.getNiftyDayConfig === 'function' ? window.getNiftyDayConfig() : null;
   };
+
+  /* Shared helper to fetch Upstox intraday 5-minute candles */
+  window.fetchUpstox5mCandles = async function(ikey, token) {
+    try {
+      const url = `https://api.upstox.com/v2/historical-candle/intraday/${encodeURIComponent(ikey)}/1minute`;
+      const res = await fetch(url, {
+        method: 'GET',
+        headers: { 'Authorization': `Bearer ${token}`, 'Accept': 'application/json' }
+      });
+      if (!res.ok) return [];
+      const j = await res.json();
+      const raw1m = j && j.data && Array.isArray(j.data.candles) ? j.data.candles.slice().reverse() : [];
+      if (!raw1m.length) return [];
+
+      const buckets = {};
+      for (const c of raw1m) {
+        const dt = new Date(c[0]);
+        const epochSec = Math.floor(dt.getTime() / 1000);
+        const b5 = Math.floor(epochSec / 300) * 300;
+        if (!buckets[b5]) {
+          buckets[b5] = [b5, Number(c[1]), Number(c[2]), Number(c[3]), Number(c[4]), Number(c[5] || 0)];
+        } else {
+          buckets[b5][2] = Math.max(buckets[b5][2], Number(c[2]));
+          buckets[b5][3] = Math.min(buckets[b5][3], Number(c[3]));
+          buckets[b5][4] = Number(c[4]);
+          buckets[b5][5] += Number(c[5] || 0);
+        }
+      }
+      return Object.values(buckets).sort((a, b) => a[0] - b[0]);
+    } catch (e) {
+      return [];
+    }
+  };
+
+  function formatEpochIst(sec) {
+    return new Date(sec * 1000).toLocaleTimeString('en-IN', {
+      timeZone: 'Asia/Kolkata',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: true
+    });
+  }
+
+  /* Shared NIFTY entry builder using traderules.js evaluateNiftySignal() */
+  async function tryEvaluateAndRecordNifty(st, clk, token, isCatchUp) {
+    if (typeof window.evaluateNiftySignal !== 'function' || !window.RULEBOOK) return false;
+    const niftyRule = window.RULEBOOK.NIFTY;
+    const idxCandles = await window.fetchUpstox5mCandles(niftyRule.instrumentKey, token);
+    const sig = window.evaluateNiftySignal(idxCandles, clk.weekday);
+    if (!sig) return false;
+
+    const cfg = sig.config;
+    const optInfo = await window.resolveUpstoxOptionKey(sig.spotPrice, sig.side, cfg.strikeMode, token);
+    if (!optInfo || !(optInfo.ltp > 0)) return false;
+
+    let optEntry = Number(optInfo.ltp.toFixed(2));
+    const optCandles = isCatchUp ? await window.fetchUpstox5mCandles(optInfo.instrumentKey, token) : [];
+    if (optCandles.length) {
+      const matchCandle = optCandles.find(oc => oc[0] === sig.ts);
+      if (matchCandle) optEntry = Number(Number(matchCandle[4]).toFixed(2));
+    }
+
+    const optSl = Number(Math.max(0.05, optEntry - cfg.slPts).toFixed(2));
+    const optTp = Number((optEntry + cfg.tpPts).toFixed(2));
+    const optBe = Number((optEntry + cfg.bePts).toFixed(2));
+
+    let status = 'OPEN';
+    let exitPrice = null;
+    let exitTime = '—';
+    let pnl = 0;
+    let beTriggered = false;
+
+    if (optCandles.length) {
+      const startIdx = optCandles.findIndex(oc => oc[0] === sig.ts);
+      let activeSl = optSl;
+      for (let j = (startIdx >= 0 ? startIdx + 1 : 0); j < optCandles.length; j++) {
+        const [fTs, , fH, fL] = optCandles[j];
+        if (!beTriggered && Number(fH) >= optEntry + cfg.beTriggerPts) {
+          beTriggered = true;
+          activeSl = optBe;
+        }
+        if (Number(fL) <= activeSl) {
+          exitPrice = activeSl;
+          exitTime = formatEpochIst(fTs);
+          status = beTriggered ? 'BE' : 'LOSS_SL';
+          pnl = Math.round((exitPrice - optEntry) * niftyRule.lotSize);
+          break;
+        }
+        if (Number(fH) >= optTp) {
+          exitPrice = optTp;
+          exitTime = formatEpochIst(fTs);
+          status = 'WIN_TP1';
+          pnl = Math.round((exitPrice - optEntry) * niftyRule.lotSize);
+          break;
+        }
+      }
+    }
+
+    st.indexSignals.unshift({
+      id: 'IDX-' + sig.ts + '-0',
+      date: clk.dateStr,
+      symbol: niftyRule.symbol,
+      option: optInfo.label,
+      instrumentKey: optInfo.instrumentKey,
+      side: sig.side,
+      lotSize: niftyRule.lotSize,
+      priceMode: 'OPTION',
+      entry: optEntry,
+      sl: beTriggered ? optBe : optSl,
+      tp: optTp,
+      be: optBe,
+      beTriggered,
+      exitPrice,
+      entryTime: formatEpochIst(sig.ts),
+      exitTime,
+      status,
+      pnl,
+      score: sig.score,
+      autoTriggered: true
+    });
+    return true;
+  }
 
   window.catchUpIntradaySignals = async function() {
     const token = window.getActiveUpstoxToken();
@@ -1722,261 +1813,11 @@
     if (window.CATCHUP_DONE_DATE === clk.dateStr) return;
 
     const st = window.getState();
-    const todayStockSigs = (st.signals || []).filter(s => s.date === clk.dateStr);
     const todayIdxSigs = (st.indexSignals || []).filter(s => s.date === clk.dateStr && s.symbol === 'NIFTY');
-    if (todayStockSigs.length > 0 && todayIdxSigs.length > 0) {
-      window.CATCHUP_DONE_DATE = clk.dateStr;
-      return;
-    }
-
-    const fetchUpstox5mCandles = async (ikey) => {
-      try {
-        const url = `https://api.upstox.com/v2/historical-candle/intraday/${encodeURIComponent(ikey)}/1minute`;
-        const res = await fetch(url, {
-          method: 'GET',
-          headers: { 'Authorization': `Bearer ${token}`, 'Accept': 'application/json' }
-        });
-        if (!res.ok) return [];
-        const j = await res.json();
-        const raw1m = j && j.data && Array.isArray(j.data.candles) ? j.data.candles.slice().reverse() : [];
-        if (!raw1m.length) return [];
-
-        const buckets = {};
-        for (const c of raw1m) {
-          const dt = new Date(c[0]);
-          const epochSec = Math.floor(dt.getTime() / 1000);
-          const b5 = Math.floor(epochSec / 300) * 300;
-          if (!buckets[b5]) {
-            buckets[b5] = [b5, Number(c[1]), Number(c[2]), Number(c[3]), Number(c[4]), Number(c[5] || 0)];
-          } else {
-            buckets[b5][2] = Math.max(buckets[b5][2], Number(c[2]));
-            buckets[b5][3] = Math.min(buckets[b5][3], Number(c[3]));
-            buckets[b5][4] = Number(c[4]);
-            buckets[b5][5] += Number(c[5] || 0);
-          }
-        }
-        return Object.values(buckets).sort((a, b) => a[0] - b[0]);
-      } catch (e) {
-        return [];
-      }
-    };
-
-    const formatEpochIst = (sec) => {
-      return new Date(sec * 1000).toLocaleTimeString('en-IN', {
-        timeZone: 'Asia/Kolkata',
-        hour: '2-digit',
-        minute: '2-digit',
-        hour12: true
-      });
-    };
-
     let changed = false;
 
-    if (todayStockSigs.length === 0) {
-      const usedSyms = new Set();
-      let addedCount = 0;
-
-      for (const item of window.ORB_UNIVERSE) {
-        if (addedCount >= 3) break;
-        const ikey = window.toUpstoxInstrumentKey(item.sym);
-        if (!ikey) continue;
-        const candles = await fetchUpstox5mCandles(ikey);
-        if (candles.length < 4) continue;
-
-        const orbCandles = candles.slice(0, 3);
-        const orh = Math.max(...orbCandles.map(c => Number(c[2])));
-        const orl = Math.min(...orbCandles.map(c => Number(c[3])));
-        const avgOrbVol = orbCandles.reduce((s, c) => s + Number(c[5] || 0), 0) / 3;
-        const orbRange = orh - orl;
-        if (!(orbRange > 0)) continue;
-
-        for (let i = 3; i < candles.length; i++) {
-          const [ts, o, h, l, c, vol] = candles[i];
-          const cTime = new Date(ts * 1000);
-          const istParts = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Kolkata', hour: 'numeric', minute: 'numeric', hourCycle: 'h23' }).formatToParts(cTime);
-          const cMins = Number((istParts.find(p => p.type === 'hour') || {}).value) * 60 + Number((istParts.find(p => p.type === 'minute') || {}).value);
-          if (cMins < 570 || cMins >= 870) continue;
-
-          const breakCe = Number(c) > orh && Number(c) > Number(o) && Number(vol) >= avgOrbVol * 1.15;
-          const breakPe = Number(c) < orl && Number(c) < Number(o) && Number(vol) >= avgOrbVol * 1.15;
-
-          if ((breakCe || breakPe) && !usedSyms.has(item.sym)) {
-            const side = breakCe ? 'CE' : 'PE';
-            const optInfo = await window.resolveUpstoxStockOptionKey(item.sym, Number(c), side, token);
-            if (!optInfo || !(optInfo.ltp > 0)) continue;
-
-            const optCandles = await fetchUpstox5mCandles(optInfo.instrumentKey);
-            const matchCandle = optCandles.find(oc => oc[0] === ts);
-            const optEntry = Number((matchCandle ? matchCandle[4] : optInfo.ltp).toFixed(2));
-            const slPts = Number((2000 / item.lot).toFixed(2));
-            const tpPts = Number((5000 / item.lot).toFixed(2));
-            const optSl = Number(Math.max(0.05, optEntry - slPts).toFixed(2));
-            const optTp = Number((optEntry + tpPts).toFixed(2));
-
-            let status = 'OPEN';
-            let exitPrice = null;
-            let exitTime = '—';
-            let pnl = 0;
-
-            if (optCandles.length) {
-              const startIdx = optCandles.findIndex(oc => oc[0] === ts);
-              for (let j = (startIdx >= 0 ? startIdx + 1 : 0); j < optCandles.length; j++) {
-                const [fTs, , fH, fL] = optCandles[j];
-                if (Number(fL) <= optSl) {
-                  exitPrice = optSl;
-                  exitTime = formatEpochIst(fTs);
-                  status = 'LOSS_SL';
-                  pnl = Math.round((exitPrice - optEntry) * item.lot);
-                  break;
-                }
-                if (Number(fH) >= optTp) {
-                  exitPrice = optTp;
-                  exitTime = formatEpochIst(fTs);
-                  status = 'WIN_TP1';
-                  pnl = Math.round((exitPrice - optEntry) * item.lot);
-                  break;
-                }
-              }
-            }
-
-            st.signals.unshift({
-              id: 'ORB-' + ts + '-' + item.sym,
-              date: clk.dateStr,
-              symbol: item.sym,
-              option: optInfo.label,
-              instrumentKey: optInfo.instrumentKey,
-              side,
-              lotSize: item.lot,
-              priceMode: 'OPTION',
-              rrLabel: '1 : 2.5',
-              entry: optEntry,
-              sl: optSl,
-              tp: optTp,
-              exitPrice,
-              entryTime: formatEpochIst(ts),
-              exitTime, status, pnl,
-              autoTriggered: true
-            });
-
-            usedSyms.add(item.sym);
-            addedCount++;
-            changed = true;
-            break;
-          }
-        }
-      }
-    }
-
     if (todayIdxSigs.length === 0) {
-      const sched = window.getScheduledIndexInfo();
-      const idxKey = window.toUpstoxInstrumentKey('NIFTY');
-      const idxCandles = idxKey ? await fetchUpstox5mCandles(idxKey) : [];
-
-      // Mon: 30m ORB (6 x 5m candles, 09:15-09:45) | Tue-Fri: 15m ORB (3 x 5m candles, 09:15-09:30)
-      const orbBarCount = sched.weekday === 'Mon' ? 6 : 3;
-      const inActiveWindow = (m) => {
-        if (sched.weekday === 'Mon') return m >= 585 && m <= 690; // 09:45 - 11:30
-        if (sched.weekday === 'Tue') return m >= 675 && m <= 750; // 11:15 - 12:30 only (skip PM)
-        return (m >= 675 && m <= 750) || (m >= 795 && m <= 905); // 11:15 - 12:30 & 13:15 - 15:05
-      };
-
-      if (idxCandles.length > orbBarCount + 1) {
-        const orbSlice = idxCandles.slice(0, orbBarCount);
-        const orbHigh = Math.max(...orbSlice.map(c => Number(c[2])));
-        const orbLow = Math.min(...orbSlice.map(c => Number(c[3])));
-        let addedIdx = 0;
-
-        for (let i = orbBarCount + 1; i < idxCandles.length; i++) {
-          if (addedIdx >= 1) break;
-          const [pTs, pO, pH, pL, pC] = idxCandles[i - 1];
-          const [ts, o, h, l, c] = idxCandles[i];
-
-          const cTime = new Date(ts * 1000);
-          const istParts = new Intl.DateTimeFormat('en-US', {
-            timeZone: 'Asia/Kolkata', hour: 'numeric', minute: 'numeric', hourCycle: 'h23'
-          }).formatToParts(cTime);
-          const cMins = Number((istParts.find(p => p.type === 'hour') || {}).value) * 60 +
-                        Number((istParts.find(p => p.type === 'minute') || {}).value);
-
-          if (!inActiveWindow(cMins)) continue;
-
-          // Strict 2-bar BODY-CLOSE trap (wicks ignored):
-          // Bar i-1 body closes OUTSIDE ORB, Bar i body closes BACK INSIDE ORB
-          const trapBullCe = Number(pC) < orbLow && Number(c) > orbLow && Number(c) < orbHigh && Number(c) > Number(o);
-          const trapBearPe = Number(pC) > orbHigh && Number(c) < orbHigh && Number(c) > orbLow && Number(c) < Number(o);
-
-          if (trapBullCe || trapBearPe) {
-            const side = trapBullCe ? 'CE' : 'PE';
-            const optInfo = await window.resolveUpstoxOptionKey(Number(c), side, sched.strikeType, token);
-            if (!optInfo || !(optInfo.ltp > 0)) continue;
-
-            const optCandles = await fetchUpstox5mCandles(optInfo.instrumentKey);
-            const matchCandle = optCandles.find(oc => oc[0] === ts);
-            const optEntry = Number((matchCandle ? matchCandle[4] : optInfo.ltp).toFixed(2));
-            const optSl = Number(Math.max(0.05, optEntry - sched.slPts).toFixed(2));
-            const optTp = Number((optEntry + sched.tpPts).toFixed(2));
-            const optBe = Number((optEntry + sched.bePts).toFixed(2));
-
-            let status = 'OPEN';
-            let exitPrice = null;
-            let exitTime = '—';
-            let pnl = 0;
-            let beTriggered = false;
-
-            if (optCandles.length) {
-              const startIdx = optCandles.findIndex(oc => oc[0] === ts);
-              let activeSl = optSl;
-              for (let j = (startIdx >= 0 ? startIdx + 1 : 0); j < optCandles.length; j++) {
-                const [fTs, , fH, fL] = optCandles[j];
-                if (!beTriggered && Number(fH) >= optEntry + sched.trailTrig) {
-                  beTriggered = true;
-                  activeSl = optBe;
-                }
-                if (Number(fL) <= activeSl) {
-                  exitPrice = activeSl;
-                  exitTime = formatEpochIst(fTs);
-                  status = beTriggered ? 'BE' : 'LOSS_SL';
-                  pnl = Math.round((exitPrice - optEntry) * 65);
-                  break;
-                }
-                if (Number(fH) >= optTp) {
-                  exitPrice = optTp;
-                  exitTime = formatEpochIst(fTs);
-                  status = 'WIN_TP1';
-                  pnl = Math.round((exitPrice - optEntry) * 65);
-                  break;
-                }
-              }
-            }
-
-            st.indexSignals.unshift({
-              id: 'IDX-' + ts + '-' + addedIdx,
-              date: clk.dateStr,
-              symbol: 'NIFTY',
-              option: optInfo.label,
-              instrumentKey: optInfo.instrumentKey,
-              side,
-              lotSize: 65,
-              priceMode: 'OPTION',
-              entry: optEntry,
-              sl: beTriggered ? optBe : optSl,
-              tp: optTp,
-              be: optBe,
-              beTriggered,
-              exitPrice,
-              entryTime: formatEpochIst(ts),
-              exitTime,
-              status,
-              pnl,
-              autoTriggered: true
-            });
-
-            addedIdx++;
-            changed = true;
-            break;
-          }
-        }
-      }
+      changed = await tryEvaluateAndRecordNifty(st, clk, token, true);
     }
 
     window.CATCHUP_DONE_DATE = clk.dateStr;
@@ -1987,7 +1828,7 @@
   };
 
   window.runAutoOrbStrangerScanner = async function() {
-    if (!window.hasAutonomousFeedCredentials()) return;
+    if (!window.hasAutonomousFeedCredentials() || !window.RULEBOOK) return;
     const token = window.getActiveUpstoxToken();
     const clk = window.getIstClockInfo();
     const st = window.getState();
@@ -2030,115 +1871,6 @@
       }
     }
 
-    const todaySignals = st.signals.filter(s => s.date === clk.dateStr);
-    if (clk.canTriggerNew && todaySignals.length < 3) {
-      let techMap = {};
-      try {
-        const res = await fetch('https://scanner.tradingview.com/india/scan', {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
-          body: JSON.stringify({
-            symbols: { tickers: window.ORB_UNIVERSE.map(x => window.toFyersSymbol(x.sym)) },
-            columns: ['close', 'change', 'high', 'low', 'open', 'ATR', 'relative_volume_10d_calc', 'Recommend.All|5', 'Recommend.All|15', 'Recommend.All', 'VWAP']
-          })
-        });
-        if (res.ok) {
-          const j = await res.json();
-          (j.data || []).forEach(row => {
-            if (!row || !row.d) return;
-            const bare = window.toBareSymbol(row.s);
-            const [c, ch, h, l, o, atr, rv, r5, r15, rd, vwap] = row.d;
-            techMap[bare] = {
-              c: Number(c || 0), ch: Number(ch || 0), h: Number(h || 0), l: Number(l || 0),
-              o: Number(o || 0), atr: Number(atr || 0), rv: Number(rv || 0),
-              r5: Number(r5 || 0), r15: Number(r15 || 0), rd: Number(rd || 0), vwap: Number(vwap || 0)
-            };
-          });
-        }
-      } catch (e) {}
-
-      const usedSyms = new Set(todaySignals.map(s => s.symbol));
-      const candidates = [];
-
-      for (const item of window.ORB_UNIVERSE) {
-        if (usedSyms.has(item.sym)) continue;
-        const q = window.getLiveQuote(item.sym);
-        const t = techMap[item.sym];
-        if (!q || !t || !(Number(q.ltp) > 0) || !(t.atr > 0)) continue;
-
-        const ltp = Number(q.ltp);
-        const chp = Number(q.chp || t.ch || 0);
-        const openPx = Number(q.open || t.o || ltp);
-        const highPx = Math.max(Number(q.high || 0), t.h, ltp);
-        const lowPx = Math.min(Number(q.low || Infinity), t.l || ltp, ltp);
-        const vwapPx = Number(q.vwap || t.vwap || 0);
-
-        if (t.rv < 1.3) continue;
-        const avgScore = (t.r5 + t.r15) / 2;
-        if (Math.abs(avgScore) < 0.30 || Math.sign(t.r5) !== Math.sign(t.r15)) continue;
-        if (Math.abs(t.r5) < 0.25 || Math.abs(t.r15) < 0.25) continue;
-
-        const isUp = avgScore > 0;
-        const dirSign = isUp ? 1 : -1;
-        if (Math.sign(t.rd) === -dirSign && Math.abs(t.rd) >= 0.15) continue;
-        if (dirSign * (ltp - openPx) <= 0) continue;
-        if (dirSign * chp <= 0.25) continue;
-        if (vwapPx > 0 && dirSign * (ltp - vwapPx) <= 0) continue;
-
-        const orbLevel = isUp ? highPx : lowPx;
-        if (Math.abs(orbLevel - ltp) / ltp * 100 > 0.6) continue;
-
-        const riskPts = Math.max(1, Math.round((0.55 * t.atr) * 20) / 20);
-        const tpDist = riskPts * item.rr;
-        const usedRange = Math.max(0, highPx - lowPx);
-        const remainingAtrFuel = Math.max(0, t.atr - usedRange);
-
-        if (usedRange > 0.85 * t.atr) continue;
-        if (remainingAtrFuel < tpDist * 1.15) continue;
-
-        const side = isUp ? 'CE' : 'PE';
-        const optInfo = await window.resolveUpstoxStockOptionKey(item.sym, ltp, side, token);
-        if (!optInfo || !(optInfo.ltp > 0)) continue;
-
-        const optEntry = Number(optInfo.ltp.toFixed(2));
-        const slPts = Number((2000 / item.lot).toFixed(2));
-        const tpPts = Number((5000 / item.lot).toFixed(2));
-        const optSl = Number(Math.max(0.05, optEntry - slPts).toFixed(2));
-        const optTp = Number((optEntry + tpPts).toFixed(2));
-
-        candidates.push({
-          score: Math.abs(avgScore) * 3 + Math.min(t.rv, 4) * 0.5 + (remainingAtrFuel / Math.max(1, tpDist)),
-          signal: {
-            id: 'ORB-' + Date.now().toString().slice(-5) + '-' + item.sym,
-            date: clk.dateStr,
-            symbol: item.sym,
-            option: optInfo.label,
-            instrumentKey: optInfo.instrumentKey,
-            side,
-            lotSize: item.lot,
-            priceMode: 'OPTION',
-            rrLabel: '1 : 2.5',
-            entry: optEntry,
-            sl: optSl,
-            tp: optTp,
-            exitPrice: null,
-            entryTime: clk.timeStr,
-            exitTime: '—',
-            status: 'OPEN',
-            pnl: 0,
-            autoTriggered: true
-          }
-        });
-      }
-
-      candidates.sort((a, b) => b.score - a.score);
-      const slotsLeft = 3 - todaySignals.length;
-      for (const pick of candidates.slice(0, slotsLeft)) {
-        st.signals.unshift(pick.signal);
-        changed = true;
-      }
-    }
-
     if (changed) {
       window.saveState(st);
       window.dispatchEvent(new CustomEvent('fyersQuotesUpdated', { detail: window.LIVE_QUOTES_CACHE }));
@@ -2146,10 +1878,10 @@
   };
 
   window.runAutoIndexIctScanner = async function() {
-    if (!window.hasAutonomousFeedCredentials()) return;
+    if (!window.hasAutonomousFeedCredentials() || !window.RULEBOOK) return;
     const token = window.getActiveUpstoxToken();
     const clk = window.getIstClockInfo();
-    const sched = window.getScheduledIndexInfo();
+    const cfg = window.getNiftyDayConfig(clk.weekday);
     const st = window.getState();
     st.indexSignals = st.indexSignals || [];
     let changed = false;
@@ -2173,11 +1905,10 @@
           const optEntry = Number(sig.entry);
           const optSl = Number(sig.sl);
           const optTp = Number(sig.tp);
-          const lot = Number(sig.lotSize) || 65;
+          const lot = Number(sig.lotSize) || window.RULEBOOK.NIFTY.lotSize;
 
-          // Auto-trigger Trailing BE per rulebook (Tue: +45 -> BE +10 | Mon/Wed-Fri: +30 -> BE +6)
-          const trailTriggerPx = optEntry + sched.trailTrig;
-          const optBePx = Number((optEntry + sched.bePts).toFixed(2));
+          const trailTriggerPx = optEntry + cfg.beTriggerPts;
+          const optBePx = Number((optEntry + cfg.bePts).toFixed(2));
           if (!sig.beTriggered && optLtp >= trailTriggerPx) {
             sig.beTriggered = true;
             sig.be = optBePx;
@@ -2203,55 +1934,9 @@
     const todayIdx = st.indexSignals.filter(s => s.date === clk.dateStr && s.symbol === 'NIFTY');
     const hasOpenIdx = todayIdx.some(s => s.status === 'OPEN');
 
-    if (clk.canTriggerNew && todayIdx.length < 1 && !hasOpenIdx) {
-      const q = window.getLiveQuote('NIFTY');
-      if (q && Number(q.ltp) > 0) {
-        const ltp = Number(q.ltp);
-        const chp = Number(q.chp || 0);
-        const hi = Math.max(Number(q.high || ltp), ltp);
-        const lo = Math.min(Number(q.low || ltp), ltp);
-        const span = hi - lo;
-
-        if (span >= 60) {
-          const eqMid = (hi + lo) / 2;
-          const isDiscountCe = ltp <= eqMid && (ltp - lo) >= span * 0.22 && chp >= 0.15;
-          const isPremiumPe = ltp >= eqMid && (hi - ltp) >= span * 0.22 && chp <= -0.15;
-
-          if (isDiscountCe || isPremiumPe) {
-            const side = isDiscountCe ? 'CE' : 'PE';
-            const optInfo = await window.resolveUpstoxOptionKey(ltp, side, sched.strikeType, token);
-            if (optInfo && optInfo.ltp > 0) {
-              const optEntry = Number(optInfo.ltp.toFixed(2));
-              const optSl = Number(Math.max(0.05, optEntry - sched.slPts).toFixed(2));
-              const optTp = Number((optEntry + sched.tpPts).toFixed(2));
-              const optBe = Number((optEntry + sched.bePts).toFixed(2));
-
-              st.indexSignals.unshift({
-                id: 'IDX-' + Date.now().toString().slice(-5),
-                date: clk.dateStr,
-                symbol: 'NIFTY',
-                option: optInfo.label,
-                instrumentKey: optInfo.instrumentKey,
-                side,
-                lotSize: 65,
-                priceMode: 'OPTION',
-                entry: optEntry,
-                sl: optSl,
-                tp: optTp,
-                be: optBe,
-                beTriggered: false,
-                exitPrice: null,
-                entryTime: clk.timeStr,
-                exitTime: '—',
-                status: 'OPEN',
-                pnl: 0,
-                autoTriggered: true
-              });
-              changed = true;
-            }
-          }
-        }
-      }
+    if (todayIdx.length < window.RULEBOOK.NIFTY.maxTradesPerDay && !hasOpenIdx) {
+      const triggered = await tryEvaluateAndRecordNifty(st, clk, token, false);
+      if (triggered) changed = true;
     }
 
     if (changed) {
