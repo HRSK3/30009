@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>5. Order Blocks — Sniper A+ HUD 30009</title>
+  <script src="traderules.js"></script>
   <style>
     .ob-hud-shell {
       background: radial-gradient(circle at 50% 0%, rgba(56, 189, 248, 0.10), rgba(10, 12, 24, 0.94) 55%);
@@ -191,8 +192,8 @@
   <div class="ob-hud-shell">
     <div class="ob-top-bar">
       <div>
-        <div class="ob-title-glow">⚡ 5. Order Blocks — Fresh A+ Entry Scanner</div>
-        <div style="font-size:11.5px; color:#94a3b8;" id="obFeedSubtitle">Tested: last 5 candles • Yet to Test: within 0.65% of LTP</div>
+        <div class="ob-title-glow">⚡ 5. Order Blocks — Institutional A+ Scanner</div>
+        <div style="font-size:11.5px; color:#94a3b8;" id="obFeedSubtitle">BOS + Sweep + FVG + 1.2x Vol • 1st-Touch Tested (≤5c) • Untested (≤0.65%)</div>
       </div>
       <div style="display:flex; align-items:center; gap:10px;">
         <div class="ob-radar-ring" id="obTopRadar">OB</div>
@@ -272,7 +273,7 @@
 
 <script>
   const UPSTOX_PROXY_URL = 'https://upstox-proxy.hrithikrainask0048.workers.dev';
-  const MAX_TESTED_AGE_CANDLES = 5;   // Fresh Tested OB: touched within last 5 candles (25 mins on 5m)
+  const MAX_TESTED_AGE_CANDLES = 5;   // Fresh Tested OB: 1st touch within last 5 candles (25 mins on 5m)
   const MAX_UNTESTED_DIST_PCT = 0.65; // Nearby Yet-to-Test OB: within 0.65% of current LTP
   const MAX_PER_TAB = 7;
 
@@ -317,6 +318,7 @@
       }
     } catch (e) {}
 
+    // Fallback strictly from traderules.js U13 whitelist (excludes TCS, BEL, TATAMOTORS, KOTAKBANK)
     return [
       { sym:'HDFCBANK', ikey:'NSE_EQ|INE040A01034' }, { sym:'ICICIBANK', ikey:'NSE_EQ|INE090A01021' },
       { sym:'SBIN', ikey:'NSE_EQ|INE062A01020' }, { sym:'AXISBANK', ikey:'NSE_EQ|INE238A01034' },
@@ -324,8 +326,7 @@
       { sym:'INFY', ikey:'NSE_EQ|INE009A01021' }, { sym:'M&M', ikey:'NSE_EQ|INE101A01026' },
       { sym:'BAJFINANCE', ikey:'NSE_EQ|INE296A01032' }, { sym:'HAL', ikey:'NSE_EQ|INE066F01020' },
       { sym:'LT', ikey:'NSE_EQ|INE018A01030' }, { sym:'TRENT', ikey:'NSE_EQ|INE849A01020' },
-      { sym:'SUNPHARMA', ikey:'NSE_EQ|INE044A01036' }, { sym:'BEL', ikey:'NSE_EQ|INE263A01024' },
-      { sym:'TCS', ikey:'NSE_EQ|INE467B01029' }
+      { sym:'SUNPHARMA', ikey:'NSE_EQ|INE044A01036' }
     ];
   }
 
@@ -385,10 +386,11 @@
     return { buyPct: (buy / tot) * 100, delta: Math.round(buy - sell) };
   }
 
-  // Strict A+ Order Block: ONLY Freshly Tested (last 5 candles) OR Nearby Untested (within 0.65% of LTP)
+  // Institutional 10/10 Order Block:
+  // Sweep + Displacement + FVG + BOS (10-bar Swing Break) + Volume (1.2x) + 1st-Touch Freshness
   function detectOrderBlocks(candles) {
     const obs = [];
-    if (!candles || candles.length < 10) return obs;
+    if (!candles || candles.length < 14) return obs;
     const lastIdx = candles.length - 1;
     const ltp = candles[lastIdx].c;
 
@@ -397,19 +399,35 @@
       const avgBody = (Math.abs(prev.c - prev.o) + Math.abs(prev2.c - prev2.o) + Math.abs(cur.c - cur.o)) / 3 || 0.01;
       const nextBody = Math.abs(next.c - next.o);
 
+      // 1. 10-bar lookback for Break of Structure (BOS) & Volume Confirmation
+      const lookback = candles.slice(Math.max(0, i - 10), i);
+      const swingHigh = Math.max(...lookback.map(x => x.h));
+      const swingLow = Math.min(...lookback.map(x => x.l));
+      const avgVol = lookback.reduce((sum, x) => sum + (x.v || 0), 0) / Math.max(1, lookback.length);
+      const volConfirm = avgVol > 0 ? (next.v >= avgVol * 1.2) : true;
+
       const processOb = (type, top, bottom) => {
         const future = candles.slice(i + 2);
         if (type === 'BULL' ? future.some(x => x.c < bottom) : future.some(x => x.c > top)) return;
 
+        // 2. First-touch counter: skip already-mitigated 2nd/3rd/4th touches
+        let touchCount = 0;
         let lastTouchIdx = -1;
+        let inZone = false;
         for (let k = i + 2; k < candles.length; k++) {
           const hit = type === 'BULL'
             ? (candles[k].l <= top && candles[k].c >= bottom)
             : (candles[k].h >= bottom && candles[k].c <= top);
+          if (hit && !inZone) {
+            touchCount++;
+            inZone = true;
+          }
+          if (!hit) inZone = false;
           if (hit) lastTouchIdx = k;
         }
+        if (touchCount > 1) return;
 
-        const isTested = lastTouchIdx !== -1;
+        const isTested = touchCount === 1;
         const candlesSinceTouch = isTested ? (lastIdx - lastTouchIdx) : 999;
         const distPct = Math.abs(ltp - (type === 'BULL' ? top : bottom)) / ltp * 100;
 
@@ -425,19 +443,25 @@
           isTested,
           candlesSinceTouch,
           distPct,
-          status: isTested ? `tested ${candlesSinceTouch}c ago` : `${distPct.toFixed(2)}% away`
+          status: isTested ? `1st touch • ${candlesSinceTouch}c ago` : `${distPct.toFixed(2)}% away`
         });
       };
 
       const bullSweep = cur.l < Math.min(prev.l, prev2.l);
       const bullDisp = next.c > next.o && nextBody > avgBody * 1.35 && next.c > cur.o;
       const bullFvg = third.l > cur.h;
-      if (cur.c < cur.o && bullSweep && bullDisp && bullFvg) processOb('BULL', cur.h, cur.l);
+      const bullBos = Math.max(next.c, third.c) > swingHigh;
+      if (cur.c < cur.o && bullSweep && bullDisp && bullFvg && bullBos && volConfirm) {
+        processOb('BULL', cur.h, cur.l);
+      }
 
       const bearSweep = cur.h > Math.max(prev.h, prev2.h);
       const bearDisp = next.c < next.o && nextBody > avgBody * 1.35 && next.c < cur.o;
       const bearFvg = third.h < cur.l;
-      if (cur.c > cur.o && bearSweep && bearDisp && bearFvg) processOb('BEAR', cur.h, cur.l);
+      const bearBos = Math.min(next.c, third.c) < swingLow;
+      if (cur.c > cur.o && bearSweep && bearDisp && bearFvg && bearBos && volConfirm) {
+        processOb('BEAR', cur.h, cur.l);
+      }
     }
 
     return obs.sort((a, b) => {
@@ -447,13 +471,13 @@
   }
 
   function scoreSetup(ob, ltp, vwap, buyPct) {
-    let s = 62;
+    let s = 68;
     if (ob.type === 'BULL' && ltp >= vwap) s += 10;
     if (ob.type === 'BEAR' && ltp <= vwap) s += 10;
     if (ob.type === 'BULL' && buyPct > 52) s += 8;
     if (ob.type === 'BEAR' && buyPct < 48) s += 8;
-    if (ob.isTested && ob.candlesSinceTouch <= 2) s += 12;
-    else if (!ob.isTested && ob.distPct <= 0.30) s += 10;
+    if (ob.isTested && ob.candlesSinceTouch <= 2) s += 10;
+    else if (!ob.isTested && ob.distPct <= 0.30) s += 8;
     return Math.min(98, Math.round(s));
   }
 
@@ -497,8 +521,8 @@
     const grid = document.getElementById('obTilesGrid');
     if (!list.length) {
       grid.innerHTML = isScanning
-        ? `<div class="ob-loader-card"><div class="ob-big-spinner"></div><div style="font-size:13px; font-weight:700; color:#38bdf8;">Scanning fresh ${activeTab === 'TESTED' ? 'recently tested' : 'nearby untested'} Order Blocks...</div></div>`
-        : `<div class="ob-loader-card" style="border-style:solid;"><div style="font-size:13px; color:#94a3b8;">No fresh ${activeTab === 'TESTED' ? 'tested (last 5c)' : 'nearby (<0.65%)'} setups found right now. Try clicking <b>↻ Scan Live</b>.</div></div>`;
+        ? `<div class="ob-loader-card"><div class="ob-big-spinner"></div><div style="font-size:13px; font-weight:700; color:#38bdf8;">Scanning fresh A+ ${activeTab === 'TESTED' ? '1st-touch tested' : 'nearby untested'} Order Blocks...</div></div>`
+        : `<div class="ob-loader-card" style="border-style:solid;"><div style="font-size:13px; color:#94a3b8;">No fresh ${activeTab === 'TESTED' ? '1st-touch tested (≤5c)' : 'nearby (<0.65%)'} setups found right now. Try clicking <b>↻ Scan Live</b>.</div></div>`;
       return;
     }
 
@@ -638,7 +662,7 @@
     btn.textContent = '↻ Scan Live';
     updateKpis(scanned, ranked.length);
     const nowTime = new Date().toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', second: '2-digit' });
-    sub.textContent = `Synced ${nowTime} IST • Fresh only (Tested ≤5c • Yet to Test ≤0.65%)`;
+    sub.textContent = `Synced ${nowTime} IST • BOS + 1.2x Vol • 1st-Touch Tested (≤5c) • Untested (≤0.65%)`;
     renderActiveBox();
   }
 
@@ -702,7 +726,6 @@
 
     let out = '';
 
-    // 1. Horizontal price gridlines + Right-side Y-axis price scale
     const gridSteps = 6;
     for (let g = 0; g <= gridSteps; g++) {
       const p = minP + (rng * g) / gridSteps;
@@ -711,10 +734,8 @@
       out += `<text x="${PL + plotW + 8}" y="${(gy + 4).toFixed(1)}" fill="#94a3b8" font-size="11" font-weight="600" font-family="ui-monospace,monospace">₹${p.toFixed(2)}</text>`;
     }
 
-    // Vertical divider separating chart area from price scale
     out += `<line x1="${PL + plotW}" x2="${PL + plotW}" y1="${PT}" y2="${PT + plotH}" stroke="rgba(56,189,248,0.28)" stroke-width="1"/>`;
 
-    // 2. Order Block Shaded Zone + High / Mid / Low Labels
     const yObTop = yOf(it.ob.top);
     const yObBot = yOf(it.ob.bottom);
     const yObMid = yOf(it.ob.mean);
@@ -722,18 +743,14 @@
 
     out += `<rect x="${PL}" y="${yObTop.toFixed(1)}" width="${plotW}" height="${obH.toFixed(1)}" fill="${isBull ? 'rgba(16,185,129,0.22)' : 'rgba(244,63,94,0.22)'}" stroke="${color}" stroke-width="1.2"/>`;
     out += `<line x1="${PL}" x2="${PL + plotW}" y1="${yObMid.toFixed(1)}" y2="${yObMid.toFixed(1)}" stroke="${color}" stroke-dasharray="4 4" stroke-width="1"/>`;
-
-    // OB Zone label inside top-left of box
     out += `<text x="${PL + 8}" y="${(yObTop + 13).toFixed(1)}" fill="${color}" font-size="10.5" font-weight="800" font-family="ui-monospace,monospace">${isBull ? 'BULL +OB' : 'BEAR -OB'}  ₹${it.ob.bottom.toFixed(2)} – ₹${it.ob.top.toFixed(2)}</text>`;
 
-    // Right-side badge for OB High & Low
     out += `<rect x="${PL + plotW + 2}" y="${(yObTop - 9).toFixed(1)}" width="78" height="17" rx="4" fill="${color}" opacity="0.22" stroke="${color}" stroke-width="1"/>`;
     out += `<text x="${PL + plotW + 8}" y="${(yObTop + 3).toFixed(1)}" fill="${color}" font-size="10" font-weight="800" font-family="ui-monospace,monospace">H ${it.ob.top.toFixed(1)}</text>`;
 
     out += `<rect x="${PL + plotW + 2}" y="${(yObBot - 8).toFixed(1)}" width="78" height="17" rx="4" fill="${color}" opacity="0.22" stroke="${color}" stroke-width="1"/>`;
     out += `<text x="${PL + plotW + 8}" y="${(yObBot + 4).toFixed(1)}" fill="${color}" font-size="10" font-weight="800" font-family="ui-monospace,monospace">L ${it.ob.bottom.toFixed(1)}</text>`;
 
-    // 3. POC Line & VWAP Line
     const yPoc = yOf(it.poc);
     out += `<line x1="${PL}" x2="${PL + plotW}" y1="${yPoc.toFixed(1)}" y2="${yPoc.toFixed(1)}" stroke="#c084fc" stroke-dasharray="3 3" stroke-width="1.2" opacity="0.85"/>`;
     out += `<text x="${PL + 8}" y="${(yPoc - 4).toFixed(1)}" fill="#c084fc" font-size="9.5" font-weight="700" font-family="ui-monospace,monospace">POC ₹${it.poc.toFixed(2)}</text>`;
@@ -742,7 +759,6 @@
     out += `<line x1="${PL}" x2="${PL + plotW}" y1="${yVwap.toFixed(1)}" y2="${yVwap.toFixed(1)}" stroke="#fbbf24" stroke-width="1.4" opacity="0.88"/>`;
     out += `<text x="${PL + 120}" y="${(yVwap - 4).toFixed(1)}" fill="#fbbf24" font-size="9.5" font-weight="700" font-family="ui-monospace,monospace">VWAP ₹${it.vwap.toFixed(2)}</text>`;
 
-    // 4. Candlesticks
     candles.forEach((c, i) => {
       const cx = PL + i * xStep + xStep / 2;
       const up = c.c >= c.o;
@@ -752,13 +768,11 @@
       out += `<rect x="${(cx - xStep * 0.3).toFixed(1)}" y="${yTop.toFixed(1)}" width="${Math.max(2, xStep * 0.6).toFixed(1)}" height="${Math.max(2, yBot - yTop).toFixed(1)}" fill="${col}"/>`;
     });
 
-    // 5. Live LTP Line & Highlighted Price Tag on Right Axis
     const yLtp = yOf(it.ltp);
     out += `<line x1="${PL}" x2="${PL + plotW}" y1="${yLtp.toFixed(1)}" y2="${yLtp.toFixed(1)}" stroke="#38bdf8" stroke-dasharray="5 3" stroke-width="1.2"/>`;
     out += `<rect x="${PL + plotW + 2}" y="${(yLtp - 9).toFixed(1)}" width="78" height="18" rx="4" fill="#0284c7"/>`;
     out += `<text x="${PL + plotW + 8}" y="${(yLtp + 4).toFixed(1)}" fill="#ffffff" font-size="10.5" font-weight="900" font-family="ui-monospace,monospace">₹${it.ltp.toFixed(1)}</text>`;
 
-    // 6. Bottom X-Axis Time Labels (IST)
     const timeTicks = Math.min(7, candles.length);
     for (let t = 0; t < timeTicks; t++) {
       const idx = Math.floor((t / Math.max(1, timeTicks - 1)) * (candles.length - 1));
@@ -777,7 +791,7 @@
     svg.innerHTML = out;
   }
 
-  fetch('common.html').then(r => r.text()).then(html => {
+  fetch('common.html', { cache: 'no-store' }).then(r => r.text()).then(html => {
     const doc = new DOMParser().parseFromString(html, 'text/html');
     const style = doc.getElementById('commonStyles'); if (style) document.head.appendChild(style);
     const layout = doc.getElementById('commonLayout'), pageContent = document.getElementById('pageContent');
