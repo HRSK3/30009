@@ -620,7 +620,7 @@
       document.getElementById('obApiTag').textContent = `${allFnoStocks.length} F&O • Scanned ${scanned}`;
 
       try {
-        const cr = await fetch(`${UPSTOX_PROXY_URL}?ikey=${encodeURIComponent(s.ikey)}`, {
+        const cr = await fetch(`${UPSTOX_PROXY_URL}?ikey=${encodeURIComponent(s.ikey)}&days=7`, {
           headers: { 'Authorization': `Bearer ${token}`, 'Accept': 'application/json' }
         });
         if (!cr.ok) continue;
