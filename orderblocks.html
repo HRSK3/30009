@@ -386,7 +386,7 @@
     return { buyPct: (buy / tot) * 100, delta: Math.round(buy - sell) };
   }
 
-  // Institutional 10/10 Order Block:
+  // Institutional Order Block:
   // Sweep + Displacement + FVG + BOS (10-bar Swing Break) + Volume (1.2x) + 1st-Touch Freshness
   function detectOrderBlocks(candles) {
     const obs = [];
@@ -437,6 +437,7 @@
         obs.push({
           type,
           idx: i,
+          obTs: cur.ts,
           top,
           bottom,
           mean: (cur.o + cur.c) / 2,
@@ -736,15 +737,34 @@
 
     out += `<line x1="${PL + plotW}" x2="${PL + plotW}" y1="${PT}" y2="${PT + plotH}" stroke="rgba(56,189,248,0.28)" stroke-width="1"/>`;
 
+    // Find exact OB candle index in the currently displayed timeframe
+    let obCandleIdx = candles.findIndex(c => c.ts >= it.ob.obTs);
+    if (obCandleIdx < 0) obCandleIdx = 0;
+    const obStartX = PL + obCandleIdx * xStep;
+    const obBoxW = Math.max(8, (PL + plotW) - obStartX);
+
     const yObTop = yOf(it.ob.top);
     const yObBot = yOf(it.ob.bottom);
     const yObMid = yOf(it.ob.mean);
     const obH = Math.max(4, yObBot - yObTop);
 
-    out += `<rect x="${PL}" y="${yObTop.toFixed(1)}" width="${plotW}" height="${obH.toFixed(1)}" fill="${isBull ? 'rgba(16,185,129,0.22)' : 'rgba(244,63,94,0.22)'}" stroke="${color}" stroke-width="1.2"/>`;
-    out += `<line x1="${PL}" x2="${PL + plotW}" y1="${yObMid.toFixed(1)}" y2="${yObMid.toFixed(1)}" stroke="${color}" stroke-dasharray="4 4" stroke-width="1"/>`;
-    out += `<text x="${PL + 8}" y="${(yObTop + 13).toFixed(1)}" fill="${color}" font-size="10.5" font-weight="800" font-family="ui-monospace,monospace">${isBull ? 'BULL +OB' : 'BEAR -OB'}  ₹${it.ob.bottom.toFixed(2)} – ₹${it.ob.top.toFixed(2)}</text>`;
+    // Shaded OB zone starting ONLY from the actual OB candle forward
+    out += `<rect x="${obStartX.toFixed(1)}" y="${yObTop.toFixed(1)}" width="${obBoxW.toFixed(1)}" height="${obH.toFixed(1)}" fill="${isBull ? 'rgba(16,185,129,0.22)' : 'rgba(244,63,94,0.22)'}" stroke="${color}" stroke-width="1.2"/>`;
+    out += `<line x1="${obStartX.toFixed(1)}" x2="${(PL + plotW).toFixed(1)}" y1="${yObMid.toFixed(1)}" y2="${yObMid.toFixed(1)}" stroke="${color}" stroke-dasharray="4 4" stroke-width="1"/>`;
 
+    // Glowing yellow highlight box directly around the exact OB candle
+    const obTimeStr = new Date(it.ob.obTs * 1000).toLocaleTimeString('en-IN', {
+      timeZone: 'Asia/Kolkata',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false
+    });
+    const obCx = obStartX + xStep / 2;
+    out += `<rect x="${(obStartX + 1).toFixed(1)}" y="${(yObTop - 2).toFixed(1)}" width="${Math.max(4, xStep - 2).toFixed(1)}" height="${(obH + 4).toFixed(1)}" fill="rgba(250,204,21,0.12)" stroke="#facc15" stroke-width="2" rx="2"/>`;
+    out += `<rect x="${Math.max(PL, obCx - 38).toFixed(1)}" y="${Math.max(2, yObTop - 22).toFixed(1)}" width="76" height="16" rx="4" fill="#facc15"/>`;
+    out += `<text x="${Math.max(PL + 38, obCx).toFixed(1)}" y="${Math.max(13, yObTop - 11).toFixed(1)}" text-anchor="middle" fill="#140f02" font-size="9.5" font-weight="900" font-family="ui-monospace,monospace">OB ${obTimeStr}</text>`;
+
+    // Right-side badge for OB High & Low
     out += `<rect x="${PL + plotW + 2}" y="${(yObTop - 9).toFixed(1)}" width="78" height="17" rx="4" fill="${color}" opacity="0.22" stroke="${color}" stroke-width="1"/>`;
     out += `<text x="${PL + plotW + 8}" y="${(yObTop + 3).toFixed(1)}" fill="${color}" font-size="10" font-weight="800" font-family="ui-monospace,monospace">H ${it.ob.top.toFixed(1)}</text>`;
 
