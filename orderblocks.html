@@ -438,6 +438,7 @@
           type,
           idx: i,
           obTs: cur.ts,
+          touchTs: isTested ? candles[lastTouchIdx].ts : null,
           top,
           bottom,
           mean: (cur.o + cur.c) / 2,
@@ -712,7 +713,7 @@
 
     const svg = document.getElementById('mCandlesSvg');
     const W = 920, H = 380;
-    const PL = 18, PR = 86, PT = 22, PB = 30;
+    const PL = 18, PR = 86, PT = 28, PB = 30;
     const plotW = W - PL - PR;
     const plotH = H - PT - PB;
 
@@ -737,7 +738,7 @@
 
     out += `<line x1="${PL + plotW}" x2="${PL + plotW}" y1="${PT}" y2="${PT + plotH}" stroke="rgba(56,189,248,0.28)" stroke-width="1"/>`;
 
-    // Find exact OB candle index in the currently displayed timeframe
+    // 1. Find exact OB candle index and start the OB zone directly AT that candle
     let obCandleIdx = candles.findIndex(c => c.ts >= it.ob.obTs);
     if (obCandleIdx < 0) obCandleIdx = 0;
     const obStartX = PL + obCandleIdx * xStep;
@@ -748,21 +749,9 @@
     const yObMid = yOf(it.ob.mean);
     const obH = Math.max(4, yObBot - yObTop);
 
-    // Shaded OB zone starting ONLY from the actual OB candle forward
-    out += `<rect x="${obStartX.toFixed(1)}" y="${yObTop.toFixed(1)}" width="${obBoxW.toFixed(1)}" height="${obH.toFixed(1)}" fill="${isBull ? 'rgba(16,185,129,0.22)' : 'rgba(244,63,94,0.22)'}" stroke="${color}" stroke-width="1.2"/>`;
+    // Shaded OB zone starting ONLY from the origin OB candle forward
+    out += `<rect x="${obStartX.toFixed(1)}" y="${yObTop.toFixed(1)}" width="${obBoxW.toFixed(1)}" height="${obH.toFixed(1)}" fill="${isBull ? 'rgba(16,185,129,0.20)' : 'rgba(244,63,94,0.20)'}" stroke="${color}" stroke-width="1.2"/>`;
     out += `<line x1="${obStartX.toFixed(1)}" x2="${(PL + plotW).toFixed(1)}" y1="${yObMid.toFixed(1)}" y2="${yObMid.toFixed(1)}" stroke="${color}" stroke-dasharray="4 4" stroke-width="1"/>`;
-
-    // Glowing yellow highlight box directly around the exact OB candle
-    const obTimeStr = new Date(it.ob.obTs * 1000).toLocaleTimeString('en-IN', {
-      timeZone: 'Asia/Kolkata',
-      hour: '2-digit',
-      minute: '2-digit',
-      hour12: false
-    });
-    const obCx = obStartX + xStep / 2;
-    out += `<rect x="${(obStartX + 1).toFixed(1)}" y="${(yObTop - 2).toFixed(1)}" width="${Math.max(4, xStep - 2).toFixed(1)}" height="${(obH + 4).toFixed(1)}" fill="rgba(250,204,21,0.12)" stroke="#facc15" stroke-width="2" rx="2"/>`;
-    out += `<rect x="${Math.max(PL, obCx - 38).toFixed(1)}" y="${Math.max(2, yObTop - 22).toFixed(1)}" width="76" height="16" rx="4" fill="#facc15"/>`;
-    out += `<text x="${Math.max(PL + 38, obCx).toFixed(1)}" y="${Math.max(13, yObTop - 11).toFixed(1)}" text-anchor="middle" fill="#140f02" font-size="9.5" font-weight="900" font-family="ui-monospace,monospace">OB ${obTimeStr}</text>`;
 
     // Right-side badge for OB High & Low
     out += `<rect x="${PL + plotW + 2}" y="${(yObTop - 9).toFixed(1)}" width="78" height="17" rx="4" fill="${color}" opacity="0.22" stroke="${color}" stroke-width="1"/>`;
@@ -771,6 +760,7 @@
     out += `<rect x="${PL + plotW + 2}" y="${(yObBot - 8).toFixed(1)}" width="78" height="17" rx="4" fill="${color}" opacity="0.22" stroke="${color}" stroke-width="1"/>`;
     out += `<text x="${PL + plotW + 8}" y="${(yObBot + 4).toFixed(1)}" fill="${color}" font-size="10" font-weight="800" font-family="ui-monospace,monospace">L ${it.ob.bottom.toFixed(1)}</text>`;
 
+    // POC & VWAP lines
     const yPoc = yOf(it.poc);
     out += `<line x1="${PL}" x2="${PL + plotW}" y1="${yPoc.toFixed(1)}" y2="${yPoc.toFixed(1)}" stroke="#c084fc" stroke-dasharray="3 3" stroke-width="1.2" opacity="0.85"/>`;
     out += `<text x="${PL + 8}" y="${(yPoc - 4).toFixed(1)}" fill="#c084fc" font-size="9.5" font-weight="700" font-family="ui-monospace,monospace">POC ₹${it.poc.toFixed(2)}</text>`;
@@ -779,6 +769,7 @@
     out += `<line x1="${PL}" x2="${PL + plotW}" y1="${yVwap.toFixed(1)}" y2="${yVwap.toFixed(1)}" stroke="#fbbf24" stroke-width="1.4" opacity="0.88"/>`;
     out += `<text x="${PL + 120}" y="${(yVwap - 4).toFixed(1)}" fill="#fbbf24" font-size="9.5" font-weight="700" font-family="ui-monospace,monospace">VWAP ₹${it.vwap.toFixed(2)}</text>`;
 
+    // 2. Draw all candlesticks
     candles.forEach((c, i) => {
       const cx = PL + i * xStep + xStep / 2;
       const up = c.c >= c.o;
@@ -788,11 +779,46 @@
       out += `<rect x="${(cx - xStep * 0.3).toFixed(1)}" y="${yTop.toFixed(1)}" width="${Math.max(2, xStep * 0.6).toFixed(1)}" height="${Math.max(2, yBot - yTop).toFixed(1)}" fill="${col}"/>`;
     });
 
+    // 3. Glowing yellow highlight border + OB HH:MM label + pointer arrow on the exact OB candle
+    const obTimeStr = new Date(it.ob.obTs * 1000).toLocaleTimeString('en-IN', {
+      timeZone: 'Asia/Kolkata',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false
+    });
+    const obCx = obStartX + xStep / 2;
+    const obLabelW = 72;
+    const obLabelX = Math.max(PL + 2, Math.min(PL + plotW - obLabelW - 2, obCx - obLabelW / 2));
+    const obLabelY = Math.max(4, yObTop - 25);
+
+    out += `<rect x="${(obStartX + 0.5).toFixed(1)}" y="${(yObTop - 2).toFixed(1)}" width="${Math.max(5, xStep - 1).toFixed(1)}" height="${(obH + 4).toFixed(1)}" fill="rgba(250,204,21,0.14)" stroke="#facc15" stroke-width="2" rx="2"/>`;
+    out += `<rect x="${obLabelX.toFixed(1)}" y="${obLabelY.toFixed(1)}" width="${obLabelW}" height="16" rx="4" fill="#facc15"/>`;
+    out += `<text x="${(obLabelX + obLabelW / 2).toFixed(1)}" y="${(obLabelY + 11.5).toFixed(1)}" text-anchor="middle" fill="#140f02" font-size="9.5" font-weight="900" font-family="ui-monospace,monospace">OB ${obTimeStr}</text>`;
+    out += `<polygon points="${(obCx - 4).toFixed(1)},${(obLabelY + 16).toFixed(1)} ${(obCx + 4).toFixed(1)},${(obLabelY + 16).toFixed(1)} ${obCx.toFixed(1)},${(yObTop - 3).toFixed(1)}" fill="#facc15"/>`;
+
+    // 4. 1st-touch RETEST dot & label right on the retest candle (if tested)
+    if (it.ob.isTested && it.ob.touchTs) {
+      let touchIdx = candles.findIndex(c => c.ts >= it.ob.touchTs);
+      if (touchIdx >= 0 && touchIdx < candles.length) {
+        const tc = candles[touchIdx];
+        const tCx = PL + touchIdx * xStep + xStep / 2;
+        const dotY = isBull ? yOf(tc.l) : yOf(tc.h);
+        const lblY = isBull ? Math.min(PT + plotH - 6, dotY + 16) : Math.max(PT + 10, dotY - 12);
+        const rColor = '#38bdf8';
+
+        out += `<circle cx="${tCx.toFixed(1)}" cy="${dotY.toFixed(1)}" r="5" fill="${rColor}" stroke="#050814" stroke-width="1.5"/>`;
+        out += `<rect x="${Math.max(PL + 2, Math.min(PL + plotW - 56, tCx - 28)).toFixed(1)}" y="${(lblY - 9).toFixed(1)}" width="54" height="13" rx="3" fill="${rColor}"/>`;
+        out += `<text x="${Math.max(PL + 29, Math.min(PL + plotW - 29, tCx)).toFixed(1)}" y="${(lblY + 1).toFixed(1)}" text-anchor="middle" fill="#02131f" font-size="8.5" font-weight="900" font-family="ui-monospace,monospace">RETEST</text>`;
+      }
+    }
+
+    // 5. Live LTP line & right-axis badge
     const yLtp = yOf(it.ltp);
     out += `<line x1="${PL}" x2="${PL + plotW}" y1="${yLtp.toFixed(1)}" y2="${yLtp.toFixed(1)}" stroke="#38bdf8" stroke-dasharray="5 3" stroke-width="1.2"/>`;
     out += `<rect x="${PL + plotW + 2}" y="${(yLtp - 9).toFixed(1)}" width="78" height="18" rx="4" fill="#0284c7"/>`;
     out += `<text x="${PL + plotW + 8}" y="${(yLtp + 4).toFixed(1)}" fill="#ffffff" font-size="10.5" font-weight="900" font-family="ui-monospace,monospace">₹${it.ltp.toFixed(1)}</text>`;
 
+    // 6. Bottom X-axis time labels (IST)
     const timeTicks = Math.min(7, candles.length);
     for (let t = 0; t < timeTicks; t++) {
       const idx = Math.floor((t / Math.max(1, timeTicks - 1)) * (candles.length - 1));
