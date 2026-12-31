@@ -193,7 +193,7 @@
     <div class="ob-top-bar">
       <div>
         <div class="ob-title-glow">⚡ 5. Order Blocks — 1H HTF Sniper Scanner</div>
-        <div style="font-size:11.5px; color:#94a3b8;" id="obFeedSubtitle">1H Fixed OB (BOS + Sweep + FVG + 1.2x Vol) • Switch to 15m / 5m inside chart for Entry</div>
+        <div style="font-size:11.5px; color:#94a3b8;" id="obFeedSubtitle">1H Fixed OB (BOS + Sweep + FVG + 1.2x Vol) • Live 15m / 5m Entry inside chart</div>
       </div>
       <div style="display:flex; align-items:center; gap:10px;">
         <div class="ob-radar-ring" id="obTopRadar">1H</div>
@@ -240,7 +240,7 @@
   </div>
 </div>
 
-<!-- Candlestick Modal (1H Fixed OB + 15m / 5m Entry Flow) -->
+<!-- Candlestick Modal (1H Fixed OB + Real 15m / 5m Entry Flow) -->
 <div class="ob-modal-backdrop" id="obDetailModal" onclick="if(event.target===this) closeObModal()">
   <div class="ob-modal">
     <div class="ob-modal-top">
@@ -296,7 +296,7 @@
   let untestedResults = [];
   let activeTab = 'TESTED';
   let activeModalItem = null;
-  let activeModalTf = 60; // Default modal view: 1H (60m)
+  let activeModalTf = 60;
   let isScanning = false;
 
   async function loadAllFnoStocks() {
@@ -329,11 +329,11 @@
     ];
   }
 
-  function groupCandles(raw1m, tfMins) {
-    if (!raw1m.length) return [];
+  function groupCandles(raw, tfMins) {
+    if (!raw || !raw.length) return [];
     const buckets = {};
     const secSize = tfMins * 60;
-    for (const c of raw1m) {
+    for (const c of raw) {
       const epochSec = Math.floor(new Date(c[0]).getTime() / 1000);
       const b = Math.floor(epochSec / secSize) * secSize;
       if (!buckets[b]) {
@@ -385,7 +385,6 @@
     return { buyPct: (buy / tot) * 100, delta: Math.round(buy - sell) };
   }
 
-  // Institutional 1H Order Block Detector (Sweep + Displacement + FVG + BOS + 1.2x Vol + 1st-Touch)
   function detectOrderBlocks(candles) {
     const obs = [];
     if (!candles || candles.length < 6) return obs;
@@ -402,7 +401,6 @@
       const avgBody = (Math.abs(prev.c - prev.o) + Math.abs(prev2.c - prev2.o) + Math.abs(cur.c - cur.o)) / 3 || 0.01;
       const nextBody = Math.abs(next.c - next.o);
 
-      // Lookback up to 10 hourly candles for BOS & Volume Confirmation
       const lookback = candles.slice(Math.max(0, i - 10), i);
       const swingHigh = Math.max(...lookback.map(x => x.h));
       const swingLow = Math.min(...lookback.map(x => x.l));
@@ -413,7 +411,6 @@
         const future = candles.slice(i + 2);
         if (type === 'BULL' ? future.some(x => x.c < bottom) : future.some(x => x.c > top)) return;
 
-        // First-touch counter: skip already-mitigated 2nd/3rd touches
         let touchCount = 0;
         let lastTouchIdx = -1;
         let inZone = false;
@@ -440,8 +437,8 @@
         obs.push({
           type,
           idx: i,
-          obTs: cur.ts,              // Start of the 1-hour OB candle (epoch seconds)
-          obEndTs: cur.ts + 3600,    // End of the 1-hour OB candle (exact 60m window)
+          obTs: cur.ts,
+          obEndTs: cur.ts + 3600,
           touchTs: isTested ? candles[lastTouchIdx].ts : null,
           top,
           bottom,
@@ -545,7 +542,7 @@
             </div>
             ${scoreRingSvg(it.score, color)}
           </div>
-          ${sparklineSvg(it.candles5m, color)}
+          ${sparklineSvg(it.candles1h, color)}
           <div class="ob-tile-foot">
             <span>#${idx + 1} • ${it.ob.status}</span>
             <span class="tag ${isBull ? 'tag-bull' : 'tag-bear'}">${isBull ? '1H +OB' : '1H -OB'}</span>
@@ -620,26 +617,25 @@
       document.getElementById('obApiTag').textContent = `${allFnoStocks.length} F&O • Scanned ${scanned}`;
 
       try {
-        const cr = await fetch(`${UPSTOX_PROXY_URL}?ikey=${encodeURIComponent(s.ikey)}&days=7`, {
+        // Fast multi-day scan using 30minute candles grouped into 1H bars
+        const cr = await fetch(`${UPSTOX_PROXY_URL}?ikey=${encodeURIComponent(s.ikey)}&days=7&tf=30minute`, {
           headers: { 'Authorization': `Bearer ${token}`, 'Accept': 'application/json' }
         });
         if (!cr.ok) continue;
         const cj = await cr.json();
-        const raw1m = (cj?.data?.candles || []).slice().reverse();
-        if (raw1m.length < 30) continue;
+        const raw30m = (cj?.data?.candles || []).slice().reverse();
+        if (raw30m.length < 12) continue;
 
-        // Detect Order Blocks strictly on the 1-HOUR (60m) timeframe
-        const c1h = groupCandles(raw1m, 60);
-        const c5m = groupCandles(raw1m, 5);
+        const c1h = groupCandles(raw30m, 60);
         const obs = detectOrderBlocks(c1h);
         if (!obs.length) continue;
 
         const bestOb = obs[0];
         const ltp = chpMap[s.ikey]?.ltp || c1h.at(-1).c;
         const chp = chpMap[s.ikey]?.chp || 0;
-        const vwap = calcVwap(c5m);
-        const poc = calcPoc(c5m);
-        const { buyPct, delta } = calcBuyShareAndDelta(c5m);
+        const vwap = calcVwap(c1h);
+        const poc = calcPoc(c1h);
+        const { buyPct, delta } = calcBuyShareAndDelta(c1h);
         const score = scoreSetup(bestOb, ltp, vwap, buyPct);
 
         const item = {
@@ -648,8 +644,8 @@
           sector: SECTOR_MAP[s.sym] || 'F&O',
           ltp, chp, vwap, poc, buyPct, delta, score,
           ob: bestOb,
-          raw1m,
-          candles5m: c5m,
+          raw30m,
+          raw5m: null, // Lazy-loaded on demand when switching to 15m or 5m inside the modal
           candles1h: c1h
         };
 
@@ -679,7 +675,7 @@
     const it = [...testedResults, ...untestedResults].find(x => x.sym === sym);
     if (!it) return;
     activeModalItem = it;
-    activeModalTf = 60; // Always open on 1H first to see the locked OB origin candle
+    activeModalTf = 60;
     document.querySelectorAll('.ob-tf-row button').forEach(b => {
       b.className = 'btn btn-sm' + (Number(b.dataset.tf) === 60 ? ' btn-primary' : '');
     });
@@ -692,11 +688,41 @@
     activeModalItem = null;
   }
 
-  function changeModalTf(tf) {
+  async function ensure5mData(item) {
+    if (item.raw5m && item.raw5m.length > 0) return item.raw5m;
+    const token = typeof window.getActiveUpstoxToken === 'function' ? window.getActiveUpstoxToken() : '';
+    if (!token) return null;
+
+    const badge = document.getElementById('mLockedObBadge');
+    const prevText = badge.textContent;
+    badge.textContent = '⏳ Loading real 5m/15m candles...';
+
+    try {
+      const res = await fetch(`${UPSTOX_PROXY_URL}?ikey=${encodeURIComponent(item.ikey)}&days=7&tf=5minute`, {
+        headers: { 'Authorization': `Bearer ${token}`, 'Accept': 'application/json' }
+      });
+      if (res.ok) {
+        const j = await res.json();
+        const raw = (j?.data?.candles || []).slice().reverse();
+        if (raw.length > 0) {
+          item.raw5m = raw;
+          return raw;
+        }
+      }
+    } catch (e) {}
+
+    badge.textContent = prevText;
+    return null;
+  }
+
+  async function changeModalTf(tf) {
     activeModalTf = tf;
     document.querySelectorAll('.ob-tf-row button').forEach(b => {
       b.className = 'btn btn-sm' + (Number(b.dataset.tf) === tf ? ' btn-primary' : '');
     });
+    if (activeModalItem && tf < 60 && !activeModalItem.raw5m) {
+      await ensure5mData(activeModalItem);
+    }
     renderModal();
   }
 
@@ -726,10 +752,11 @@
     document.getElementById('mPoc').textContent = `₹${it.poc.toFixed(2)}`;
     document.getElementById('mVwap').textContent = `₹${it.vwap.toFixed(2)}`;
 
-    // Build candles for selected timeframe (1H, 15m, or 5m)
-    const allTfCandles = groupCandles(it.raw1m, activeModalTf);
+    // Use real 5m source when viewing 15m or 5m; use 30m source when viewing 1H
+    const sourceRaw = (activeModalTf < 60 && it.raw5m && it.raw5m.length) ? it.raw5m : it.raw30m;
+    const allTfCandles = groupCandles(sourceRaw, activeModalTf);
     const maxBars = activeModalTf === 60 ? 30 : (activeModalTf === 15 ? 48 : 72);
-    // Keep the window anchored so the 1H OB candle is always visible when switching to 15m / 5m
+
     const obBarIdxInAll = allTfCandles.findIndex(c => c.ts >= it.ob.obTs);
     let candles;
     if (obBarIdxInAll >= 0 && (allTfCandles.length - obBarIdxInAll) > maxBars) {
@@ -758,7 +785,6 @@
 
     let out = '';
 
-    // Gridlines + Right Y-Axis Price Scale
     const gridSteps = 6;
     for (let g = 0; g <= gridSteps; g++) {
       const p = minP + (rng * g) / gridSteps;
@@ -769,7 +795,7 @@
 
     out += `<line x1="${PL + plotW}" x2="${PL + plotW}" y1="${PT}" y2="${PT + plotH}" stroke="rgba(56,189,248,0.28)" stroke-width="1"/>`;
 
-    // 1. Project the FIXED 1-HOUR OB window [obTs, obEndTs) onto whichever timeframe (1H, 15m, or 5m) is active
+    // Project the locked 1H OB window [obTs, obEndTs) onto whichever TF is active
     let obStartIdx = candles.findIndex(c => c.ts >= it.ob.obTs);
     if (obStartIdx < 0) obStartIdx = 0;
 
@@ -788,18 +814,15 @@
     const yObMid = yOf(it.ob.mean);
     const obH = Math.max(4, yObBot - yObTop);
 
-    // Shaded OB zone extending from the 1H OB origin forward to the current candle
     out += `<rect x="${obStartX.toFixed(1)}" y="${yObTop.toFixed(1)}" width="${obForwardW.toFixed(1)}" height="${obH.toFixed(1)}" fill="${isBull ? 'rgba(16,185,129,0.18)' : 'rgba(244,63,94,0.18)'}" stroke="${color}" stroke-width="1.2"/>`;
     out += `<line x1="${obStartX.toFixed(1)}" x2="${(PL + plotW).toFixed(1)}" y1="${yObMid.toFixed(1)}" y2="${yObMid.toFixed(1)}" stroke="${color}" stroke-dasharray="4 4" stroke-width="1"/>`;
 
-    // Right-side badge for locked 1H OB High & Low
     out += `<rect x="${PL + plotW + 2}" y="${(yObTop - 9).toFixed(1)}" width="78" height="17" rx="4" fill="${color}" opacity="0.22" stroke="${color}" stroke-width="1"/>`;
     out += `<text x="${PL + plotW + 8}" y="${(yObTop + 3).toFixed(1)}" fill="${color}" font-size="10" font-weight="800" font-family="ui-monospace,monospace">H ${it.ob.top.toFixed(1)}</text>`;
 
     out += `<rect x="${PL + plotW + 2}" y="${(yObBot - 8).toFixed(1)}" width="78" height="17" rx="4" fill="${color}" opacity="0.22" stroke="${color}" stroke-width="1"/>`;
     out += `<text x="${PL + plotW + 8}" y="${(yObBot + 4).toFixed(1)}" fill="${color}" font-size="10" font-weight="800" font-family="ui-monospace,monospace">L ${it.ob.bottom.toFixed(1)}</text>`;
 
-    // POC & VWAP lines
     const yPoc = yOf(it.poc);
     out += `<line x1="${PL}" x2="${PL + plotW}" y1="${yPoc.toFixed(1)}" y2="${yPoc.toFixed(1)}" stroke="#c084fc" stroke-dasharray="3 3" stroke-width="1.2" opacity="0.85"/>`;
     out += `<text x="${PL + 8}" y="${(yPoc - 4).toFixed(1)}" fill="#c084fc" font-size="9.5" font-weight="700" font-family="ui-monospace,monospace">POC ₹${it.poc.toFixed(2)}</text>`;
@@ -808,7 +831,6 @@
     out += `<line x1="${PL}" x2="${PL + plotW}" y1="${yVwap.toFixed(1)}" y2="${yVwap.toFixed(1)}" stroke="#fbbf24" stroke-width="1.4" opacity="0.88"/>`;
     out += `<text x="${PL + 120}" y="${(yVwap - 4).toFixed(1)}" fill="#fbbf24" font-size="9.5" font-weight="700" font-family="ui-monospace,monospace">VWAP ₹${it.vwap.toFixed(2)}</text>`;
 
-    // 2. Draw all candles for active timeframe (1H / 15m / 5m)
     candles.forEach((c, i) => {
       const cx = PL + i * xStep + xStep / 2;
       const up = c.c >= c.o;
@@ -818,7 +840,6 @@
       out += `<rect x="${(cx - xStep * 0.3).toFixed(1)}" y="${yTop.toFixed(1)}" width="${Math.max(2, xStep * 0.6).toFixed(1)}" height="${Math.max(2, yBot - yTop).toFixed(1)}" fill="${col}"/>`;
     });
 
-    // 3. FIXED YELLOW HIGHLIGHT BOX wrapping the exact 1-hour OB candle span (1 bar on 1H, 4 bars on 15m, 12 bars on 5m)
     const obCenterX = obStartX + obSpanW / 2;
     const obLabelW = 86;
     const obLabelX = Math.max(PL + 2, Math.min(PL + plotW - obLabelW - 2, obCenterX - obLabelW / 2));
@@ -829,7 +850,6 @@
     out += `<text x="${(obLabelX + obLabelW / 2).toFixed(1)}" y="${(obLabelY + 11.5).toFixed(1)}" text-anchor="middle" fill="#140f02" font-size="9.5" font-weight="900" font-family="ui-monospace,monospace">1H OB ${obTimeStr}</text>`;
     out += `<polygon points="${(obCenterX - 4).toFixed(1)},${(obLabelY + 16).toFixed(1)} ${(obCenterX + 4).toFixed(1)},${(obLabelY + 16).toFixed(1)} ${obCenterX.toFixed(1)},${(yObTop - 3).toFixed(1)}" fill="#facc15"/>`;
 
-    // 4. 1st-touch RETEST dot & label right on the retest candle (if tested)
     if (it.ob.isTested && it.ob.touchTs) {
       let touchIdx = candles.findIndex(c => c.ts >= it.ob.touchTs);
       if (touchIdx >= 0 && touchIdx < candles.length) {
@@ -845,13 +865,11 @@
       }
     }
 
-    // 5. Live LTP line & highlighted right-axis badge
     const yLtp = yOf(it.ltp);
     out += `<line x1="${PL}" x2="${PL + plotW}" y1="${yLtp.toFixed(1)}" y2="${yLtp.toFixed(1)}" stroke="#38bdf8" stroke-dasharray="5 3" stroke-width="1.2"/>`;
     out += `<rect x="${PL + plotW + 2}" y="${(yLtp - 9).toFixed(1)}" width="78" height="18" rx="4" fill="#0284c7"/>`;
     out += `<text x="${PL + plotW + 8}" y="${(yLtp + 4).toFixed(1)}" fill="#ffffff" font-size="10.5" font-weight="900" font-family="ui-monospace,monospace">₹${it.ltp.toFixed(1)}</text>`;
 
-    // 6. Bottom X-axis time labels (IST)
     const timeTicks = Math.min(7, candles.length);
     for (let t = 0; t < timeTicks; t++) {
       const idx = Math.floor((t / Math.max(1, timeTicks - 1)) * (candles.length - 1));
