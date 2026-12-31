@@ -645,7 +645,7 @@
           ltp, chp, vwap, poc, buyPct, delta, score,
           ob: bestOb,
           raw30m,
-          raw5m: null, // Lazy-loaded on demand when switching to 15m or 5m inside the modal
+          raw5m: null, // Lazy-loaded via 1minute endpoint when switching to 15m or 5m
           candles1h: c1h
         };
 
@@ -694,24 +694,31 @@
     if (!token) return null;
 
     const badge = document.getElementById('mLockedObBadge');
-    const prevText = badge.textContent;
     badge.textContent = '⏳ Loading real 5m/15m candles...';
 
-    try {
-      const res = await fetch(`${UPSTOX_PROXY_URL}?ikey=${encodeURIComponent(item.ikey)}&days=7&tf=5minute`, {
-        headers: { 'Authorization': `Bearer ${token}`, 'Accept': 'application/json' }
-      });
-      if (res.ok) {
+    // Request 1minute historical candles (Upstox v2 supports 1minute & 30minute)
+    const attempts = [
+      `${UPSTOX_PROXY_URL}?ikey=${encodeURIComponent(item.ikey)}&days=3&tf=1minute`,
+      `${UPSTOX_PROXY_URL}?ikey=${encodeURIComponent(item.ikey)}`
+    ];
+
+    for (const url of attempts) {
+      try {
+        const res = await fetch(url, {
+          headers: { 'Authorization': `Bearer ${token}`, 'Accept': 'application/json' },
+          cache: 'no-store'
+        });
+        if (!res.ok) continue;
         const j = await res.json();
         const raw = (j?.data?.candles || []).slice().reverse();
         if (raw.length > 0) {
           item.raw5m = raw;
           return raw;
         }
-      }
-    } catch (e) {}
+      } catch (e) {}
+    }
 
-    badge.textContent = prevText;
+    badge.textContent = '⚠️ 5m/15m fetch failed — showing 30m fallback';
     return null;
   }
 
@@ -752,7 +759,7 @@
     document.getElementById('mPoc').textContent = `₹${it.poc.toFixed(2)}`;
     document.getElementById('mVwap').textContent = `₹${it.vwap.toFixed(2)}`;
 
-    // Use real 5m source when viewing 15m or 5m; use 30m source when viewing 1H
+    // Use real 1m source when viewing 15m or 5m; use 30m source when viewing 1H
     const sourceRaw = (activeModalTf < 60 && it.raw5m && it.raw5m.length) ? it.raw5m : it.raw30m;
     const allTfCandles = groupCandles(sourceRaw, activeModalTf);
     const maxBars = activeModalTf === 60 ? 30 : (activeModalTf === 15 ? 48 : 72);
